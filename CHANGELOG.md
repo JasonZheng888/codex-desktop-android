@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Xiaomi 18 Fold v85 layout
+
+- Add an opt-in layout adapter for the Xiaomi 18 Fold on v85-full: a chooser that fits both screens, sidebars that remember each screen, keyboard avoidance, larger inner-screen text, and tap-to-fill prompt suggestions.
+
+
 ## 2026-11-27 — Probe PRoot seccomp acceleration before use
 
 - Select acceleration using a bounded, side-effect-free nested-exec probe under the actual Android app or Python tool entrypoint. A passing probe must also observe PRoot's acceleration banner.
