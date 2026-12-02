@@ -18,7 +18,7 @@ import androidx.window.layout.WindowInfoTracker;
 import androidx.window.layout.WindowLayoutInfo;
 
 /**
- * Read-only inner-display gate using the OEM's public WindowManager extension.
+ * Observes physical folding features using the OEM's public WindowManager extension.
  *
  * The display-area WindowContext is deliberately independent from the Activity:
  * an inner-screen split window may not intersect the hinge and must not be
@@ -43,7 +43,9 @@ final class CodexPostureController implements AutoCloseable {
     private Context displayArea;
     private int trackedDisplay = Display.INVALID_DISPLAY;
     private boolean running;
-    private boolean supported;
+    private boolean displayAreaSupported;
+    private boolean activityRegistered;
+    private boolean displayRegistered;
     private State state = State.WAITING;
 
     CodexPostureController(Activity activity, Listener listener) {
@@ -58,21 +60,24 @@ final class CodexPostureController implements AutoCloseable {
     void start() {
         if (running) return;
         running = true;
-        int extension = WindowSdkExtensions.getInstance().getExtensionVersion();
+        int extension;
+        try { extension = WindowSdkExtensions.getInstance().getExtensionVersion(); }
+        catch (RuntimeException | LinkageError unavailable) { extension = 0; }
         Log.i("Codex-Posture", "Window extension=" + extension);
-        // Context listeners need extension 2. Do not interpret an unsupported
-        // API's empty response as evidence that the physical device is folded.
-        if (Build.VERSION.SDK_INT < 31 || extension < 2 || displays == null) {
-            publish(State.UNAVAILABLE);
-            return;
+        displayAreaSupported = Build.VERSION.SDK_INT >= 31 && extension >= 2;
+        if (displays != null) {
+            displays.registerDisplayListener(displayListener, main);
+            displayRegistered = true;
         }
-        supported = true;
-        displays.registerDisplayListener(displayListener, main);
         refreshDisplay();
     }
 
     void refreshDisplay() {
-        if (Build.VERSION.SDK_INT < 31 || !running || !supported) return;
+        if (!running) return;
+        if (!displayAreaSupported) {
+            observeActivity();
+            return;
+        }
         Display display = activity.getDisplay();
         if (display == null || !display.isValid()) {
             detachContext();
@@ -89,9 +94,22 @@ final class CodexPostureController implements AutoCloseable {
                     display, WindowManager.LayoutParams.TYPE_APPLICATION, null);
             trackedDisplay = display.getDisplayId();
             tracker.addWindowLayoutInfoListener(displayArea, activity.getMainExecutor(), layoutListener);
-        } catch (RuntimeException exception) {
+        } catch (RuntimeException | LinkageError exception) {
             detachContext();
             Log.w("Codex-Posture", "Display-area posture API unavailable", exception);
+            displayAreaSupported = false;
+            observeActivity();
+        }
+    }
+
+    private void observeActivity() {
+        if (activityRegistered) return;
+        try {
+            activityRegistered = true;
+            tracker.addWindowLayoutInfoListener(activity, activity.getMainExecutor(), layoutListener);
+        } catch (RuntimeException | LinkageError unavailable) {
+            activityRegistered = false;
+            Log.w("Codex-Posture", "Activity posture API unavailable", unavailable);
             publish(State.UNAVAILABLE);
         }
     }
@@ -101,6 +119,7 @@ final class CodexPostureController implements AutoCloseable {
         boolean inner = false;
         for (DisplayFeature feature : info.getDisplayFeatures()) {
             if (!(feature instanceof FoldingFeature)) continue;
+            CodexFoldableLayout.remember(activity);
             FoldingFeature.State fold = ((FoldingFeature) feature).getState();
             if (fold == FoldingFeature.State.FLAT || fold == FoldingFeature.State.HALF_OPENED) {
                 inner = true;
@@ -110,7 +129,9 @@ final class CodexPostureController implements AutoCloseable {
         Log.i("Codex-Posture", "Display-area layout=" + info + " inner=" + inner);
         // Empty layout means there is no usable inner folding feature on this
         // display, not a claim about a Samsung physical posture identifier.
-        publish(inner ? State.INNER : State.NO_INNER_FEATURE);
+        // An Activity-only listener can miss a hinge outside a split window.
+        // Retain the conservative inner-display gate when display-area data is unavailable.
+        publish(inner ? State.INNER : (displayAreaSupported ? State.NO_INNER_FEATURE : State.UNAVAILABLE));
     }
 
     private void publish(State next) {
@@ -127,8 +148,10 @@ final class CodexPostureController implements AutoCloseable {
 
     @Override public void close() {
         running = false;
-        if (supported) displays.unregisterDisplayListener(displayListener);
-        supported = false;
+        if (displayRegistered) displays.unregisterDisplayListener(displayListener);
+        displayRegistered = false;
+        if (activityRegistered) tracker.removeWindowLayoutInfoListener(layoutListener);
+        activityRegistered = false;
         detachContext();
     }
 }

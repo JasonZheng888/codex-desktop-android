@@ -86,6 +86,8 @@ class InactiveBundleTests(unittest.TestCase):
             "usr/local/lib/codex/codex_keyring.py",
             "usr/local/lib/codex/codex_ime.py",
             "usr/local/lib/codex/keyboard-focus.js",
+            "usr/local/lib/codex/codex_foldable.py",
+            "usr/local/lib/codex/foldable-layout.js",
             "usr/local/lib/codex/codex_agent_context.py",
             "usr/local/share/codex/agent-environment.v1.json",
             "usr/local/lib/codex/install/initialize_keyring.py",

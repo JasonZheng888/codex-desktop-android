@@ -19,6 +19,7 @@ SUITES = (
     "tests/test_gpu_archive.py",
     "tests/test_codex_keyring.py",
     "tests/test_codex_ime.py",
+    "tests/test_foldable_dialogs.py",
     "tools/browser/test_codex_open.py",
     "tools/context/test_codex_agent_context.py",
     "tools/executor/test_exec_server.py",

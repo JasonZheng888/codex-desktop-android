@@ -58,9 +58,9 @@ public final class CodexActivity extends CodexDisplayActivity {
         CodexAndroidBridge.start(this);
         com.ai.codex.phone.PhoneControl.get(this).startHost();
         acceptConnectorCallback(getIntent());
-        // The desktop client enforces a minimum window height. Keep its canvas
-        // and let LorieView follow the input cursor above the Android keyboard.
-        prefs.Reseed.put(false);
+        // Ordinary phones keep the existing cursor-following canvas. A positively
+        // identified foldable receives its keyboard default in updateFoldableLayout.
+        if (!CodexFoldableLayout.isFoldable(this)) prefs.Reseed.put(false);
         // Background computation uses the service's partial CPU wake lock.
         // The display must follow Android's normal idle/screen-off policy.
         prefs.screenIdleTimeout.put("system");
@@ -78,12 +78,22 @@ public final class CodexActivity extends CodexDisplayActivity {
         // Gate the containing view, since the X11 view manages its own visibility
         // when the server reconnects. Apply the device profile before showing it.
         findViewById(android.R.id.content).setVisibility(View.INVISIBLE);
-        if (getResources().getBoolean(R.bool.codex_require_inner_display)) {
+        findViewById(android.R.id.content).addOnLayoutChangeListener(
+                (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateFoldableLayout());
+        try {
             posture = new CodexPostureController(this, this::onPostureChanged);
             posture.start();
-        } else {
-            refreshDisplayPolicy();
+        } catch (RuntimeException | LinkageError unavailable) {
+            if (posture != null) {
+                try { posture.close(); }
+                catch (RuntimeException | LinkageError cleanup) {
+                    Log.w("Codex-Posture", "Could not detach unavailable posture listener", cleanup);
+                }
+            }
+            posture = null;
+            Log.w("Codex-Posture", "Posture observation unavailable", unavailable);
         }
+        refreshDisplayPolicy();
     }
     @Override public void onResume() {
         super.onResume();
@@ -131,6 +141,15 @@ public final class CodexActivity extends CodexDisplayActivity {
         if (resumed) preferDisplayRefresh(true);
         if (posture != null) posture.refreshDisplay();
         onPostureChanged(posture == null ? CodexPostureController.State.UNAVAILABLE : posture.getState());
+    }
+    private void updateFoldableLayout() {
+        if (isDestroyed() || isFinishing()) return;
+        boolean foldable = CodexFoldableLayout.publish(this,
+                posture != null && posture.getState() == CodexPostureController.State.INNER);
+        if (foldable && !getPreferences(MODE_PRIVATE).getBoolean("foldable-keyboard-defaults", false)) {
+            prefs.Reseed.put(true);
+            getPreferences(MODE_PRIVATE).edit().putBoolean("foldable-keyboard-defaults", true).apply();
+        }
     }
     private void preferDisplayRefresh(boolean active) {
         WindowManager.LayoutParams attributes = getWindow().getAttributes();
@@ -304,6 +323,7 @@ public final class CodexActivity extends CodexDisplayActivity {
     }
     private void onPostureChanged(CodexPostureController.State state) {
         if (isDestroyed() || isFinishing()) return;
+        updateFoldableLayout();
         boolean bypassed = isPostureBypassed() || isDesktopEnvironment();
         desktopDisplayAllowed = !getResources().getBoolean(R.bool.codex_require_inner_display)
                 || bypassed || state == CodexPostureController.State.INNER;

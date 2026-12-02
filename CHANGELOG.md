@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Automatic folding display layout
+
+- Detect folding hardware through Android hinge capabilities and Jetpack folding features, retaining positive detection for the cover screen across restarts.
+- Adapt native file pickers to current display dimensions and safe edges, enable the keyboard resize default once on detected folding devices, and remember sidebar choices for compact and expanded windows.
+- Incorporate the file-picker contribution from JasonZheng888 in PR #12 into the application launch path. Layout selection follows device capabilities across app versions.
+- Declare Android 17 local network access and expose its system permission request in Android tools.
+
 ## 2026-11-27 — Probe PRoot seccomp acceleration before use
 
 - Select acceleration using a bounded, side-effect-free nested-exec probe under the actual Android app or Python tool entrypoint. A passing probe must also observe PRoot's acceleration banner.

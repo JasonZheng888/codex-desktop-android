@@ -21,6 +21,7 @@ class GuestSourceTests(unittest.TestCase):
                 "usr/local/lib/codex/codex_native_dialogs.py", "usr/local/lib/codex/codex-phone-dialogs.css",
                 "usr/local/lib/codex/install-workspace-provider.py", "usr/local/lib/codex/codex-workspace-provider.cjs",
                 "usr/local/lib/codex/codex_ime.py", "usr/local/lib/codex/keyboard-focus.js",
+                "usr/local/lib/codex/codex_foldable.py", "usr/local/lib/codex/foldable-layout.js",
                 "usr/local/share/codex/pulseaudio.pa"):
                 with self.subTest(name=name):
                     self.assertGreater((root / name).stat().st_size, 0)

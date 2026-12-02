@@ -88,7 +88,12 @@ public final class InactiveIntegrationBundle {
         if(!framing.equals(FORMAT+"\n") && !framing.equals(FORMAT_WITH_CONTEXT+"\n")) throw new IOException("Invalid integration framing");
         String format=framing.substring(0,framing.length()-1);
         boolean context=format.equals(FORMAT_WITH_CONTEXT);
-        Map<String,Integer> allowedFiles=context?FILES_WITH_CONTEXT:FILES;
+        Map<String,Integer> requiredFiles=context?FILES_WITH_CONTEXT:FILES;
+        Map<String,Integer> allowedFiles=new TreeMap<>(requiredFiles);
+        // Existing environment containers predate the optional display helpers.
+        // Accept either the original payload or the complete helper pair.
+        allowedFiles.put("usr/local/lib/codex/codex_foldable.py",0644);
+        allowedFiles.put("usr/local/lib/codex/foldable-layout.js",0644);
         int length=stream.readInt();
         if(length<=0 || length>512*1024) throw new IOException("Integration manifest exceeds bound");
         byte[] encoded=InputStreams.readNBytes(stream,length);
@@ -120,7 +125,9 @@ public final class InactiveIntegrationBundle {
             }
             entries.put(entry.path,entry);
         }
-        if(!files.equals(allowedFiles.keySet()) || !links.equals(LINKS.keySet()) || offset!=bytes.length) throw new IOException("Missing payload or trailing integration bytes");
+        boolean originalPayload=files.equals(requiredFiles.keySet());
+        boolean foldablePayload=files.equals(allowedFiles.keySet());
+        if((!originalPayload && !foldablePayload) || !links.equals(LINKS.keySet()) || offset!=bytes.length) throw new IOException("Missing payload or trailing integration bytes");
         for(String path:List.of(XKB,XKB+"/rules/base",XKB+"/rules/evdev")) {
             Entry entry=entries.get(path);
             if(entry==null || !entry.scope.equals("V") || !entry.kind.equals(path.equals(XKB)?"D":"F")) throw new IOException("Required XKB record absent");

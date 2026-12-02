@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runtime" / "guest"))
 from codex_ime import HOOK, Keyboard, Page
@@ -213,6 +213,65 @@ class TransientHideTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("visibilityState", expression)
         self.assertNotIn("value", expression)
         self.assertIn("editing", expression)
+
+
+class FoldableLayoutTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.page = Page({"id": "main", "url": "app://-/index.html"}, Keyboard())
+        self.page.call = AsyncMock(return_value={})
+        self.layout = {"schema": "codex.foldable-layout.v1", "foldable": True,
+                       "insets": {"left": 64, "top": 0, "right": 64, "bottom": 64}}
+
+    async def context(self, ident):
+        await self.page.handle({"method": "Runtime.executionContextCreated", "params": {
+            "context": {"id": ident, "auxData": {"isDefault": True, "frameId": str(ident)}}}})
+
+    async def test_ordinary_device_keeps_only_focus_injection(self):
+        with patch("codex_ime.read_layout", return_value=None):
+            await self.context(1)
+            await self.page.update_layout()
+        self.page.call.assert_awaited_once_with("Runtime.evaluate", {"expression": HOOK, "contextId": 1})
+
+    async def test_foldable_main_page_updates_once_per_changed_profile(self):
+        with patch("codex_ime.read_layout", return_value=self.layout):
+            await self.context(1)
+            self.assertEqual(self.page.call.await_count, 2)
+            expression = self.page.call.call_args.args[1]["expression"]
+            self.assertIn("__codexFoldableLayout?.update(", expression)
+            self.assertIn('"left":64', expression)
+            await self.page.update_layout()
+            self.assertEqual(self.page.call.await_count, 2)
+        updated = {**self.layout, "insets": {**self.layout["insets"], "left": 96}}
+        with patch("codex_ime.read_layout", return_value=updated):
+            await self.page.update_layout()
+        self.assertEqual(self.page.call.await_count, 3)
+        self.assertIn('"left":96', self.page.call.call_args.args[1]["expression"])
+
+    async def test_external_page_does_not_receive_foldable_ui(self):
+        self.page.target["url"] = "https://example.test/"
+        with patch("codex_ime.read_layout", return_value=self.layout):
+            await self.context(1)
+            await self.page.update_layout()
+        self.page.call.assert_awaited_once_with("Runtime.evaluate", {"expression": HOOK, "contextId": 1})
+
+    async def test_replaced_context_receives_layout_again(self):
+        with patch("codex_ime.read_layout", return_value=self.layout):
+            await self.context(1)
+            self.page.forget(1)
+            self.assertFalse(self.page.layouts)
+            await self.context(2)
+        self.assertEqual(self.page.call.await_count, 4)
+        self.assertEqual(set(self.page.layouts), {2})
+
+    async def test_failed_layout_install_retries_on_existing_poll(self):
+        self.page.contexts[1] = "frame"
+        self.page.call.side_effect = [RuntimeError("context disappeared"), {}]
+        with patch("codex_ime.read_layout", return_value=self.layout):
+            await self.page.update_layout()
+            self.assertFalse(self.page.layouts)
+            await self.page.update_layout()
+        self.assertEqual(self.page.call.await_count, 2)
+        self.assertEqual(self.page.layouts[1], self.layout)
 
 
 if __name__ == "__main__":

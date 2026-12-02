@@ -7,12 +7,32 @@ import re
 import stat
 import subprocess
 import time
+from codex_foldable import read_layout
 
 BEGIN = '/* codex-phone-dialogs:begin */'
 END = '/* codex-phone-dialogs:end */'
 CHOOSER_TITLE = re.compile(
     r'^(?:Select Project Root|Open(?: File| Folder)?|Save(?: As)?|'
     r'(?:Select|Choose) .*(?:File|Folder|Directory)|打开.*|保存.*|选择.*)$', re.I)
+FOLD_CHOOSER_CSS = '''\
+filechooser { font-size: 16px; }
+filechooser *, .dialog-action-area * { font-size: 24px; }
+filechooser treeview.view {
+    -GtkTreeView-vertical-separator: 16;
+    -GtkTreeView-horizontal-separator: 8;
+}
+filechooser row { min-height: 48px; padding: 6px; }
+filechooser button, .dialog-action-area button {
+    min-height: 48px;
+    padding: 8px 14px;
+}
+filechooser entry { min-height: 44px; padding: 6px; }
+filechooser scrollbar slider { min-width: 14px; min-height: 32px; }
+'''
+
+
+def fold_layout():
+    return read_layout() is not None
 
 
 def prepare():
@@ -32,7 +52,8 @@ def prepare():
     if ((start < 0) != (end < 0) or (start >= 0 and
             (end < start or previous.count(BEGIN) != 1 or previous.count(END) != 1))):
         raise ValueError('Ambiguous phone dialog stylesheet markers')
-    css = Path(__file__).with_name('codex-phone-dialogs.css').read_text(encoding='utf-8')
+    css = (FOLD_CHOOSER_CSS if fold_layout() else
+           Path(__file__).with_name('codex-phone-dialogs.css').read_text(encoding='utf-8'))
     block = BEGIN + '\n' + css.rstrip() + '\n' + END
     updated = (previous.rstrip() + '\n\n' + block + '\n') if start < 0 else (
         previous[:start] + block + previous[end + len(END):])
@@ -47,7 +68,10 @@ def prepare():
 
 
 def command(*args):
-    return subprocess.run(args, capture_output=True, text=True, timeout=3)
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(args, 1, '', '')
 
 
 class WindowProperties:
@@ -68,6 +92,12 @@ class WindowProperties:
         self.lib.XCloseDisplay.argtypes = [pointer]
         self.lib.XSetErrorHandler.argtypes = [pointer]
         self.lib.XSetErrorHandler.restype = pointer
+        self.lib.XDefaultRootWindow.argtypes = [pointer]
+        self.lib.XDefaultRootWindow.restype = number
+        self.lib.XGetGeometry.argtypes = [pointer, number, ctypes.POINTER(number),
+            ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int),
+            *([ctypes.POINTER(ctypes.c_uint)] * 4)]
+        self.lib.XGetGeometry.restype = ctypes.c_int
         # A dialog may close between listing its ID and reading its properties.
         self.error_handler = ctypes.CFUNCTYPE(ctypes.c_int, pointer, pointer)(lambda *_: 0)
         self.old_handler = self.lib.XSetErrorHandler(ctypes.cast(self.error_handler, pointer))
@@ -75,6 +105,9 @@ class WindowProperties:
         if not self.display:
             raise RuntimeError('Native dialog sizing requires the active X11 display')
         self.dialog_atom = self.atom('_NET_WM_WINDOW_TYPE_DIALOG')
+        self.root = self.lib.XDefaultRootWindow(self.display)
+        self.maximized_atoms = {self.atom('_NET_WM_STATE_MAXIMIZED_VERT'),
+                                self.atom('_NET_WM_STATE_MAXIMIZED_HORZ')}
 
     def atom(self, name):
         return self.lib.XInternAtom(self.display, name.encode('ascii'), False)
@@ -105,28 +138,70 @@ class WindowProperties:
         role = self.property(window, 'WM_WINDOW_ROLE') or ''
         return (isinstance(role, str) and 'filechooser' in role.lower()) or bool(CHOOSER_TITLE.fullmatch(title))
 
+    def screen_size(self):
+        root = ctypes.c_ulong()
+        x, y = ctypes.c_int(), ctypes.c_int()
+        width, height, border, depth = [ctypes.c_uint() for _ in range(4)]
+        if not self.lib.XGetGeometry(self.display, self.root, ctypes.byref(root),
+                ctypes.byref(x), ctypes.byref(y), ctypes.byref(width), ctypes.byref(height),
+                ctypes.byref(border), ctypes.byref(depth)):
+            return None
+        return width.value, height.value
+
+    def is_maximized(self, window):
+        states = self.property(window, '_NET_WM_STATE') or []
+        return isinstance(states, list) and bool(self.maximized_atoms.intersection(states))
+
     def close(self):
         self.lib.XCloseDisplay(self.display)
         self.lib.XSetErrorHandler(self.old_handler)
 
 
 def watch(pid):
-    handled = set()
     properties = WindowProperties()
     try:
-        watch_windows(pid, handled, properties)
+        watch_windows(pid, properties)
     finally:
         properties.close()
 
 
-def watch_windows(pid, handled, properties):
+def fit_fold_chooser(window, screen, properties, insets):
+    # Based on JasonZheng888's PR #12 chooser resizing, using host capability
+    # metadata and current X11 geometry across client and APK versions.
+    # Leave room for the phone's rounded corners and xfwm's own window frame.
+    width, height = screen
+    margin = 50 if min(screen) >= 750 else 24
+    safe_left, safe_top, safe_right, safe_bottom = (
+        max(margin, insets[edge]) for edge in ('left', 'top', 'right', 'bottom'))
+    frame = properties.property(window, '_NET_FRAME_EXTENTS')
+    left, right, top, bottom = frame if isinstance(frame, list) and len(frame) == 4 else (0, 0, 0, 0)
+    width -= safe_left + safe_right + left + right
+    height -= safe_top + safe_bottom + top + bottom
+    if min(width, height) < 300:
+        return False
+    if properties.is_maximized(window):
+        if command('wmctrl', '-i', '-r', window, '-b', 'remove,maximized_vert,maximized_horz').returncode:
+            return False
+    geometry = f'0,{safe_left},{safe_top},{width},{height}'
+    return command('wmctrl', '-i', '-r', window, '-e', geometry).returncode == 0
+
+
+def watch_windows(pid, properties):
+    handled = {}
+    layout = None
     while True:
         try:
             os.kill(pid, 0)
         except ProcessLookupError:
             return
+        # Positive hardware evidence remains valid during an atomic metadata
+        # update or display handoff. New valid insets replace the former ones.
+        layout = read_layout() or layout
+        adapt_fold = layout is not None
         result = command('wmctrl', '-lp')
         present = set()
+        screen = properties.screen_size() if adapt_fold else None
+        signature = (screen, tuple(layout['insets'].values()) if layout else None)
         if result.returncode == 0:
             for line in result.stdout.splitlines():
                 fields = line.split(None, 4)
@@ -134,15 +209,21 @@ def watch_windows(pid, handled, properties):
                     continue
                 window, title = fields[0], fields[4]
                 present.add(window)
-                if window in handled or not re.fullmatch(r'0x[0-9a-fA-F]+', window):
+                if not re.fullmatch(r'0x[0-9a-fA-F]+', window):
                     continue
-                if not properties.is_chooser(window, title):
+                if window in handled and handled[window] == signature and (
+                        not adapt_fold or not properties.is_maximized(window)):
                     continue
-                resized = command('wmctrl', '-i', '-r', window, '-b',
-                                  'add,maximized_vert,maximized_horz')
-                if resized.returncode == 0:
-                    handled.add(window)
-        handled.intersection_update(present)
+                if window not in handled and not properties.is_chooser(window, title):
+                    continue
+                if adapt_fold:
+                    fitted = screen is not None and fit_fold_chooser(window, screen, properties, layout['insets'])
+                else:
+                    fitted = command('wmctrl', '-i', '-r', window, '-b',
+                                     'add,maximized_vert,maximized_horz').returncode == 0
+                if fitted:
+                    handled[window] = signature
+            handled = {window: size for window, size in handled.items() if window in present}
         time.sleep(0.75)
 
 

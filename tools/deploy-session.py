@@ -12,6 +12,8 @@ for name, target in {
     "runtime/guest/codex_keyring.py": "usr/local/lib/codex/codex_keyring.py",
     "runtime/guest/codex_ime.py": "usr/local/lib/codex/codex_ime.py",
     "runtime/guest/keyboard-focus.js": "usr/local/lib/codex/keyboard-focus.js",
+    "runtime/guest/codex_foldable.py": "usr/local/lib/codex/codex_foldable.py",
+    "runtime/guest/foldable-layout.js": "usr/local/lib/codex/foldable-layout.js",
     "runtime/guest/codex-session.sh": "usr/local/bin/codex-session",
 }.items():
     data = (root / name).read_bytes().replace(b"\r\n", b"\n")

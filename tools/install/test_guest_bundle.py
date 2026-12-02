@@ -66,7 +66,7 @@ class BundleTests(unittest.TestCase):
         self.assertFalse(context["clientHost"]["androidRoot"])
         session = files["payload/usr/local/bin/codex-session"]
         self.assertIn(b"/usr/local/lib/codex/codex_agent_context.py", session)
-        self.assertLess(session.index(b"codex_agent_context.py"), session.index(b'chatgpt "${client_compat_args[@]}"'))
+        self.assertLess(session.index(b"codex_agent_context.py"), session.index(b'"$client_launcher" "${client_compat_args[@]}"'))
         self.assertIn(b"--clear-global-instructions-once", session)
         self.assertIn("payload/usr/local/lib/codex/codex_agent_context.py", files)
         self.assertNotIn("payload/home/codex/.codex/AGENTS.md", files)

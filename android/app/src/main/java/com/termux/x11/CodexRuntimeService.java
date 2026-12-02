@@ -741,13 +741,15 @@ public final class CodexRuntimeService extends Service {
             File aliases = new File(getFilesDir(), "native"); aliases.mkdirs();
             File alias = new File(aliases, "libtalloc.so.2");
             refreshLibraryAlias(alias, getApplicationInfo().nativeLibraryDir + "/libtalloc.so");
+            File displayLayout = com.ai.codex.CodexFoldableLayout.initialize(this);
             List<String> args = new ArrayList<>(Arrays.asList(
                 getApplicationInfo().nativeLibraryDir + "/libproot.so", "--kill-on-exit", "--link2symlink", "--sysvipc",
                 "-r", root.getAbsolutePath(), "-i", identity.prootIds(), "-w",
                 nativeEndpoint != null && nativeEndpoint.directNative() ? nativeEndpoint.workspace() : identity.home,
                 "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/system", "-b", "/apex",
                 "-b", temp.getAbsolutePath() + ":/tmp",
-                "-b", sharedMemory.getAbsolutePath() + ":/dev/shm"));
+                "-b", sharedMemory.getAbsolutePath() + ":/dev/shm",
+                "-b", displayLayout.getAbsolutePath() + ":/run/codex-display"));
             if (android.os.Environment.isExternalStorageManager()) {
                 args.add("-b"); args.add("/storage");
                 args.add("-b"); args.add(android.os.Environment.getExternalStorageDirectory().getPath() + ":/sdcard");
@@ -766,6 +768,7 @@ public final class CodexRuntimeService extends Service {
                 "PATH=/usr/local/bin:/usr/bin:/bin" + (localTools == null ? "" : ":" + new File(localTools, "bin").getPath()),
                 "DISPLAY=:2", "CODEX_IME_UID=" + android.os.Process.myUid(),
                 "CODEX_URL_UID=" + android.os.Process.myUid(),
+                "CODEX_DISPLAY_STATE=/run/codex-display/layout.json",
                 "CODEX_SCALE=" + (getResources().getInteger(com.ai.codex.R.integer.codex_desktop_scale_percent) / 100f),
                 "CODEX_GRAPHICS_MODE=" + com.ai.codex.CodexGraphics.mode(this),
                 "CODEX_LAZY_MCP=1",

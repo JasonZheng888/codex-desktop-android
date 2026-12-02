@@ -16,6 +16,9 @@ public final class AndroidToolsActivity extends androidx.appcompat.app.AppCompat
     private static volatile boolean visible;
     public static boolean isVisible() { return visible; }
     private LinearLayout content;
+    private final androidx.activity.result.ActivityResultLauncher<String> localNetworkPermission =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+                    granted -> render());
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         CodexAndroidBridge.start(this);
@@ -74,6 +77,13 @@ public final class AndroidToolsActivity extends androidx.appcompat.app.AppCompat
                 startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
             }
         });
+        if (android.os.Build.VERSION.SDK_INT >= 37) {
+            boolean localNetwork = checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                    == PackageManager.PERMISSION_GRANTED;
+            text("本地网络（附近设备）：" + (localNetwork ? "已授权" : "未授权"), 18);
+            if (!localNetwork) button("允许访问本地网络", () ->
+                    localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK));
+        }
         boolean screen = CodexAndroidPermissionActivity.isGranted(this, "screen_control");
         boolean connected = com.ai.codex.phone.a11y.PhoneA11yService.Companion.isConnected();
         text("屏幕上的应用：" + (screen

@@ -19,8 +19,13 @@ public class InactiveIntegrationRevisionTest {
     @After public void cleanup() throws IOException { for(Path path:owned) removeFixture(path); }
     static byte[] contextContainer(String baseSha) throws IOException { return contextContainer(baseSha,InactiveIntegrationBundle.CONTEXT_CONTRACT); }
     static byte[] contextContainer(String baseSha,String contract) throws IOException {
+        return contextContainer(baseSha,contract,List.of());
+    }
+    static byte[] contextContainer(String baseSha,String contract,List<String> displayHelpers) throws IOException {
         TreeMap<String,String> records=new TreeMap<>(); TreeMap<String,byte[]> payload=new TreeMap<>();
-        for(var item:InactiveIntegrationBundle.FILES_WITH_CONTEXT.entrySet()) {
+        Map<String,Integer> files=new TreeMap<>(InactiveIntegrationBundle.FILES_WITH_CONTEXT);
+        for(String name:displayHelpers) files.put("usr/local/lib/codex/"+name,0644);
+        for(var item:files.entrySet()) {
             byte[] data=(item.getKey().equals(InactiveIntegrationBundle.CONTEXT_CONTRACT_PATH)?contract:"fixture "+item.getKey()+"\n").getBytes(StandardCharsets.US_ASCII);
             payload.put(item.getKey(),data); records.put(item.getKey(),record("I","F",item.getValue(),data,item.getKey(),"-"));
         }
@@ -37,6 +42,17 @@ public class InactiveIntegrationRevisionTest {
         byte[] encoded=manifest.getBytes(StandardCharsets.US_ASCII); out.writeInt(encoded.length); out.write(encoded);
         for(byte[] item:payload) out.write(item);
         return bytes.toByteArray();
+    }
+    @Test public void acceptsOriginalEnvironmentAndCompleteDisplayHelpersButRejectsPartialPair() throws Exception {
+        String base="f".repeat(64);
+        var original=parse(contextContainer(base));
+        var updated=parse(contextContainer(base,InactiveIntegrationBundle.CONTEXT_CONTRACT,
+                List.of("codex_foldable.py","foldable-layout.js")));
+        assertEquals(original.entries.size()+2,updated.entries.size());
+        for(String name:List.of("codex_foldable.py","foldable-layout.js")) {
+            assertEquals(0644,updated.entries.get("usr/local/lib/codex/"+name).mode);
+            fails(() -> parse(contextContainer(base,InactiveIntegrationBundle.CONTEXT_CONTRACT,List.of(name))));
+        }
     }
     @Test public void formatsSelectTwoExactIndependentFileAndContractSets() throws Exception {
         var legacy=parse(container("f".repeat(64)));

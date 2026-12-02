@@ -32,6 +32,8 @@ SOURCES = {
     "runtime/guest/codex_keyring.py": ("payload/usr/local/lib/codex/codex_keyring.py", 0o644),
     "runtime/guest/codex_ime.py": ("payload/usr/local/lib/codex/codex_ime.py", 0o644),
     "runtime/guest/keyboard-focus.js": ("payload/usr/local/lib/codex/keyboard-focus.js", 0o644),
+    "runtime/guest/codex_foldable.py": ("payload/usr/local/lib/codex/codex_foldable.py", 0o644),
+    "runtime/guest/foldable-layout.js": ("payload/usr/local/lib/codex/foldable-layout.js", 0o644),
     "tools/context/codex_agent_context.py": ("payload/usr/local/lib/codex/codex_agent_context.py", 0o644),
     "config/agent-context/codex.v1.json": ("payload/usr/local/share/codex/agent-environment.v1.json", 0o644),
     "tools/browser/codex-open.py": ("payload/usr/local/bin/xdg-open", 0o755),
