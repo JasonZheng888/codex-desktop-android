@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Codex desktop and engine update
+
+- Update the Linux ARM64 desktop to 26.1123.91003 and the matched GNU engine pair to 0.173.0.
+- Support the desktop's separate webview.asar with fingerprinted admission, independent backups and recoverable paired adaptation.
+
 ## Unreleased — Automatic folding display layout
 
 - Detect folding hardware through Android hinge capabilities and Jetpack folding features, retaining positive detection for the cover screen across restarts.

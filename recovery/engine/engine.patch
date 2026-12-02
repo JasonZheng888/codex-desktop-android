@@ -337,7 +337,7 @@ index 0000000000000000000000000000000000000000..e322eee59947e59098b6ea71aa6c7337
 +to those version lines: no registry/git package version, checksum or dependency
 +list changes. Keep this mechanical normalization separate from runtime changes.
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c041141ef 100644
+index 75601fb6035adea79cbbfdb422f3d684ab9f95e9..34eb5247311974c633d11f2513f3120f0e0df4b5 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
 @@ -287,7 +287,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
@@ -345,7 +345,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "app_test_support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
@@ -354,7 +354,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-core",
@@ -363,7 +363,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-graph-store"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-state",
@@ -372,7 +372,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-identity"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
@@ -381,7 +381,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-message-board-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
@@ -390,7 +390,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-message-board-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-agent-message-board-client",
   "codex-config",
@@ -399,7 +399,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-message-board-host"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "chrono",
   "codex-agent-message-board-client",
@@ -408,7 +408,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-agent-roles"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-config",
   "codex-file-system",
@@ -417,7 +417,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-analytics"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-app-server-protocol",
   "codex-features",
@@ -426,7 +426,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-ansi-escape"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "ansi-to-tui",
   "pretty_assertions",
@@ -435,7 +435,7 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-api"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "assert_matches",
@@ -444,16 +444,16 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-app-server"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2220,7 +2220,7 @@ dependencies = [
+@@ -2221,7 +2221,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-api",
   "codex-app-server",
@@ -462,1088 +462,1122 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-app-server-daemon"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "blake3",
-@@ -2287,7 +2287,7 @@ dependencies = [
+@@ -2289,7 +2289,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
-  "codex-app-server-protocol-noop-macros",
-@@ -2322,11 +2322,11 @@ dependencies = [
+  "base64 0.22.1",
+@@ -2324,11 +2324,11 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-protocol-noop-macros"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
+ 
+ [[package]]
+ name = "codex-app-server-remote-client"
+-version = "0.0.0"
++version = "0.173.0"
+ dependencies = [
+  "codex-app-server-protocol",
+  "codex-uds",
+@@ -2347,7 +2347,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-test-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2349,7 +2349,7 @@ dependencies = [
+@@ -2370,7 +2370,7 @@ dependencies = [
  
  [[package]]
  name = "codex-app-server-transport"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -2397,7 +2397,7 @@ dependencies = [
+@@ -2418,7 +2418,7 @@ dependencies = [
  
  [[package]]
  name = "codex-apply-patch"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -2417,7 +2417,7 @@ dependencies = [
+@@ -2438,7 +2438,7 @@ dependencies = [
  
  [[package]]
  name = "codex-arg0"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-apply-patch",
-@@ -2440,7 +2440,7 @@ dependencies = [
+@@ -2461,7 +2461,7 @@ dependencies = [
  
  [[package]]
  name = "codex-async-utils"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "rand 0.9.3",
-@@ -2450,7 +2450,7 @@ dependencies = [
+@@ -2471,7 +2471,7 @@ dependencies = [
  
  [[package]]
  name = "codex-attachment-store"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "serde",
-@@ -2460,7 +2460,7 @@ dependencies = [
+@@ -2481,7 +2481,7 @@ dependencies = [
  
  [[package]]
  name = "codex-aws-auth"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "aws-config",
   "aws-credential-types",
-@@ -2486,7 +2486,7 @@ dependencies = [
+@@ -2507,7 +2507,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2513,7 +2513,7 @@ dependencies = [
+@@ -2534,7 +2534,7 @@ dependencies = [
  
  [[package]]
  name = "codex-backend-openapi-models"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "serde",
   "serde_json",
-@@ -2522,7 +2522,7 @@ dependencies = [
+@@ -2543,7 +2543,7 @@ dependencies = [
  
  [[package]]
  name = "codex-build-info"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-install-context",
   "pretty_assertions",
-@@ -2535,7 +2535,7 @@ dependencies = [
+@@ -2556,7 +2556,7 @@ dependencies = [
  
  [[package]]
  name = "codex-bwrap"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "cc",
   "libc",
-@@ -2544,7 +2544,7 @@ dependencies = [
+@@ -2565,7 +2565,7 @@ dependencies = [
  
  [[package]]
  name = "codex-chatgpt"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2572,7 +2572,7 @@ dependencies = [
+@@ -2593,7 +2593,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cli"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -2677,7 +2677,7 @@ dependencies = [
+@@ -2698,7 +2698,7 @@ dependencies = [
  
  [[package]]
  name = "codex-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-http-client",
   "eventsource-stream",
-@@ -2691,7 +2691,7 @@ dependencies = [
+@@ -2712,7 +2712,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "async-stream",
-@@ -2717,7 +2717,7 @@ dependencies = [
+@@ -2738,7 +2738,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-config"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "chrono",
-@@ -2747,7 +2747,7 @@ dependencies = [
+@@ -2768,7 +2768,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2789,7 +2789,7 @@ dependencies = [
+@@ -2810,7 +2810,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -2804,7 +2804,7 @@ dependencies = [
+@@ -2825,7 +2825,7 @@ dependencies = [
  
  [[package]]
  name = "codex-cloud-tasks-mock-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "chrono",
   "codex-cloud-tasks-client",
-@@ -2813,7 +2813,7 @@ dependencies = [
+@@ -2834,7 +2834,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-code-mode-protocol",
   "codex-http-client",
-@@ -2837,7 +2837,7 @@ dependencies = [
+@@ -2858,7 +2858,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-host"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -2869,7 +2869,7 @@ dependencies = [
+@@ -2890,7 +2890,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-protocol"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "glob",
-@@ -2887,7 +2887,7 @@ dependencies = [
+@@ -2908,7 +2908,7 @@ dependencies = [
  
  [[package]]
  name = "codex-code-mode-runtime"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-code-mode-protocol",
-@@ -2909,11 +2909,11 @@ dependencies = [
+@@ -2930,11 +2930,11 @@ dependencies = [
  
  [[package]]
  name = "codex-collaboration-mode-templates"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  
  [[package]]
  name = "codex-config"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -2967,7 +2967,7 @@ dependencies = [
+@@ -2988,7 +2988,7 @@ dependencies = [
  
  [[package]]
  name = "codex-config-schema"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -2976,7 +2976,7 @@ dependencies = [
+@@ -2997,7 +2997,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -2998,7 +2998,7 @@ dependencies = [
+@@ -3019,7 +3019,7 @@ dependencies = [
  
  [[package]]
  name = "codex-connectors-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-connectors",
   "codex-core-plugins",
-@@ -3012,7 +3012,7 @@ dependencies = [
+@@ -3033,7 +3033,7 @@ dependencies = [
  
  [[package]]
  name = "codex-context-fragments"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-protocol-test-support",
-@@ -3023,7 +3023,7 @@ dependencies = [
+@@ -3044,7 +3044,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3178,7 +3178,7 @@ dependencies = [
+@@ -3201,7 +3201,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-api"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-analytics",
   "codex-app-server-protocol",
-@@ -3202,7 +3202,7 @@ dependencies = [
+@@ -3225,7 +3225,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugin-common"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-absolute-path",
   "semver",
-@@ -3213,7 +3213,7 @@ dependencies = [
+@@ -3236,7 +3236,7 @@ dependencies = [
  
  [[package]]
  name = "codex-core-plugins"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3274,7 +3274,7 @@ dependencies = [
+@@ -3297,7 +3297,7 @@ dependencies = [
  
  [[package]]
  name = "codex-diagnostics"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -3282,7 +3282,7 @@ dependencies = [
+@@ -3305,7 +3305,7 @@ dependencies = [
  
  [[package]]
  name = "codex-direct-tool-timing"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-critical-path",
   "pretty_assertions",
-@@ -3293,7 +3293,7 @@ dependencies = [
+@@ -3316,7 +3316,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
-@@ -3347,7 +3347,7 @@ dependencies = [
+@@ -3370,7 +3370,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -3419,7 +3419,7 @@ dependencies = [
+@@ -3442,7 +3442,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-cli"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "assert_matches",
-@@ -3463,7 +3463,7 @@ dependencies = [
+@@ -3486,7 +3486,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-protocol"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-file-system",
-@@ -3481,7 +3481,7 @@ dependencies = [
+@@ -3504,7 +3504,7 @@ dependencies = [
  
  [[package]]
  name = "codex-exec-server-test-support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-exec-server",
-@@ -3496,7 +3496,7 @@ dependencies = [
+@@ -3519,7 +3519,7 @@ dependencies = [
  
  [[package]]
  name = "codex-execpolicy"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
+  "clap",
+@@ -3538,7 +3538,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-execpolicy-rules"
+-version = "0.0.0"
++version = "0.173.0"
+ dependencies = [
   "caseless",
-@@ -3516,7 +3516,7 @@ dependencies = [
+  "codex-utils-absolute-path",
+@@ -3551,7 +3551,7 @@ dependencies = [
  
  [[package]]
  name = "codex-experimental-api-macros"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "proc-macro2",
   "quote",
-@@ -3525,7 +3525,7 @@ dependencies = [
+@@ -3560,7 +3560,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-api"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-api",
   "codex-config",
-@@ -3548,7 +3548,7 @@ dependencies = [
+@@ -3583,7 +3583,7 @@ dependencies = [
  
  [[package]]
  name = "codex-extension-items"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-absolute-path",
   "pretty_assertions",
-@@ -3560,7 +3560,7 @@ dependencies = [
+@@ -3595,7 +3595,7 @@ dependencies = [
  
  [[package]]
  name = "codex-external-agent-migration"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "chrono",
   "codex-analytics",
-@@ -3591,7 +3591,7 @@ dependencies = [
+@@ -3626,7 +3626,7 @@ dependencies = [
  
  [[package]]
  name = "codex-features"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-network-proxy",
   "codex-protocol",
-@@ -3605,7 +3605,7 @@ dependencies = [
+@@ -3640,7 +3640,7 @@ dependencies = [
  
  [[package]]
  name = "codex-feedback"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -3633,7 +3633,7 @@ dependencies = [
+@@ -3668,7 +3668,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-search"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -3649,7 +3649,7 @@ dependencies = [
+@@ -3684,7 +3684,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-system"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "bytes",
   "codex-protocol",
-@@ -3663,7 +3663,7 @@ dependencies = [
+@@ -3698,7 +3698,7 @@ dependencies = [
  
  [[package]]
  name = "codex-file-watcher"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "notify",
   "pretty_assertions",
-@@ -3674,7 +3674,7 @@ dependencies = [
+@@ -3709,7 +3709,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-attribution"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-backend-client",
   "codex-extension-api",
-@@ -3690,7 +3690,7 @@ dependencies = [
+@@ -3725,7 +3725,7 @@ dependencies = [
  
  [[package]]
  name = "codex-git-utils"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3718,7 +3718,7 @@ dependencies = [
+@@ -3753,7 +3753,7 @@ dependencies = [
  
  [[package]]
  name = "codex-goal-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3743,7 +3743,7 @@ dependencies = [
+@@ -3778,7 +3778,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-context"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-context-fragments",
   "codex-history",
-@@ -3757,7 +3757,7 @@ dependencies = [
+@@ -3794,7 +3794,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-reviewer"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-analytics",
-@@ -3794,7 +3794,7 @@ dependencies = [
+@@ -3832,7 +3832,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-v2"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -3837,7 +3837,7 @@ dependencies = [
+@@ -3877,7 +3877,7 @@ dependencies = [
  
  [[package]]
  name = "codex-guardian-v3"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -3878,7 +3878,7 @@ dependencies = [
+@@ -3918,7 +3918,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -3893,7 +3893,7 @@ dependencies = [
+@@ -3934,7 +3934,7 @@ dependencies = [
  
  [[package]]
  name = "codex-history-notes-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-analytics",
   "codex-client",
-@@ -3921,7 +3921,7 @@ dependencies = [
+@@ -3962,7 +3962,7 @@ dependencies = [
  
  [[package]]
  name = "codex-home"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-extension-api",
   "codex-utils-absolute-path",
-@@ -3933,7 +3933,7 @@ dependencies = [
+@@ -3974,7 +3974,7 @@ dependencies = [
  
  [[package]]
  name = "codex-hooks"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "async-channel",
-@@ -3963,7 +3963,7 @@ dependencies = [
+@@ -4004,7 +4004,7 @@ dependencies = [
  
  [[package]]
  name = "codex-http-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "bytes",
   "codex-utils-cargo-bin",
-@@ -4003,7 +4003,7 @@ dependencies = [
+@@ -4044,7 +4044,7 @@ dependencies = [
  
  [[package]]
  name = "codex-http-headers-helper"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-utils-process",
-@@ -4016,7 +4016,7 @@ dependencies = [
+@@ -4057,7 +4057,7 @@ dependencies = [
  
  [[package]]
  name = "codex-image-generation-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4048,7 +4048,7 @@ dependencies = [
+@@ -4089,7 +4089,7 @@ dependencies = [
  
  [[package]]
  name = "codex-install-context"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-absolute-path",
   "codex-utils-home-dir",
-@@ -4061,7 +4061,7 @@ dependencies = [
+@@ -4102,7 +4102,7 @@ dependencies = [
  
  [[package]]
  name = "codex-keyring-store"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "keyring",
   "pretty_assertions",
-@@ -4072,7 +4072,7 @@ dependencies = [
+@@ -4113,7 +4113,7 @@ dependencies = [
  
  [[package]]
  name = "codex-linux-sandbox"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "async-lock",
   "clap",
-@@ -4108,7 +4108,7 @@ dependencies = [
+@@ -4149,7 +4149,7 @@ dependencies = [
  
  [[package]]
  name = "codex-lmstudio"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-core",
   "codex-http-client",
-@@ -4122,7 +4122,7 @@ dependencies = [
+@@ -4163,7 +4163,7 @@ dependencies = [
  
  [[package]]
  name = "codex-login"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4171,7 +4171,7 @@ dependencies = [
+@@ -4212,7 +4212,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "arc-swap",
-@@ -4222,7 +4222,7 @@ dependencies = [
+@@ -4263,7 +4263,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mcp-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4255,7 +4255,7 @@ dependencies = [
+@@ -4296,7 +4296,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-core",
   "codex-extension-api",
-@@ -4277,7 +4277,7 @@ dependencies = [
+@@ -4318,7 +4318,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-read"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -4287,7 +4287,7 @@ dependencies = [
+@@ -4328,7 +4328,7 @@ dependencies = [
  
  [[package]]
  name = "codex-memories-write"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4326,7 +4326,7 @@ dependencies = [
+@@ -4368,7 +4368,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mermaid"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "insta",
   "pretty_assertions",
-@@ -4335,7 +4335,7 @@ dependencies = [
+@@ -4377,7 +4377,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-board"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "caseless",
-@@ -4360,7 +4360,7 @@ dependencies = [
+@@ -4402,7 +4402,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-board-mcp"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4388,7 +4388,7 @@ dependencies = [
+@@ -4430,7 +4430,7 @@ dependencies = [
  
  [[package]]
  name = "codex-message-history"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-config",
   "memchr",
-@@ -4402,7 +4402,7 @@ dependencies = [
+@@ -4444,7 +4444,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -4442,7 +4442,7 @@ dependencies = [
+@@ -4484,7 +4484,7 @@ dependencies = [
  
  [[package]]
  name = "codex-model-provider-info"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-client",
   "codex-http-client",
-@@ -4460,7 +4460,7 @@ dependencies = [
+@@ -4502,7 +4502,7 @@ dependencies = [
  
  [[package]]
  name = "codex-models-manager"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "chrono",
   "codex-http-client",
-@@ -4479,7 +4479,7 @@ dependencies = [
+@@ -4521,7 +4521,7 @@ dependencies = [
  
  [[package]]
  name = "codex-multi-env-copy-file"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-config",
-@@ -4505,7 +4505,7 @@ dependencies = [
+@@ -4547,7 +4547,7 @@ dependencies = [
  
  [[package]]
  name = "codex-mxc-sandbox"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-network-proxy",
-@@ -4525,7 +4525,7 @@ dependencies = [
+@@ -4567,7 +4567,7 @@ dependencies = [
  
  [[package]]
  name = "codex-network-proxy"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "aws-credential-types",
-@@ -4576,7 +4576,7 @@ dependencies = [
+@@ -4618,7 +4618,7 @@ dependencies = [
  
  [[package]]
  name = "codex-ollama"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "assert_matches",
   "async-stream",
-@@ -4596,7 +4596,7 @@ dependencies = [
+@@ -4638,7 +4638,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "bytes",
   "chrono",
-@@ -4636,7 +4636,7 @@ dependencies = [
+@@ -4679,7 +4679,7 @@ dependencies = [
  
  [[package]]
  name = "codex-otel-trace-websocket"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4647,7 +4647,7 @@ dependencies = [
+@@ -4690,7 +4690,7 @@ dependencies = [
  
  [[package]]
  name = "codex-plugin"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-config",
   "codex-core-plugin-common",
-@@ -4662,7 +4662,7 @@ dependencies = [
+@@ -4705,7 +4705,7 @@ dependencies = [
  
  [[package]]
  name = "codex-plugin-host"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-cargo-bin",
   "codex-utils-process",
-@@ -4679,7 +4679,7 @@ dependencies = [
+@@ -4722,7 +4722,7 @@ dependencies = [
  
  [[package]]
  name = "codex-process-hardening"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "libc",
   "pretty_assertions",
-@@ -4687,7 +4687,7 @@ dependencies = [
+@@ -4730,7 +4730,7 @@ dependencies = [
  
  [[package]]
  name = "codex-prompts"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-collaboration-mode-templates",
-@@ -4706,7 +4706,7 @@ dependencies = [
+@@ -4749,7 +4749,7 @@ dependencies = [
  
  [[package]]
  name = "codex-protocol"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chardetng",
-@@ -4753,7 +4753,7 @@ dependencies = [
+@@ -4796,14 +4796,14 @@ dependencies = [
  
  [[package]]
  name = "codex-protocol-test-support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
-  "uuid",
-@@ -4761,7 +4761,7 @@ dependencies = [
+ ]
  
  [[package]]
  name = "codex-queue-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-core",
-@@ -4783,7 +4783,7 @@ dependencies = [
+@@ -4825,7 +4825,7 @@ dependencies = [
  
  [[package]]
  name = "codex-realtime-webrtc"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-build-info",
-@@ -4802,7 +4802,7 @@ dependencies = [
+@@ -4844,7 +4844,7 @@ dependencies = [
  
  [[package]]
  name = "codex-response-debug-context"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-api",
-@@ -4813,7 +4813,7 @@ dependencies = [
+@@ -4855,7 +4855,7 @@ dependencies = [
  
  [[package]]
  name = "codex-responses-api-proxy"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -4837,7 +4837,7 @@ dependencies = [
+@@ -4879,7 +4879,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rmcp-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "axum",
-@@ -4890,7 +4890,7 @@ dependencies = [
+@@ -4932,7 +4932,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rollout"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -4924,7 +4924,7 @@ dependencies = [
+@@ -4966,7 +4966,7 @@ dependencies = [
  
  [[package]]
  name = "codex-rollout-trace"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-code-mode",
-@@ -4942,7 +4942,7 @@ dependencies = [
+@@ -4984,7 +4984,7 @@ dependencies = [
  
  [[package]]
  name = "codex-runtime-agent-instance"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "bytes",
-@@ -4971,7 +4971,7 @@ dependencies = [
+@@ -5013,7 +5013,7 @@ dependencies = [
  
  [[package]]
  name = "codex-sandboxing"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-mxc-sandbox",
-@@ -4998,7 +4998,7 @@ dependencies = [
+@@ -5040,7 +5040,7 @@ dependencies = [
  
  [[package]]
  name = "codex-secrets"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "age",
   "anyhow",
-@@ -5019,7 +5019,7 @@ dependencies = [
+@@ -5061,7 +5061,7 @@ dependencies = [
  
  [[package]]
  name = "codex-shell-command"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5042,7 +5042,7 @@ dependencies = [
+@@ -5084,7 +5084,7 @@ dependencies = [
  
  [[package]]
  name = "codex-skills"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-shell-command",
-@@ -5059,7 +5059,7 @@ dependencies = [
+@@ -5101,7 +5101,7 @@ dependencies = [
  
  [[package]]
  name = "codex-skills-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "assert_matches",
   "blake3",
-@@ -5099,7 +5099,7 @@ dependencies = [
+@@ -5141,7 +5141,7 @@ dependencies = [
  
  [[package]]
  name = "codex-state"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "chrono",
-@@ -5130,7 +5130,7 @@ dependencies = [
+@@ -5172,7 +5172,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tcp-tunnel"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "bytes",
-@@ -5154,7 +5154,7 @@ dependencies = [
+@@ -5196,7 +5196,7 @@ dependencies = [
  
  [[package]]
  name = "codex-terminal-detection"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "tracing",
-@@ -5162,7 +5162,7 @@ dependencies = [
+@@ -5204,7 +5204,7 @@ dependencies = [
  
  [[package]]
  name = "codex-test-binary-support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-arg0",
   "tempfile",
-@@ -5170,7 +5170,7 @@ dependencies = [
+@@ -5212,7 +5212,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids"
+-version = "0.0.0"
++version = "0.173.0"
+ dependencies = [
+  "codex-protocol",
+  "codex-thread-context-ids-test-support",
+@@ -5222,14 +5222,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "codex-thread-context-ids-test-support"
+-version = "0.0.0"
++version = "0.173.0"
+ dependencies = [
+  "codex-thread-context-ids",
+ ]
  
  [[package]]
  name = "codex-thread-manager-sample"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "clap",
-@@ -5181,7 +5181,7 @@ dependencies = [
+@@ -5240,7 +5240,7 @@ dependencies = [
  
  [[package]]
  name = "codex-thread-store"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "caseless",
   "chrono",
-@@ -5214,7 +5214,7 @@ dependencies = [
+@@ -5273,7 +5273,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tools"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "bitflags 2.13.1",
   "codex-attachment-store",
-@@ -5240,7 +5240,7 @@ dependencies = [
+@@ -5300,7 +5300,7 @@ dependencies = [
  
  [[package]]
  name = "codex-tui"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "app_test_support",
-@@ -5378,7 +5378,7 @@ dependencies = [
+@@ -5438,7 +5438,7 @@ dependencies = [
  
  [[package]]
  name = "codex-uds"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "async-io",
   "libc",
-@@ -5392,7 +5392,7 @@ dependencies = [
+@@ -5452,7 +5452,7 @@ dependencies = [
  
  [[package]]
  name = "codex-user-input"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-protocol",
-@@ -5406,7 +5406,7 @@ dependencies = [
+@@ -5466,7 +5466,7 @@ dependencies = [
  
  [[package]]
  name = "codex-user-verification"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "block2",
-@@ -5427,7 +5427,7 @@ dependencies = [
+@@ -5487,7 +5487,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-absolute-path"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "dirs",
   "dunce",
-@@ -5441,14 +5441,14 @@ dependencies = [
+@@ -5501,14 +5501,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-approval-presets"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
  ]
@@ -1551,43 +1585,43 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-utils-audio"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-protocol",
-@@ -5462,7 +5462,7 @@ dependencies = [
+@@ -5522,7 +5522,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cache"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "lru",
   "sha1 0.10.6",
-@@ -5471,7 +5471,7 @@ dependencies = [
+@@ -5531,7 +5531,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cargo-bin"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "assert_cmd",
   "runfiles",
-@@ -5480,7 +5480,7 @@ dependencies = [
+@@ -5540,7 +5540,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-cli"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "clap",
   "codex-protocol",
-@@ -5492,22 +5492,22 @@ dependencies = [
+@@ -5552,22 +5552,22 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-critical-path"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1595,26 +1629,26 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-utils-elapsed"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  
  [[package]]
  name = "codex-utils-fuzzy-match"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  
  [[package]]
  name = "codex-utils-git-discovery"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-git-utils",
   "codex-utils-absolute-path",
-@@ -5520,14 +5520,14 @@ dependencies = [
+@@ -5580,14 +5580,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-head-tail-buffer"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1622,124 +1656,124 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-utils-home-dir"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dirs",
-@@ -5537,7 +5537,7 @@ dependencies = [
+@@ -5597,7 +5597,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-image"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-cache",
-@@ -5552,7 +5552,7 @@ dependencies = [
+@@ -5612,7 +5612,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-json-to-toml"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "serde_json",
-@@ -5561,7 +5561,7 @@ dependencies = [
+@@ -5621,7 +5621,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-model-facing-id"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "blake3",
   "pretty_assertions",
-@@ -5574,7 +5574,7 @@ dependencies = [
+@@ -5634,7 +5634,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-oss"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-core",
   "codex-lmstudio",
-@@ -5584,7 +5584,7 @@ dependencies = [
+@@ -5644,7 +5644,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-output-truncation"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-string",
-@@ -5594,7 +5594,7 @@ dependencies = [
+@@ -5654,7 +5654,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-utils-absolute-path",
   "dunce",
-@@ -5605,7 +5605,7 @@ dependencies = [
+@@ -5665,7 +5665,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-path-uri"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-utils-absolute-path",
-@@ -5621,7 +5621,7 @@ dependencies = [
+@@ -5681,7 +5681,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-plugins"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-exec-server",
   "codex-exec-server-protocol",
-@@ -5635,7 +5635,7 @@ dependencies = [
+@@ -5695,7 +5695,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-process"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "tokio",
-@@ -5643,7 +5643,7 @@ dependencies = [
+@@ -5703,7 +5703,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-pty"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-utils-cargo-bin",
-@@ -5663,7 +5663,7 @@ dependencies = [
+@@ -5723,7 +5723,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-readiness"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "assert_matches",
   "thiserror 2.0.18",
-@@ -5673,7 +5673,7 @@ dependencies = [
+@@ -5733,7 +5733,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-redacted-string"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "schemars 0.8.22",
   "serde",
-@@ -5681,14 +5681,14 @@ dependencies = [
+@@ -5741,14 +5741,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-rustls-provider"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "rustls",
  ]
@@ -1747,25 +1781,25 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-utils-sandbox-summary"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-protocol",
   "codex-utils-absolute-path",
-@@ -5698,7 +5698,7 @@ dependencies = [
+@@ -5758,7 +5758,7 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-sleep-inhibitor"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "core-foundation 0.9.4",
   "libc",
-@@ -5708,14 +5708,14 @@ dependencies = [
+@@ -5768,14 +5768,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-stream-parser"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1773,16 +1807,16 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-utils-string"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "regex-lite",
-@@ -5725,14 +5725,14 @@ dependencies = [
+@@ -5785,14 +5785,14 @@ dependencies = [
  
  [[package]]
  name = "codex-utils-template"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
  ]
@@ -1790,70 +1824,70 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-v8-poc"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "pretty_assertions",
   "v8",
-@@ -5740,7 +5740,7 @@ dependencies = [
+@@ -5800,7 +5800,7 @@ dependencies = [
  
  [[package]]
  name = "codex-voice-host"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-install-context",
-@@ -5767,7 +5767,7 @@ dependencies = [
+@@ -5827,7 +5827,7 @@ dependencies = [
  
  [[package]]
  name = "codex-web-search-extension"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-api",
   "codex-core",
-@@ -5791,7 +5791,7 @@ dependencies = [
+@@ -5851,7 +5851,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-auth"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5810,7 +5810,7 @@ dependencies = [
+@@ -5870,7 +5870,7 @@ dependencies = [
  
  [[package]]
  name = "codex-websocket-client"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "codex-http-client",
   "codex-utils-rustls-provider",
-@@ -5826,7 +5826,7 @@ dependencies = [
+@@ -5886,7 +5886,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "base64 0.22.1",
-@@ -5857,7 +5857,7 @@ dependencies = [
+@@ -5917,7 +5917,7 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox-service"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-cloud-config",
-@@ -5875,14 +5875,14 @@ dependencies = [
+@@ -5935,14 +5935,14 @@ dependencies = [
  
  [[package]]
  name = "codex-windows-sandbox-test-support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "dirs",
  ]
@@ -1861,25 +1895,25 @@ index 2e557339b2dbefa82a6d83a9cc80a51f8072e6f0..b751234a9706ffe45aff2f4d3e1cf32c
  [[package]]
  name = "codex-workload-identity"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "base64 0.22.1",
   "codex-http-client",
-@@ -5904,7 +5904,7 @@ dependencies = [
+@@ -5964,7 +5964,7 @@ dependencies = [
  
  [[package]]
  name = "codex-worktree"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "codex-git-utils",
-@@ -6179,7 +6179,7 @@ dependencies = [
+@@ -6239,7 +6239,7 @@ dependencies = [
  
  [[package]]
  name = "core_test_support"
 -version = "0.0.0"
-+version = "0.172.0"
++version = "0.173.0"
  dependencies = [
   "anyhow",
   "assert_cmd",
@@ -2999,10 +3033,10 @@ index 0000000000000000000000000000000000000000..fbcddd72c2b05b1811e55ae9e7155761
 +    assert!(backend.params.lock().await.is_empty());
 +}
 diff --git a/codex-rs/app-server/src/config_manager.rs b/codex-rs/app-server/src/config_manager.rs
-index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a608d45794 100644
+index bc96626a467b59ed6a994318af1e282001d6ed42..3ca8a48b97d3c22951c36dec2acc5a77e68dbfc2 100644
 --- a/codex-rs/app-server/src/config_manager.rs
 +++ b/codex-rs/app-server/src/config_manager.rs
-@@ -4,14 +4,19 @@ use codex_cloud_config::managed_config_bundle_loader;
+@@ -4,15 +4,20 @@ use codex_cloud_config::managed_config_bundle_loader;
  use codex_config::CloudConfigBundleLoader;
  use codex_config::ConfigLayerStack;
  use codex_config::LoaderOverrides;
@@ -3012,6 +3046,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
  use codex_config::loader::load_config_layers_state;
 +use codex_config::loader::load_config_layers_state_with_project_filesystem;
  use codex_config::loader::load_managed_requirements_state;
+ use codex_core::GuardianPolicyLoader;
  use codex_core::config::Config;
  use codex_core::config::ConfigBuilder;
  use codex_core::config::ConfigOverrides;
@@ -3022,15 +3057,15 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
  use codex_exec_server::LOCAL_FS;
  use codex_features::feature_for_key;
  use codex_login::AuthManager;
-@@ -22,6 +27,7 @@ use codex_model_provider_info::GCP_PROVIDER_ID;
+@@ -23,6 +28,7 @@ use codex_model_provider_info::GCP_PROVIDER_ID;
  use codex_model_provider_info::OPENAI_PROVIDER_ID;
  use codex_model_provider_info::built_in_model_providers;
  use codex_model_provider_info::merge_configured_model_providers;
 +use codex_protocol::protocol::TurnEnvironmentSelection;
  use codex_utils_absolute_path::AbsolutePathBuf;
  use codex_utils_json_to_toml::json_to_toml;
- use std::collections::BTreeMap;
-@@ -40,6 +46,14 @@ use tracing::warn;
+ use futures::future::BoxFuture;
+@@ -42,6 +48,14 @@ use tracing::warn;
  #[path = "application_network.rs"]
  pub(crate) mod application_network;
  
@@ -3045,7 +3080,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
  /// Shared app-server entry point for loading effective Codex configuration.
  #[derive(Clone)]
  pub(crate) struct ConfigManager {
-@@ -52,6 +66,8 @@ pub(crate) struct ConfigManager {
+@@ -54,6 +68,8 @@ pub(crate) struct ConfigManager {
      arg0_paths: Arg0DispatchPaths,
      mcp_launch_cwds: Arc<McpLaunchCwds>,
      thread_config_loader: Arc<dyn ThreadConfigLoader>,
@@ -3054,7 +3089,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      network_policy: codex_http_client::NetworkPolicyController,
      local_network_policy: codex_http_client::NetworkPolicyController,
      network_policy_reload: Arc<tokio::sync::Semaphore>,
-@@ -117,6 +133,8 @@ impl ConfigManager {
+@@ -119,6 +135,8 @@ impl ConfigManager {
              network_policy_reload: Arc::new(tokio::sync::Semaphore::new(/*permits*/ 1)),
              network_policy_snapshot: Arc::default(),
              mcp_ema_cancellation: Arc::default(),
@@ -3063,7 +3098,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
          }
      }
  
-@@ -125,6 +143,16 @@ impl ConfigManager {
+@@ -127,6 +145,16 @@ impl ConfigManager {
          self
      }
  
@@ -3080,7 +3115,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      pub(crate) fn codex_home(&self) -> &Path {
          self.codex_home.as_path()
      }
-@@ -167,6 +195,74 @@ impl ConfigManager {
+@@ -169,6 +197,74 @@ impl ConfigManager {
          self
      }
  
@@ -3155,7 +3190,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      pub(crate) fn user_config_path(&self) -> std::io::Result<AbsolutePathBuf> {
          self.loader_overrides.user_config_path(self.codex_home())
      }
-@@ -309,11 +405,12 @@ impl ConfigManager {
+@@ -311,11 +407,12 @@ impl ConfigManager {
          let layers = self
              .load_config_layers_for_cwd(AbsolutePathBuf::from_absolute_path(cwd)?)
              .await?;
@@ -3169,7 +3204,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
          )
          .await?;
          self.apply_network_policy(&mut config);
-@@ -338,11 +435,12 @@ impl ConfigManager {
+@@ -340,11 +437,12 @@ impl ConfigManager {
              .load_config_layers_for_cwd(AbsolutePathBuf::from_absolute_path(cwd)?)
              .await?;
          // Merge the retained provider definitions before resolving managed provider selection.
@@ -3183,7 +3218,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
          )
          .await?;
          self.apply_network_policy(&mut config);
-@@ -470,6 +568,24 @@ impl ConfigManager {
+@@ -472,6 +570,24 @@ impl ConfigManager {
          }
      }
  
@@ -3208,7 +3243,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      pub(crate) async fn load_default_config(&self) -> std::io::Result<Config> {
          let mcp_ema_cancellation = self.capture_mcp_ema_cancellation();
          let mut loader_overrides = self.loader_overrides.clone();
-@@ -694,7 +810,32 @@ impl ConfigManager {
+@@ -696,7 +812,32 @@ impl ConfigManager {
                      .map(|(key, value)| (key, json_to_toml(value))),
              )
              .collect::<Vec<_>>();
@@ -3242,7 +3277,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
              .codex_home(self.codex_home.clone())
              .cli_overrides(merged_cli_overrides)
              .loader_overrides(self.loader_overrides.clone())
-@@ -702,10 +843,11 @@ impl ConfigManager {
+@@ -704,10 +845,11 @@ impl ConfigManager {
              .harness_overrides(typesafe_overrides)
              .fallback_cwd(fallback_cwd)
              .cloud_config_bundle(policy_load.cloud_config.clone())
@@ -3258,7 +3293,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
          self.check_application_policy_load(&policy_load)?;
          self.apply_network_policy(&mut config);
          self.apply_runtime_feature_enablement(&mut config);
-@@ -716,6 +858,24 @@ impl ConfigManager {
+@@ -718,6 +860,24 @@ impl ConfigManager {
          Ok(config)
      }
  
@@ -3283,7 +3318,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      pub(crate) async fn load_config_layers_for_cwd(
          &self,
          cwd: AbsolutePathBuf,
-@@ -728,19 +888,38 @@ impl ConfigManager {
+@@ -730,19 +890,38 @@ impl ConfigManager {
          cwd: Option<AbsolutePathBuf>,
      ) -> std::io::Result<ConfigLayerStack> {
          let policy_load = self.refresh_application_network_policy().await?;
@@ -3335,7 +3370,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
          let layers = result?;
          self.check_application_policy_load(&policy_load)?;
          Ok(layers)
-@@ -773,6 +952,19 @@ impl ConfigManager {
+@@ -775,6 +954,19 @@ impl ConfigManager {
          );
      }
  
@@ -3355,7 +3390,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      fn apply_process_settings(&self, config: &mut Config) {
          config.codex_self_exe = self.arg0_paths.codex_self_exe.clone();
          config.codex_linux_sandbox_exe = self.arg0_paths.codex_linux_sandbox_exe.clone();
-@@ -843,7 +1035,19 @@ pub(crate) fn apply_runtime_feature_enablement(
+@@ -866,7 +1058,19 @@ pub(crate) fn apply_runtime_feature_enablement(
          .iter()
          .filter_map(|(name, enabled)| feature_for_key(name).map(|feature| (feature, *enabled)))
          .collect();
@@ -3376,7 +3411,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
      for (name, enabled) in runtime_feature_enablement {
          if protected_features.contains(name) {
              continue;
-@@ -851,7 +1055,7 @@ pub(crate) fn apply_runtime_feature_enablement(
+@@ -874,7 +1078,7 @@ pub(crate) fn apply_runtime_feature_enablement(
          let Some(feature) = feature_for_key(name) else {
              continue;
          };
@@ -3385,7 +3420,7 @@ index 9cf4cfd95901df0b4fa6becdb276adef58931048..5a678eaa7805728d240c2f3e103e31a6
              warn!(
                  feature = name,
                  error = %err,
-@@ -860,3 +1064,7 @@ pub(crate) fn apply_runtime_feature_enablement(
+@@ -883,3 +1087,7 @@ pub(crate) fn apply_runtime_feature_enablement(
          }
      }
  }
@@ -3708,7 +3743,7 @@ index 0000000000000000000000000000000000000000..65c6f1a0bd66494b2d6d4a9d4a8b5c66
 +    Ok(())
 +}
 diff --git a/codex-rs/app-server/src/config_manager_service.rs b/codex-rs/app-server/src/config_manager_service.rs
-index 0a6dd5e5511a02ab495a9bd25f61bec923e2a476..0efcc23d9afa9f20c01e605b25539ea830258e63 100644
+index 638243ced8c0909f5cb675400cd450712b23bd19..6403fa18bccc8154f075dc3de81b50874f458871 100644
 --- a/codex-rs/app-server/src/config_manager_service.rs
 +++ b/codex-rs/app-server/src/config_manager_service.rs
 @@ -137,6 +137,15 @@ impl ConfigManager {
@@ -3952,10 +3987,10 @@ index 0000000000000000000000000000000000000000..4d7aafebddc922ec483dc204bebcdde4
 +    }
 +}
 diff --git a/codex-rs/app-server/src/in_process.rs b/codex-rs/app-server/src/in_process.rs
-index b1d2b8575d5464f025b19790dfc01b7af734ccbc..ea43da103c8984a5a1aa81fb61db0e6c77fb8411 100644
+index 44aa23a788ee0ae3d7aad2c473b59f95772c2f80..6a9f0d7a342cd1897f4c354d233af0c6d094e47a 100644
 --- a/codex-rs/app-server/src/in_process.rs
 +++ b/codex-rs/app-server/src/in_process.rs
-@@ -530,7 +530,8 @@ async fn start_uninitialized(mut args: InProcessStartArgs) -> IoResult<InProcess
+@@ -517,7 +517,8 @@ async fn start_uninitialized(mut args: InProcessStartArgs) -> IoResult<InProcess
          args.arg0_paths.clone(),
          args.thread_config_loader,
      )
@@ -3965,7 +4000,7 @@ index b1d2b8575d5464f025b19790dfc01b7af734ccbc..ea43da103c8984a5a1aa81fb61db0e6c
      // Keep the caller's project context independent of any fallback policy config.
      let startup_cwd =
          (!args.config.config_layer_stack.is_projectless()).then(|| args.config.cwd.to_path_buf());
-@@ -615,6 +616,8 @@ async fn start_uninitialized(mut args: InProcessStartArgs) -> IoResult<InProcess
+@@ -602,6 +603,8 @@ async fn start_uninitialized(mut args: InProcessStartArgs) -> IoResult<InProcess
                  startup_cwd,
                  config_manager,
                  environment_manager: args.environment_manager,
@@ -4120,7 +4155,7 @@ index fe2be58cf40d24ecfd90555c26f07de3292aef33..c27d293106c989269c2e3ed69c9c6eb2
          }
          Ok(())
 diff --git a/codex-rs/app-server/src/message_processor.rs b/codex-rs/app-server/src/message_processor.rs
-index 0e9354b11c8d6fcdb99a9a1b9fc09b7a1d0adc3c..ecf49e5825071a4762d8ff21b7f7457b4770fdee 100644
+index 503c41365f8ea116d8e0ff5540a1c5fe25fe9f76..4c3f7243f51ff9032d2d25516f883724e910bd4e 100644
 --- a/codex-rs/app-server/src/message_processor.rs
 +++ b/codex-rs/app-server/src/message_processor.rs
 @@ -272,6 +272,8 @@ pub(crate) struct MessageProcessorArgs {
@@ -4141,7 +4176,7 @@ index 0e9354b11c8d6fcdb99a9a1b9fc09b7a1d0adc3c..ecf49e5825071a4762d8ff21b7f7457b
              feedback,
              log_db,
              state_db,
-@@ -506,6 +510,7 @@ impl MessageProcessor {
+@@ -507,6 +511,7 @@ impl MessageProcessor {
          let process_exec_processor = ProcessExecRequestProcessor::new(
              outgoing.clone(),
              Arc::clone(&environment_manager_for_requests),
@@ -4149,7 +4184,7 @@ index 0e9354b11c8d6fcdb99a9a1b9fc09b7a1d0adc3c..ecf49e5825071a4762d8ff21b7f7457b
          );
          let feedback_processor = FeedbackRequestProcessor::new(
              auth_manager.clone(),
-@@ -634,6 +639,7 @@ impl MessageProcessor {
+@@ -636,6 +641,7 @@ impl MessageProcessor {
          let fs_processor = FsRequestProcessor::new(
              Arc::clone(&environment_manager_for_requests),
              FsWatchManager::new(outgoing.clone()),
@@ -4749,10 +4784,10 @@ index be9fe18a37e7a7e5e184105dde159c7ca64e82bf..5a4e4e33fa111384a9afc7df6a2c6fae
              .start(StartCommandExecParams {
                  outgoing,
 diff --git a/codex-rs/app-server/src/request_processors/config_processor.rs b/codex-rs/app-server/src/request_processors/config_processor.rs
-index 1d80bfedb4a468df600833dc51ed879c69325532..11285dcf67d4d5ed769dd67a226d2060432fbb8a 100644
+index d0104942dcab47ed721170f13b87af962d8371f4..286d25266095bb2c6775ea68225944d0e867f8a4 100644
 --- a/codex-rs/app-server/src/request_processors/config_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/config_processor.rs
-@@ -116,18 +116,38 @@ impl ConfigRequestProcessor {
+@@ -117,18 +117,38 @@ impl ConfigRequestProcessor {
          &self,
          params: ConfigReadParams,
      ) -> Result<ConfigReadResponse, JSONRPCErrorError> {
@@ -4802,7 +4837,7 @@ index 1d80bfedb4a468df600833dc51ed879c69325532..11285dcf67d4d5ed769dd67a226d2060
          for feature_key in SUPPORTED_EXPERIMENTAL_FEATURE_ENABLEMENT {
              let Some(feature) = feature_for_key(feature_key) else {
                  continue;
-@@ -143,7 +163,7 @@ impl ConfigRequestProcessor {
+@@ -144,7 +164,7 @@ impl ConfigRequestProcessor {
              if let Some(features) = features.as_object_mut() {
                  features.insert(
                      (*feature_key).to_string(),
@@ -4812,7 +4847,7 @@ index 1d80bfedb4a468df600833dc51ed879c69325532..11285dcf67d4d5ed769dd67a226d2060
              }
          }
 diff --git a/codex-rs/app-server/src/request_processors/fs_processor.rs b/codex-rs/app-server/src/request_processors/fs_processor.rs
-index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66ea213620a 100644
+index b97c9b6838cf77b14bea0abe75cc70d7f47ec107..7b483c5b4532cca462f4e89a8990680af1566caa 100644
 --- a/codex-rs/app-server/src/request_processors/fs_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/fs_processor.rs
 @@ -37,20 +37,29 @@ use std::sync::Arc;
@@ -4847,16 +4882,16 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .try_local_environment()
              .map(|environment| environment.get_filesystem())
 @@ -67,7 +76,8 @@ impl FsRequestProcessor {
-     ) -> Result<FsReadFileResponse, JSONRPCErrorError> {
+     ) -> Result<FsReadFileBytes, JSONRPCErrorError> {
          let path = PathUri::from_abs_path(&params.path);
-         let bytes = self
+         let data = self
 -            .file_system()?
 +            .file_system(&path)
 +            .await?
              .read_file(&path, Default::default(), /*sandbox*/ None)
              .await
              .map_err(map_fs_error)?;
-@@ -86,7 +96,8 @@ impl FsRequestProcessor {
+@@ -84,7 +94,8 @@ impl FsRequestProcessor {
              ))
          })?;
          let path = PathUri::from_abs_path(&params.path);
@@ -4866,7 +4901,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .write_file(&path, bytes, Default::default(), /*sandbox*/ None)
              .await
              .map_err(map_fs_error)?;
-@@ -98,7 +109,8 @@ impl FsRequestProcessor {
+@@ -96,7 +107,8 @@ impl FsRequestProcessor {
          params: FsCreateDirectoryParams,
      ) -> Result<FsCreateDirectoryResponse, JSONRPCErrorError> {
          let path = PathUri::from_abs_path(&params.path);
@@ -4876,7 +4911,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .create_directory(
                  &path,
                  CreateDirectoryOptions {
-@@ -118,7 +130,8 @@ impl FsRequestProcessor {
+@@ -116,7 +128,8 @@ impl FsRequestProcessor {
      ) -> Result<FsGetMetadataResponse, JSONRPCErrorError> {
          let path = PathUri::from_abs_path(&params.path);
          let metadata = self
@@ -4886,7 +4921,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .get_metadata(&path, Default::default(), /*sandbox*/ None)
              .await
              .map_err(map_fs_error)?;
-@@ -137,7 +150,8 @@ impl FsRequestProcessor {
+@@ -136,7 +149,8 @@ impl FsRequestProcessor {
      ) -> Result<FsReadDirectoryResponse, JSONRPCErrorError> {
          let path = PathUri::from_abs_path(&params.path);
          let entries = self
@@ -4896,7 +4931,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .read_directory(&path, /*sandbox*/ None)
              .await
              .map_err(map_fs_error)?;
-@@ -158,7 +172,8 @@ impl FsRequestProcessor {
+@@ -157,7 +171,8 @@ impl FsRequestProcessor {
          params: FsRemoveParams,
      ) -> Result<FsRemoveResponse, JSONRPCErrorError> {
          let path = PathUri::from_abs_path(&params.path);
@@ -4906,7 +4941,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .remove(
                  &path,
                  RemoveOptions {
-@@ -179,7 +194,14 @@ impl FsRequestProcessor {
+@@ -178,7 +193,14 @@ impl FsRequestProcessor {
      ) -> Result<FsCopyResponse, JSONRPCErrorError> {
          let source_path = PathUri::from_abs_path(&params.source_path);
          let destination_path = PathUri::from_abs_path(&params.destination_path);
@@ -4922,7 +4957,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
              .copy(
                  &source_path,
                  &destination_path,
-@@ -198,7 +220,8 @@ impl FsRequestProcessor {
+@@ -197,7 +219,8 @@ impl FsRequestProcessor {
          connection_id: ConnectionId,
          params: FsWatchParams,
      ) -> Result<FsWatchResponse, JSONRPCErrorError> {
@@ -4932,7 +4967,7 @@ index 5767af6124a0aec799f854aeb0d0daff1c7387e1..aa357f0184250e9eee695e6de76ac66e
          self.fs_watch_manager.watch(connection_id, params).await
      }
  
-@@ -207,7 +230,11 @@ impl FsRequestProcessor {
+@@ -206,7 +229,11 @@ impl FsRequestProcessor {
          connection_id: ConnectionId,
          params: FsUnwatchParams,
      ) -> Result<FsUnwatchResponse, JSONRPCErrorError> {
@@ -5118,12 +5153,12 @@ index e1f6b9d7ad22ace5a97a051476b627f06c738a4a..380f763e2de3e3c78986e0bc30e25a86
      let stderr = stderr_handle.await.unwrap_or_default();
      outgoing
 diff --git a/codex-rs/app-server/src/request_processors/thread_lifecycle.rs b/codex-rs/app-server/src/request_processors/thread_lifecycle.rs
-index c898d972fb8e84050d8650fa1380339f89d9cce0..07b6d413c30eeaa05e35e3ff91d77f9ae46f34bf 100644
+index d3777a7ef39e1b312ec38d11b269202def80db65..1c2447def3af5a0f5dab4db58816c96e725569cf 100644
 --- a/codex-rs/app-server/src/request_processors/thread_lifecycle.rs
 +++ b/codex-rs/app-server/src/request_processors/thread_lifecycle.rs
-@@ -19,6 +19,22 @@ use std::borrow::Cow;
- #[path = "thread_listener_shutdown_tests.rs"]
- mod listener_shutdown_tests;
+@@ -25,6 +25,22 @@ mod listener_shutdown_tests;
+ #[path = "thread_replay_tests.rs"]
+ mod replay_tests;
  
 +pub(super) fn resolve_thread_unloading_delay(fallback: Duration) -> Duration {
 +    if let Ok(custom) = std::env::var("CODEX_THREAD_UNLOAD_SECS") {
@@ -5144,7 +5179,7 @@ index c898d972fb8e84050d8650fa1380339f89d9cce0..07b6d413c30eeaa05e35e3ff91d77f9a
  #[derive(Clone)]
  pub(super) struct ListenerTaskContext {
      pub(super) thread_manager: Arc<ThreadManager>,
-@@ -488,7 +504,7 @@ async fn start_listener(
+@@ -495,7 +511,7 @@ async fn start_listener(
              listener_command_rx,
              listener_generation,
              UnloadingState::new(
@@ -5154,7 +5189,7 @@ index c898d972fb8e84050d8650fa1380339f89d9cce0..07b6d413c30eeaa05e35e3ff91d77f9a
                  thread_status_rx,
              ),
 diff --git a/codex-rs/app-server/src/request_processors/thread_processor.rs b/codex-rs/app-server/src/request_processors/thread_processor.rs
-index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c0a505470 100644
+index c2fe6140e9c198139e23667253687a8b0914f80c..3405f7251c9c3fa766ec309ed537fc2ab3c10448 100644
 --- a/codex-rs/app-server/src/request_processors/thread_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/thread_processor.rs
 @@ -65,6 +65,9 @@ use codex_utils_path_uri::LegacyAppPathString;
@@ -5167,7 +5202,7 @@ index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c
  pub(super) const THREAD_LIST_DEFAULT_LIMIT: usize = 25;
  pub(super) const THREAD_LIST_MAX_LIMIT: usize = 100;
  const THREAD_LIST_MAX_FILTER_IDS: usize = 100;
-@@ -1528,6 +1531,10 @@ impl ThreadRequestProcessor {
+@@ -1520,6 +1523,10 @@ impl ThreadRequestProcessor {
      ) -> Result<(), JSONRPCErrorError> {
          let thread_start_started_at = std::time::Instant::now();
          let requested_cwd = typesafe_overrides.cwd.clone();
@@ -5178,7 +5213,7 @@ index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c
          let mut config = config_manager
              .load_with_overrides(config_overrides.clone(), typesafe_overrides.clone())
              .await
-@@ -1555,17 +1562,14 @@ impl ThreadRequestProcessor {
+@@ -1547,17 +1554,14 @@ impl ThreadRequestProcessor {
              && !config.config_layer_stack.is_projectless()
              && effective_permissions_trust_project
          {
@@ -5200,7 +5235,7 @@ index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c
                  warn!(
                      "failed to persist trusted project state for {}; continuing with in-memory trust for this thread: {err}",
                      trust_target.display()
-@@ -1576,10 +1580,7 @@ impl ThreadRequestProcessor {
+@@ -1568,10 +1572,7 @@ impl ThreadRequestProcessor {
                      TomlValue::String("trusted".to_string()),
                  );
                  let mut projects = toml::map::Map::new();
@@ -5212,7 +5247,7 @@ index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c
                  cli_overrides_with_trust = current_cli_overrides
                      .iter()
                      .cloned()
-@@ -2537,6 +2538,9 @@ impl ThreadRequestProcessor {
+@@ -2529,6 +2530,9 @@ impl ThreadRequestProcessor {
              config.service_tier.clone_from(service_tier);
          }
          config.personality = settings.personality;
@@ -5222,7 +5257,7 @@ index 7c9cded482dd4c9ead4bf66fdfba7f851dabb921..6fd29ce8fc561029804e8b38bea18c4c
          let thread_id_string = thread_id.to_string();
          let stored_thread = self
              .read_stored_thread_for_resume(
-@@ -2559,12 +2563,18 @@ impl ThreadRequestProcessor {
+@@ -2551,12 +2555,18 @@ impl ThreadRequestProcessor {
              ..
          } = self
              .thread_manager
@@ -5310,10 +5345,10 @@ index 0000000000000000000000000000000000000000..d19c2c3abd07b44a5c3fbc7a0cce9723
 +        .apply_blocking()
 +}
 diff --git a/codex-rs/app-server/src/request_processors/turn_processor.rs b/codex-rs/app-server/src/request_processors/turn_processor.rs
-index 18302dafd8135c03c7e6d49726bf4d636c8b880b..1500fe3d778e69270775bb1ed8eace7b86c8f47d 100644
+index 92af920ebffb295f3cad1ee6e183e12cfc4f8b78..cb7f9af25eab944c0dbebb2db23fded6216a1b5d 100644
 --- a/codex-rs/app-server/src/request_processors/turn_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/turn_processor.rs
-@@ -935,8 +935,15 @@ impl TurnRequestProcessor {
+@@ -940,8 +940,15 @@ impl TurnRequestProcessor {
                      || snapshot.cwd().clone(),
                      |environment_requests| environment_requests.legacy_fallback_cwd.clone(),
                  );
@@ -8212,7 +8247,7 @@ index 0000000000000000000000000000000000000000..c166fc4bbbfe75bb11148296c8efae3e
 +if returncode:
 +    raise SystemExit(returncode)
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed911ae770 100644
+index 37175416f9df3b625e237f68902fdc170a8ffec2..fe05d74871e32752068b8aa557109876c7a6b9b4 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
 @@ -592,6 +592,9 @@ struct AppServerCommand {
@@ -8225,7 +8260,7 @@ index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed
      /// Error out when config.toml contains fields that are not recognized by this version of Codex.
      #[arg(long = "strict-config", default_value_t = false)]
      strict_config: bool,
-@@ -1303,6 +1306,7 @@ async fn dispatch_cli(
+@@ -1294,6 +1297,7 @@ async fn dispatch_cli(
                  cloud_skills_snapshot,
                  subcommand,
                  code_mode_host,
@@ -8233,7 +8268,7 @@ index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed
                  strict_config: app_server_strict_config,
                  listen,
                  stdio,
-@@ -1313,6 +1317,11 @@ async fn dispatch_cli(
+@@ -1304,6 +1308,11 @@ async fn dispatch_cli(
                  auth,
              } = app_server_cli;
              let strict_config = app_server_strict_config || root_strict_config;
@@ -8245,7 +8280,7 @@ index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed
              reject_strict_config_for_app_server_subcommand(strict_config, subcommand.as_ref())?;
              reject_remote_mode_for_app_server_subcommand(
                  root_remote.as_deref(),
-@@ -1369,7 +1378,12 @@ async fn dispatch_cli(
+@@ -1360,7 +1369,12 @@ async fn dispatch_cli(
                          },
                          ..Default::default()
                      };
@@ -8259,7 +8294,7 @@ index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed
                          arg0_paths.clone(),
                          root_config_overrides,
                          LoaderOverrides::default(),
-@@ -1378,11 +1392,11 @@ async fn dispatch_cli(
+@@ -1369,11 +1383,11 @@ async fn dispatch_cli(
                          transport,
                          codex_protocol::protocol::SessionSource::VSCode,
                          auth,
@@ -8275,10 +8310,10 @@ index 0e01eab976c245d00608e2dbd71eb239e28dfe4a..c76a24ec4ebd9294d1c916b144770aed
                      }
                  }
 diff --git a/codex-rs/config/src/config_toml.rs b/codex-rs/config/src/config_toml.rs
-index c485a2e61413539987610a378836b22142cb92b4..e3228a417b836d22a905460787f4834e806312ee 100644
+index edff672e72291e2811d36b53dd1ca56e8d5b1bad..7ec4c12aad938314ae2753292cc17b259d0ef208 100644
 --- a/codex-rs/config/src/config_toml.rs
 +++ b/codex-rs/config/src/config_toml.rs
-@@ -958,6 +958,33 @@ impl ConfigToml {
+@@ -956,6 +956,33 @@ impl ConfigToml {
                  ))
              })
      }
@@ -8312,7 +8347,7 @@ index c485a2e61413539987610a378836b22142cb92b4..e3228a417b836d22a905460787f4834e
  }
  
  pub fn validate_reserved_model_provider_ids(
-@@ -1217,3 +1244,29 @@ credential_file = "{credential_file}"
+@@ -1215,3 +1242,29 @@ credential_file = "{credential_file}"
          }
      }
  }
@@ -8343,21 +8378,22 @@ index c485a2e61413539987610a378836b22142cb92b4..e3228a417b836d22a905460787f4834e
 +        .map(|(_, project_config)| (**project_config).clone())
 +}
 diff --git a/codex-rs/config/src/diagnostics.rs b/codex-rs/config/src/diagnostics.rs
-index b6a3c516a18a6e02fc5842af8814a1aeedf98cf4..0aa8205005fea5cfaecee15f5292370938a4eaa2 100644
+index 49bd6663f9f0c5eb05eb06ad422a432605446567..554302b0504c5b500c12635523816108cb9c3da8 100644
 --- a/codex-rs/config/src/diagnostics.rs
 +++ b/codex-rs/config/src/diagnostics.rs
-@@ -212,11 +212,17 @@ where
+@@ -233,12 +233,19 @@ async fn first_layer_error<'a>(
              // parsed into the runtime layer so diagnostics resolve relative
              // path fields with the same semantics.
              let _absolute_path_base = AbsolutePathBufGuard::new(base_dir.as_path());
--            if let Some(error) = config_error_from_typed_toml_for_source::<T>(
+-            if let Some(error) = config_error_from_typed_toml_for_source(
+-                schema,
 -                ConfigDiagnosticSource::DisplayName(&source_name),
 -                contents,
 -                Some(&layer.name),
 -            ) {
 +            let project_path = match &layer.name {
 +                ConfigLayerSource::Project { dot_codex_folder } => {
-+                    Some(dot_codex_folder.join(config_toml_file))
++                    Some(dot_codex_folder.join(CONFIG_TOML_FILE))
 +                }
 +                _ => None,
 +            };
@@ -8365,12 +8401,14 @@ index b6a3c516a18a6e02fc5842af8814a1aeedf98cf4..0aa8205005fea5cfaecee15f52923709
 +                Some(path) => ConfigDiagnosticSource::Path(path.as_path()),
 +                None => ConfigDiagnosticSource::DisplayName(&source_name),
 +            };
-+            if let Some(error) = config_error_from_typed_toml_for_source::<T>(source, contents, Some(&layer.name)) {
++            if let Some(error) =
++                config_error_from_typed_toml_for_source(schema, source, contents, Some(&layer.name))
++            {
                  return Some(error);
              }
              continue;
 diff --git a/codex-rs/config/src/lib.rs b/codex-rs/config/src/lib.rs
-index bc1793b33ed223586bc45fe300be691ad4029d76..6eca09ea51a530aba48995f7fa573cd749719663 100644
+index b2589949d8e08c0defdc09a79fc0ab83fde8b16b..1547260bddaf4f7e1b8ac6b4e314fe6d1a0ebba2 100644
 --- a/codex-rs/config/src/lib.rs
 +++ b/codex-rs/config/src/lib.rs
 @@ -40,6 +40,7 @@ mod permission_config;
@@ -8420,7 +8458,7 @@ index fe076f67e2560c4804b40eb39494473bab323707..2e2edb22e79902d12ae2c7a2926f8982
          &trust_context.project_root,
          &trust_context,
 diff --git a/codex-rs/config/src/loader/mod.rs b/codex-rs/config/src/loader/mod.rs
-index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2eb18ada8 100644
+index 5f16fb1d953578d72a78db37bcdead68b5a4bb4b..352b5716a3602a900897e925bc1093ed0f6b46b6 100644
 --- a/codex-rs/config/src/loader/mod.rs
 +++ b/codex-rs/config/src/loader/mod.rs
 @@ -5,6 +5,7 @@ mod local;
@@ -8439,7 +8477,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
  use crate::CONFIG_TOML_FILE;
  use crate::CloudConfigBundleLayers;
  use crate::ConfigLayerSource;
-@@ -153,12 +155,99 @@ pub async fn load_config_layers_state(
+@@ -161,12 +163,99 @@ pub async fn load_config_layers_state(
      cli_overrides: &[(String, TomlValue)],
      options: impl Into<ConfigLoadOptions>,
      thread_config_loader: &dyn ThreadConfigLoader,
@@ -8540,7 +8578,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      let packaged_defaults_layer = if let Some(file) = &overrides.packaged_defaults_path {
          let config = layer_io::read_config_from_path(
              fs,
-@@ -380,7 +469,7 @@ pub async fn load_config_layers_state(
+@@ -388,7 +477,7 @@ pub async fn load_config_layers_state(
              }
          };
          let mut project_trust_context = match project_trust_context(
@@ -8549,7 +8587,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
              &merged_so_far,
              &trusted_broker_config,
              &cwd,
-@@ -412,7 +501,7 @@ pub async fn load_config_layers_state(
+@@ -420,7 +509,7 @@ pub async fn load_config_layers_state(
              &trusted_broker_config,
          );
          let project_layers = load_project_layers(
@@ -8558,7 +8596,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
              &cwd,
              &project_trust_context.project_root,
              &project_trust_context,
-@@ -1130,8 +1219,7 @@ impl ProjectTrustContext {
+@@ -1134,8 +1223,7 @@ impl ProjectTrustContext {
          })
      }
  
@@ -8568,7 +8606,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
          let mut keys = dir_keys
              .iter()
              .chain(&self.project_root_lookup_keys)
-@@ -1149,6 +1237,10 @@ impl ProjectTrustContext {
+@@ -1153,6 +1241,10 @@ impl ProjectTrustContext {
          }
      }
  
@@ -8579,7 +8617,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      fn disabled_reason_for_decision(&self, decision: &ProjectTrustDecision) -> Option<String> {
          if decision.is_trusted() {
              return None;
-@@ -1185,6 +1277,7 @@ impl ProjectTrustContext {
+@@ -1189,6 +1281,7 @@ impl ProjectTrustContext {
  fn project_layer_entry(
      dot_codex_folder: &AbsolutePathBuf,
      config: TomlValue,
@@ -8587,7 +8625,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      disabled_reason: Option<String>,
      hooks_config_folder_override: Option<AbsolutePathBuf>,
  ) -> ConfigLayerEntry {
-@@ -1194,6 +1287,8 @@ fn project_layer_entry(
+@@ -1198,6 +1291,8 @@ fn project_layer_entry(
  
      let entry = if let Some(reason) = disabled_reason {
          ConfigLayerEntry::new_disabled(source, config, reason)
@@ -8596,7 +8634,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      } else {
          ConfigLayerEntry::new(source, config)
      };
-@@ -1490,7 +1585,7 @@ fn project_ignored_config_keys_warning(
+@@ -1494,7 +1589,7 @@ fn project_ignored_config_keys_warning(
  }
  
  async fn project_trust_context(
@@ -8605,7 +8643,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      merged_config: &TomlValue,
      trusted_broker_config: &TomlValue,
      cwd: &AbsolutePathBuf,
-@@ -1506,21 +1601,30 @@ async fn project_trust_context(
+@@ -1510,21 +1605,30 @@ async fn project_trust_context(
              .map_err(|err| std::io::Error::new(std::io::ErrorKind::InvalidData, err))?
      };
  
@@ -8643,7 +8681,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      let repo_root_key = repo_root_lookup_keys
          .as_ref()
          .and_then(|keys| keys.first().cloned());
-@@ -1768,43 +1872,56 @@ pub async fn discover_project_root(
+@@ -1772,43 +1876,56 @@ pub async fn discover_project_root(
      Ok(None)
  }
  
@@ -8727,7 +8765,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
  }
  
  struct LoadedProjectLayers {
-@@ -1816,6 +1933,7 @@ struct LoadedProjectLayers {
+@@ -1820,6 +1937,7 @@ struct LoadedProjectLayers {
  struct DiscoveredProjectLayer {
      dot_codex_folder: AbsolutePathBuf,
      config: TomlValue,
@@ -8735,7 +8773,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      disabled_reason: Option<String>,
      hooks_config_folder_override: Option<AbsolutePathBuf>,
      load_root_checkout_hooks: bool,
-@@ -1833,7 +1951,7 @@ struct DiscoveredProjectLayers {
+@@ -1837,7 +1955,7 @@ struct DiscoveredProjectLayers {
  /// precedence) to those closest to `cwd` (which is the highest precedence).
  /// Any warnings are stack-level startup messages, not additional config layers.
  async fn load_project_layers(
@@ -8744,7 +8782,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      cwd: &AbsolutePathBuf,
      project_root: &AbsolutePathBuf,
      trust_context: &ProjectTrustContext,
-@@ -1855,7 +1973,7 @@ async fn load_project_layers(
+@@ -1859,7 +1977,7 @@ async fn load_project_layers(
              resolve_relative_paths_in_config_toml(layer.config, layer.dot_codex_folder.as_path())?;
          let config = if layer.load_root_checkout_hooks {
              merge_root_checkout_project_hooks(
@@ -8753,7 +8791,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
                  config,
                  layer.hooks_config_folder_override.as_ref(),
                  layer.disabled_reason.is_none(),
-@@ -1867,6 +1985,7 @@ async fn load_project_layers(
+@@ -1871,6 +1989,7 @@ async fn load_project_layers(
          layers.push(project_layer_entry(
              &layer.dot_codex_folder,
              config,
@@ -8761,7 +8799,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
              layer.disabled_reason,
              layer.hooks_config_folder_override,
          ));
-@@ -1879,7 +1998,7 @@ async fn load_project_layers(
+@@ -1883,7 +2002,7 @@ async fn load_project_layers(
  }
  
  async fn discover_project_layers(
@@ -8770,7 +8808,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      cwd: &AbsolutePathBuf,
      project_root: &AbsolutePathBuf,
      trust_context: &ProjectTrustContext,
-@@ -1887,8 +2006,7 @@ async fn discover_project_layers(
+@@ -1891,8 +2010,7 @@ async fn discover_project_layers(
      strict_config: bool,
  ) -> io::Result<DiscoveredProjectLayers> {
      let codex_home_abs = AbsolutePathBuf::from_absolute_path(codex_home)?;
@@ -8780,7 +8818,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
      let mut dirs = cwd
          .ancestors()
          .scan(false, |done, a| {
-@@ -1908,27 +2026,25 @@ async fn discover_project_layers(
+@@ -1912,27 +2030,25 @@ async fn discover_project_layers(
      let mut startup_warnings = Vec::new();
      for dir in dirs {
          let dot_codex_abs = dir.join(".codex");
@@ -8814,7 +8852,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
              .read_file_text(&config_file_uri, Default::default(), /*sandbox*/ None)
              .await
          {
-@@ -1948,6 +2064,7 @@ async fn discover_project_layers(
+@@ -1952,6 +2068,7 @@ async fn discover_project_layers(
                          layers.push(DiscoveredProjectLayer {
                              dot_codex_folder: dot_codex_abs,
                              config: TomlValue::Table(toml::map::Map::new()),
@@ -8822,7 +8860,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
                              disabled_reason,
                              hooks_config_folder_override,
                              load_root_checkout_hooks: false,
-@@ -1978,6 +2095,7 @@ async fn discover_project_layers(
+@@ -1982,6 +2099,7 @@ async fn discover_project_layers(
                  layers.push(DiscoveredProjectLayer {
                      dot_codex_folder: dot_codex_abs,
                      config,
@@ -8830,7 +8868,7 @@ index e47a9faad55af06c8319799a09b790f8722fbd4c..f2d9dbdb1d052441155be62325b67dc2
                      disabled_reason,
                      hooks_config_folder_override,
                      load_root_checkout_hooks: true,
-@@ -1991,6 +2109,7 @@ async fn discover_project_layers(
+@@ -1995,6 +2113,7 @@ async fn discover_project_layers(
                      layers.push(DiscoveredProjectLayer {
                          dot_codex_folder: dot_codex_abs,
                          config: TomlValue::Table(toml::map::Map::new()),
@@ -10011,7 +10049,7 @@ index 08cf4dd40510a129e1a492699a0e7c42328b855d..04dcdec600a75a30390e89db3dfe7f83
          configured_features: Features,
          feature_requirements: Option<Sourced<FeatureRequirementsToml>>,
 diff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs
-index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d5bc4fed4 100644
+index 79683927fcaf491bedfbd8df0a08406c2f1d0a7d..0c5695717336d93a0c93948b3d81c892d444aa02 100644
 --- a/codex-rs/core/src/config/mod.rs
 +++ b/codex-rs/core/src/config/mod.rs
 @@ -7,7 +7,7 @@ use crate::unified_exec::MIN_EMPTY_YIELD_TIME_MS;
@@ -10023,7 +10061,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
  use codex_config::CloudConfigBundleLoader;
  use codex_config::ConfigLayerSource;
  use codex_config::ConfigLayerStack;
-@@ -648,6 +648,9 @@ pub struct Config {
+@@ -655,6 +655,9 @@ pub struct Config {
      /// Provenance for how this [`Config`] was derived (merged layers + enforced
      /// requirements).
      pub config_layer_stack: ConfigLayerStack,
@@ -10033,7 +10071,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
  
      /// Plugin settings resolved with this snapshot, before capability admission.
      pub plugins: codex_config::types::PluginsConfigToml,
-@@ -1564,9 +1567,14 @@ pub struct ConfigBuilder {
+@@ -1576,9 +1579,14 @@ pub struct ConfigBuilder {
      thread_config_loader: Option<Arc<dyn ThreadConfigLoader>>,
      fallback_cwd: Option<PathBuf>,
      without_project_context: bool,
@@ -10048,7 +10086,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
      pub fn codex_home(mut self, codex_home: PathBuf) -> Self {
          self.codex_home = Some(codex_home);
          self
-@@ -1645,6 +1653,7 @@ impl ConfigBuilder {
+@@ -1657,6 +1665,7 @@ impl ConfigBuilder {
              thread_config_loader,
              fallback_cwd,
              without_project_context,
@@ -10056,7 +10094,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
          } = self;
          let codex_home = match codex_home {
              Some(codex_home) => AbsolutePathBuf::from_absolute_path(codex_home)?,
-@@ -1663,25 +1672,46 @@ impl ConfigBuilder {
+@@ -1675,25 +1684,46 @@ impl ConfigBuilder {
              None => AbsolutePathBuf::current_dir()?,
          };
          harness_overrides.cwd = Some(cwd.to_path_buf());
@@ -10119,7 +10157,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
              config_toml,
              harness_overrides,
              codex_home,
-@@ -2147,12 +2177,30 @@ impl Config {
+@@ -2198,12 +2228,30 @@ impl Config {
          cwd: PathBuf,
          refreshed_layers: &ConfigLayerStack,
          codex_home: AbsolutePathBuf,
@@ -10151,7 +10189,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
              cfg,
              ConfigOverrides {
                  cwd: Some(cwd),
-@@ -2378,7 +2426,14 @@ pub fn validate_feature_requirements_for_config_toml(
+@@ -2429,7 +2477,14 @@ pub fn validate_feature_requirements_for_config_toml(
  
  fn load_catalog_json(path: &AbsolutePathBuf) -> std::io::Result<ModelsResponse> {
      let file_contents = std::fs::read_to_string(path)?;
@@ -10167,7 +10205,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
          std::io::Error::new(
              ErrorKind::InvalidData,
              format!(
-@@ -3475,6 +3530,25 @@ impl Config {
+@@ -3526,6 +3581,25 @@ impl Config {
  
      pub(crate) async fn load_config_with_layer_stack(
          fs: &dyn ExecutorFileSystem,
@@ -10193,7 +10231,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
          mut cfg: ConfigToml,
          overrides: ConfigOverrides,
          codex_home: AbsolutePathBuf,
-@@ -3768,13 +3842,13 @@ impl Config {
+@@ -3819,13 +3893,13 @@ impl Config {
              .into_iter()
              .map(|path| AbsolutePathBuf::resolve_path_against_base(path, resolved_cwd.as_path()))
              .collect();
@@ -10214,7 +10252,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
          let permission_config = resolve_permission_config(
              &config_layer_stack,
              &cfg,
-@@ -4204,8 +4278,9 @@ impl Config {
+@@ -4255,8 +4329,9 @@ impl Config {
              .unwrap_or_default();
          let terminal_resize_reflow = resolve_terminal_resize_reflow_config(&cfg);
  
@@ -10226,7 +10264,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
  
          let openai_base_url = cfg
              .openai_base_url
-@@ -4407,7 +4482,7 @@ impl Config {
+@@ -4458,7 +4533,7 @@ impl Config {
          // behaviour matches other path-like config values.
          let model_instructions_path = cfg.model_instructions_file.as_ref();
          let file_base_instructions = Self::try_read_non_empty_file(
@@ -10235,7 +10273,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
              model_instructions_path,
              "model instructions file",
          )
-@@ -4510,7 +4585,7 @@ impl Config {
+@@ -4561,7 +4636,7 @@ impl Config {
  
          let experimental_compact_prompt_path = cfg.experimental_compact_prompt_file.as_ref();
          let file_compact_prompt = Self::try_read_non_empty_file(
@@ -10244,7 +10282,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
              experimental_compact_prompt_path,
              "experimental compact prompt file",
          )
-@@ -4519,7 +4594,13 @@ impl Config {
+@@ -4570,7 +4645,13 @@ impl Config {
          let review_model = override_review_model.or(cfg.review_model);
  
          let check_for_update_on_startup = cfg.check_for_update_on_startup.unwrap_or(true);
@@ -10259,7 +10297,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
  
          let log_dir = cfg
              .log_dir
-@@ -4833,6 +4914,8 @@ impl Config {
+@@ -4885,6 +4966,8 @@ impl Config {
              agent_default_subagent_reasoning_effort,
              agent_max_depth,
              agent_roles,
@@ -10268,7 +10306,7 @@ index e19b60095ea5cc5e1b8cb21c8b951aa812501b15..9c47a09695c6525541d2b557bc78a05d
              max_goal_token_budget: cfg
                  .goals
                  .as_ref()
-@@ -5490,3 +5573,7 @@ mod config_loader_tests;
+@@ -5542,3 +5625,7 @@ mod config_loader_tests;
  #[cfg(test)]
  #[path = "runtime_auth_tests.rs"]
  mod runtime_auth_tests;
@@ -10931,10 +10969,10 @@ index 0000000000000000000000000000000000000000..28e82c1a19d18db0ebf9428b1ddc2181
 +    Ok(())
 +}
 diff --git a/codex-rs/core/src/environment_selection.rs b/codex-rs/core/src/environment_selection.rs
-index b76bdf6b5245ebc43af7ea1a1f6e138a0c61a4a3..0b0880b6476ad037369b2f6913140038fb642279 100644
+index 7c1b7a64421c6fff569e9353a060fcdf19171ed5..5c2ce7a81328862c571bae3f1ae3ebfca2f4324f 100644
 --- a/codex-rs/core/src/environment_selection.rs
 +++ b/codex-rs/core/src/environment_selection.rs
-@@ -1032,7 +1032,9 @@ impl ThreadEnvironments {
+@@ -1095,7 +1095,9 @@ impl ThreadEnvironments {
          // Resolve the attachment only after both prerequisites are ready.
          let ((), installed_config) = tokio::try_join!(connection_ready, configuration_ready)?;
          let executor_platform_os;
@@ -10945,7 +10983,7 @@ index b76bdf6b5245ebc43af7ea1a1f6e138a0c61a4a3..0b0880b6476ad037369b2f6913140038
              match environment.info().await {
                  Ok(info) => {
                      executor_platform_os = info.platform_os;
-@@ -1041,6 +1043,11 @@ impl ThreadEnvironments {
+@@ -1104,6 +1106,11 @@ impl ThreadEnvironments {
                      let shell_snapshot_v2_supported = info.capabilities.shell_snapshot_v2;
                      let shell = match Shell::from_environment_shell_info(info.shell) {
                          Ok(shell) => Some(shell),
@@ -10957,7 +10995,7 @@ index b76bdf6b5245ebc43af7ea1a1f6e138a0c61a4a3..0b0880b6476ad037369b2f6913140038
                          Err(err) => {
                              tracing::warn!(
                                  "failed to resolve shell for environment `{environment_id}`: {err}"
-@@ -1055,6 +1062,7 @@ impl ThreadEnvironments {
+@@ -1118,6 +1125,7 @@ impl ThreadEnvironments {
                          shell_snapshot_v2_supported,
                      )
                  }
@@ -10965,7 +11003,7 @@ index b76bdf6b5245ebc43af7ea1a1f6e138a0c61a4a3..0b0880b6476ad037369b2f6913140038
                  Err(err) => {
                      executor_platform_os = None;
                      tracing::warn!("failed to get info for environment `{environment_id}`: {err}");
-@@ -1514,6 +1522,10 @@ mod snapshot_tests;
+@@ -1562,6 +1570,10 @@ mod snapshot_tests;
  #[path = "environment_connection_tests.rs"]
  mod connection_tests;
  
@@ -11370,10 +11408,10 @@ index d09cfb6a7c34a9d730bc24cf158d175aa353b55f..0e29dfe295d5564476815fdc8fd7d046
  async fn resolve_root_git_project_for_trust_detects_worktree_and_returns_main_root() {
      let temp_dir = TempDir::new().expect("Failed to create temp dir");
 diff --git a/codex-rs/core/src/lib.rs b/codex-rs/core/src/lib.rs
-index d9d87c6e3b280f0bf615a9abd4b9eec52c950d8c..32b3e06f632701a8c9f38b7dcdf03b296e6e9e0c 100644
+index 6a5e9143af48432cd0635ba4bf1f381318f47023..05b7fe89e55b9c94f0f12ff573fe3382d198b81a 100644
 --- a/codex-rs/core/src/lib.rs
 +++ b/codex-rs/core/src/lib.rs
-@@ -241,6 +241,7 @@ pub use thread_rollout_truncation::truncate_rollout_after_turn_id;
+@@ -242,6 +242,7 @@ pub use thread_rollout_truncation::truncate_rollout_after_turn_id;
  pub use thread_rollout_truncation::truncate_rollout_before_turn_id;
  mod observation_clock;
  mod tools;
@@ -11643,10 +11681,10 @@ index 0000000000000000000000000000000000000000..c031060fef56543e0a5008b9dd420368
 +    }
 +}
 diff --git a/codex-rs/core/src/thread_manager.rs b/codex-rs/core/src/thread_manager.rs
-index b11e9bfae967eb9efb5b6e9439dbc88f70e89578..9d49521cf8bcac63be9fa0840da743db08589b0e 100644
+index f20bb01982c3d4b38fc64ce9112b44a73bb8b004..361587b4bbf393a0340e73867f0d576309884c14 100644
 --- a/codex-rs/core/src/thread_manager.rs
 +++ b/codex-rs/core/src/thread_manager.rs
-@@ -1665,25 +1665,40 @@ impl ThreadManager {
+@@ -1657,25 +1657,40 @@ impl ThreadManager {
          parent_trace: Option<W3cTraceContext>,
          client_mcp_extensions: ClientMcpExtensions,
      ) -> CodexResult<NewThread> {
@@ -11705,10 +11743,10 @@ index b11e9bfae967eb9efb5b6e9439dbc88f70e89578..9d49521cf8bcac63be9fa0840da743db
  
      pub(crate) async fn start_thread_with_user_shell_override_for_tests(
 diff --git a/codex-rs/core/src/thread_manager_tests.rs b/codex-rs/core/src/thread_manager_tests.rs
-index b9647c70c53b681237410845d4f613d5a0a4eb10..6f45ed2d5cd115e5c8c368a5f85fa2675c15c438 100644
+index ec64f06919edc6a5fbf791c47e6b3056f8071d7d..d79e4f56b99733455766f068af79c1d62260d00b 100644
 --- a/codex-rs/core/src/thread_manager_tests.rs
 +++ b/codex-rs/core/src/thread_manager_tests.rs
-@@ -2901,6 +2901,100 @@ async fn resume_and_fork_do_not_restore_thread_environments_from_rollout() {
+@@ -3038,6 +3038,100 @@ async fn resume_and_fork_do_not_restore_thread_environments_from_rollout() {
      );
  }
  
@@ -14467,7 +14505,7 @@ index 0000000000000000000000000000000000000000..f75e5ce4c895452be8d200e35b776461
 +    }
 +}
 diff --git a/codex-rs/exec-server/src/client.rs b/codex-rs/exec-server/src/client.rs
-index 1ad75b28bc292065d506f98a5768d989f7856872..f3a318dfb7fcb3104d8f79e41cd9d3687e171631 100644
+index c5d94e1e9bde073e75f22aff5e694c5f2413233a..2b25f2b804f297e3e4f58b77598a62644ff42cda 100644
 --- a/codex-rs/exec-server/src/client.rs
 +++ b/codex-rs/exec-server/src/client.rs
 @@ -151,6 +151,8 @@ use codex_http_client::HttpClientFactory;
@@ -14529,7 +14567,7 @@ index 0000000000000000000000000000000000000000..dcbc3acffc4958447b974848c6260f11
 +    }
 +}
 diff --git a/codex-rs/exec-server/src/environment.rs b/codex-rs/exec-server/src/environment.rs
-index a5adfb7728da98b026edd1a7bb9f2fa3916c20f0..bd220270a8a27bff3a777f42cb4f6094e14e7d1d 100644
+index 90df063d34dbfa8b11bdb28796170d2b1db5c2b0..f1cca50335d8ebc958f6402dc115681aa240eb01 100644
 --- a/codex-rs/exec-server/src/environment.rs
 +++ b/codex-rs/exec-server/src/environment.rs
 @@ -56,6 +56,16 @@ use tracing::instrument::WithSubscriber;
@@ -21148,7 +21186,7 @@ index 0000000000000000000000000000000000000000..36577fa67c5f30b541ff025a2a43ce25
 +    }
 +}
 diff --git a/codex-rs/thread-manager-sample/src/main.rs b/codex-rs/thread-manager-sample/src/main.rs
-index 05b8d8555b6af663587a5a8dc60da6b7ae5f0e22..9097c0ee62ee6db21ea702504f2e1de5dfdce0e3 100644
+index 050a187e7f97924a7fd84bc88d22f38e87e5c880..f0ec28019fb6ea09e7c81dba65a1d2e11cb0ab9b 100644
 --- a/codex-rs/thread-manager-sample/src/main.rs
 +++ b/codex-rs/thread-manager-sample/src/main.rs
 @@ -244,6 +244,8 @@ async fn new_config(

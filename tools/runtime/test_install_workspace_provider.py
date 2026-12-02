@@ -369,6 +369,86 @@ class WorkspaceAdapterTest(unittest.TestCase):
                         ADAPTER.install(asar, state, check_only)
                     self.assertEqual(before, tree(self.root))
 
+    def paired_fixture(self):
+        main_source, main_known = fixture(bootstrap=True)
+        webview_source, webview_known = fixture(catalog_sync=True)
+        main_hash = next(iter(main_known))
+        webview_hash = next(iter(webview_known))
+        catalog = webview_known[webview_hash]['catalogSync']
+        main_known[main_hash]['webview'] = {'sha256': webview_hash}
+        ADAPTER.KNOWN.clear()
+        ADAPTER.KNOWN.update(main_known)
+        ADAPTER.KNOWN[webview_hash] = {
+            'module': catalog['module'], 'sha256': catalog['sha256'],
+            'catalogOnly': True, 'catalogSync': catalog,
+        }
+        self.asar.write_bytes(main_source)
+        webview = self.asar.with_name('webview.asar')
+        webview.write_bytes(webview_source)
+        return main_source, webview_source, main_hash, webview_hash, webview
+
+    def test_paired_archives_are_admitted_together_and_installed_idempotently(self):
+        main, source, main_hash, webview_hash, webview = self.paired_fixture()
+        before = tree(self.root)
+        self.assertEqual('original', ADAPTER.install(self.asar, self.state, True)['clientState'])
+        self.assertEqual(before, tree(self.root))
+        result = ADAPTER.install(self.asar, self.state)
+        self.assertEqual('adapted', result['status'])
+        self.assertEqual(['catalog.js'], result['webview']['modifiedModules'])
+        self.assertEqual(main, (self.state / (main_hash + '.official.asar')).read_bytes())
+        self.assertEqual(source, (self.state / 'webview' / (webview_hash + '.official.asar')).read_bytes())
+        self.assertEqual(ADAPTER.adapt(main)[0], self.asar.read_bytes())
+        self.assertEqual(ADAPTER.adapt(source)[0], webview.read_bytes())
+        before = tree(self.root)
+        self.assertEqual('adapted', ADAPTER.install(self.asar, self.state, True)['clientState'])
+        self.assertEqual('current', ADAPTER.install(self.asar, self.state)['status'])
+        self.assertEqual(before, tree(self.root))
+
+    def test_missing_unknown_and_wrong_reviewed_sibling_refuse_before_mutation(self):
+        main, _, _, _, webview = self.paired_fixture()
+        for content in (None, b'Unknown sibling archive', main):
+            with self.subTest(content=content is None):
+                if content is None:
+                    webview.unlink(missing_ok=True)
+                else:
+                    webview.write_bytes(content)
+                before = tree(self.root)
+                for check_only in (True, False):
+                    with self.assertRaises((ValueError, OSError)):
+                        ADAPTER.install(self.asar, self.state, check_only)
+                    self.assertEqual(before, tree(self.root))
+
+    def test_paired_archive_interruptions_repair_each_verified_half(self):
+        for point in ('after-rename:webview.asar', 'before-rename:app.asar', 'after-rename:app.asar'):
+            with self.subTest(point=point), tempfile.TemporaryDirectory(prefix='codex-paired-retry-') as directory:
+                original_root, original_asar, original_state = self.root, self.asar, self.state
+                self.root = Path(directory)
+                self.asar, self.state = self.root / 'app.asar', self.root / 'state'
+                try:
+                    main, source, _, _, webview = self.paired_fixture()
+                    def interrupt(name):
+                        if name == point:
+                            raise RuntimeError('Interrupted paired publication')
+                    with mock.patch.object(ADAPTER, 'checkpoint', side_effect=interrupt):
+                        with self.assertRaisesRegex(RuntimeError, 'Interrupted paired publication'):
+                            ADAPTER.install(self.asar, self.state)
+                    ADAPTER.install(self.asar, self.state, True)
+                    ADAPTER.install(self.asar, self.state)
+                    self.assertEqual(ADAPTER.adapt(main)[0], self.asar.read_bytes())
+                    self.assertEqual(ADAPTER.adapt(source)[0], webview.read_bytes())
+                    self.assertEqual('current', ADAPTER.install(self.asar, self.state)['status'])
+                finally:
+                    self.root, self.asar, self.state = original_root, original_asar, original_state
+
+    def test_corrupt_sibling_backup_refuses_without_touching_active_pair(self):
+        _, _, _, webview_hash, _ = self.paired_fixture()
+        ADAPTER.install(self.asar, self.state)
+        (self.state / 'webview' / (webview_hash + '.official.asar')).write_bytes(b'Corrupt sibling backup')
+        before = tree(self.root)
+        with self.assertRaisesRegex(ValueError, 'backup differs'):
+            ADAPTER.install(self.asar, self.state)
+        self.assertEqual(before, tree(self.root))
+
     def test_real_process_deaths_before_and_after_atomic_publication_recover(self):
         for point in ('after-backup', 'before-rename:app.asar', 'after-rename:app.asar',
                       'after-asar', 'before-rename:client-adapter.json',

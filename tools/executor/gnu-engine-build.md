@@ -7,10 +7,10 @@ le backend Bionic distinct. Aucun de ces scripts n'utilise ADB ou le téléphone
 
 ## GNU ARM64 后端
 
-当前恢复清单绑定 `rust-v0.171.0`，提交
-`ccf9be8cc458bd6b8336fe84d68d8893f2691a5e`。Android 恢复补丁同时适配了
-新的配置加载、环境访问器和 MCP 启动路径。工作区的 Cargo.lock 版本号已与
-Cargo.toml 同步，依赖来源和第三方版本没有因此重新选择。
+当前恢复清单绑定 `rust-v0.173.0`，提交
+`fcff6f6317b59220fa4a928b10c8f75cc706960d`。恢复补丁保留 Android 文件系统
+路径选择和原生执行接入，并适配上游的配置诊断与文件读取协议。GNU 控制器
+和 Code Mode host 使用同一份锁定源码构建，工作区包版本与 Cargo.lock 同步。
 
 本机使用 WSL Ubuntu 的 `codex-build` 账户，工作树为
 `$HOME/src/codex-native-0169`，Cargo target 为
@@ -29,7 +29,7 @@ bash tools/workstation/build-engine.sh "$PWD"
 状态中的 `buildCompleted` 和 `packageCompleted` 分别说明编译和静态兼容检查/
 归档是否完成，不能将旧版本的设备验证沿用到新产物。
 
-配套客户端目标为 Linux ARM64 `26.1117.31558`。覆盖升级前需核对原签名，
+配套客户端目标为 Linux ARM64 `26.1123.91003`。覆盖升级前需核对原签名，
 设备验证范围见[兼容性说明](../../docs/compatibility.md)。
 
 ## 2026-11-06：升级至 Codex 0.167.0（历史记录）

@@ -166,6 +166,47 @@ KNOWN['d30bfa984959784848c051d443eae8b986ea2b7f46ec50bfbcdf5b6267fc36de'] = {'mo
                 {'at': 229263, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'}]}
 
 
+# Linux ARM64 desktop 26.1123.91003 ships its reviewed webview in a sibling archive.
+KNOWN['3f48f9577d715b25a6ee1d08ef67774c97df544fb8e210ef79f5b576bf165696'] = {'module': '.vite/build/early-bootstrap-824-eaeb72d036c94661.js',
+ 'sha256': 'b9ec2081ab134e3697021d96b23415385f8028e0826b4f03d50a81d563aeb5e7',
+ 'bootstrap': {'module': '.vite/build/early-bootstrap.js',
+               'sha256': 'c02e98c8ec992d3922462438d36357350a858b59acf8e7d85fad2a4f903e083c'},
+ 'windowMode': {'module': '.vite/build/early-bootstrap-916-2db3a1aa932649b6.js',
+                'at': 2587607,
+                'sha256': '6d8bbb2c3483656af77275de2db3bec47fad93ee4345545ac3ad85379b03ddc7'},
+ 'webview': {'sha256': '41f70f3d7082af358ec341f0357409459db04402c052bed7b0a0bcb9345d579b'},
+ 'insertions': [{'at': 190227,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
+                 'role': 'startup-config-start'},
+                {'at': 190235, 'code': ')', 'role': 'startup-config-end'},
+                {'at': 190268,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
+                 'role': 'startup-signOut-start'},
+                {'at': 190276, 'code': ')', 'role': 'startup-signOut-end'},
+                {'at': 241569,
+                 'code': '\n'
+                         ';/* Codex workspace provider v1 */\n'
+                         "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
+                 'role': 'workspaceProvider'},
+                {'at': 223093,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
+                 'role': 'wrap-instructions-start'},
+                {'at': 223695, 'code': '}).instructions', 'role': 'wrap-instructions-end'},
+                {'at': 228584,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
+                 'role': 'wrap-downloadFile-start'},
+                {'at': 229325, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'}]}
+
+KNOWN['41f70f3d7082af358ec341f0357409459db04402c052bed7b0a0bcb9345d579b'] = {'module': 'webview/assets/async/204584.a79819305f.js',
+ 'sha256': '9085d5bec9362a37fea882a4a64b1b5ef30df134b24f59713e2b0a1bb9eed3ed',
+ 'catalogOnly': True,
+ 'catalogSync': {'module': 'webview/assets/async/204584.a79819305f.js',
+                 'sha256': '9085d5bec9362a37fea882a4a64b1b5ef30df134b24f59713e2b0a1bb9eed3ed',
+                 'at': 131247,
+                 'before': ',(0,h.useEffect)(()=>{a?.then(()=>g.reconcileHosts()).catch(()=>{})},[a,g])',
+                 'code': ',(0,h.useEffect)(()=>{g.updateStatus(n)},[g,n])'}}
+
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -205,7 +246,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
                 start = base + int(member['offset'])
                 size = member['size']
                 segment = (start, size)
-                if location == descriptor['module']:
+                if location == descriptor['module'] and not descriptor.get('catalogOnly'):
                     stream.seek(start)
                     data = stream.read(size)
                     if digest(data) != descriptor['sha256']:
@@ -294,7 +335,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
                 blocks.append(segment)
                 offset += size
     visit(header)
-    expected_modules = [descriptor['module']]
+    expected_modules = [] if descriptor.get('catalogOnly') else [descriptor['module']]
     if bootstrap_module:
         expected_modules.append(bootstrap_module['module'])
     if window_mode:
@@ -382,6 +423,8 @@ def adaptation_variants(descriptor):
     # Latest first, followed only by previously shipped adaptation plans.
     # Independently recompute every accepted archive and receipt from backup.
     yield {'bootstrap': True, 'catalog_sync': True}
+    if descriptor.get('catalogOnly'):
+        return
     if descriptor.get('catalogSync'):
         yield {'bootstrap': True, 'catalog_sync': False}
     if descriptor.get('bootstrap'):
@@ -438,7 +481,8 @@ def inspect_client(asar, state):
                 if descriptor.get('windowMode'):
                     record['modifiedModules'].append(descriptor['windowMode']['module'])
             if variant['catalog_sync'] and descriptor.get('catalogSync'):
-                record.setdefault('modifiedModules', [descriptor['module']]).append(descriptor['catalogSync']['module'])
+                modules = [] if descriptor.get('catalogOnly') else [descriptor['module']]
+                record.setdefault('modifiedModules', modules).append(descriptor['catalogSync']['module'])
             records.append(record)
     record = records[0]
     record_path = state / 'client-adapter.json'
@@ -518,11 +562,25 @@ def adapted_chunks(backup, record):
             raise ValueError('Recomputed workspace adaptation differs')
 
 
-def install(asar, state, check_only=False):
+def install(asar, state, check_only=False, *, expected_official=None):
     record, observed, original, needs_update = inspect_client(asar, state)
+    admitted_official = record['officialSha256']
+    if expected_official is not None and admitted_official != expected_official:
+        raise ValueError('Sibling webview ASAR differs from the reviewed client pair')
+    webview = KNOWN[admitted_official].get('webview')
+    webview_result = None
+    if webview:
+        # Admit both archives before creating state or modifying either one.
+        # Each archive retains its own backup and recoverable atomic receipt.
+        webview_result = install(asar.with_name('webview.asar'), state / 'webview', True,
+                                 expected_official=webview['sha256'])
     if check_only:
-        return {'status': 'verified', 'clientState': 'original' if original else
-                ('upgrade-required' if needs_update else 'adapted'), **record}
+        sibling_update = webview_result is not None and webview_result['clientState'] != 'adapted'
+        result = {'status': 'verified', 'clientState': 'original' if original else
+                  ('upgrade-required' if needs_update or sibling_update else 'adapted'), **record}
+        if webview_result is not None:
+            result['webview'] = webview_result
+        return result
     # Admission precedes even state/lock creation. This lease serializes our
     # installers; it is not a boundary against hostile concurrent same-UID code.
     create_state(state)
@@ -536,6 +594,13 @@ def install(asar, state, check_only=False):
         os.fsync(lock.fileno())
         sync_directory(state)
         record, observed, original, needs_update = inspect_client(asar, state)
+        if record['officialSha256'] != admitted_official:
+            raise ValueError('Client revision changed before adaptation')
+        if webview:
+            # A crash between archive publications is retried from the verified
+            # originals. The desktop starts only after both adaptations succeed.
+            webview_result = install(asar.with_name('webview.asar'), state / 'webview',
+                                     expected_official=webview['sha256'])
         backup = state / (record['officialSha256'] + '.official.asar')
         if needs_update:
             if not exists(backup):
@@ -569,7 +634,12 @@ def install(asar, state, check_only=False):
             with snapshot(record_path) as stream:
                 os.fsync(stream.fileno())
             sync_directory(state)
-        return {'status': 'adapted' if original else ('upgraded' if needs_update else 'current'), **record}
+        sibling_changed = webview_result is not None and webview_result['status'] != 'current'
+        result = {'status': 'adapted' if original else
+                  ('upgraded' if needs_update or sibling_changed else 'current'), **record}
+        if webview_result is not None:
+            result['webview'] = webview_result
+        return result
 
 
 def main():
