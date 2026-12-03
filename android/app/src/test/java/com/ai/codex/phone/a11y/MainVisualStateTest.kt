@@ -4,6 +4,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MainVisualStateTest {
+    @Test fun diagnosticsCorrelateTheDeliveredImageWithItsInvalidatingTransition() {
+        val events = mutableListOf<Map<String, Any?>>()
+        val state = MainVisualState(Any(), events::add)
+        state.observed(41, "example.app"); state.publish("s9")
+        state.candidate("s9", state.transitions()); state.accept("s9")
+        state.windowChanged()
+        assertFalse(state.consume("s9"))
+        val invalidated = events.single { it["action"] == "window_changed" }
+        assertEquals("s9", invalidated["screenId"])
+        assertEquals(41, invalidated["windowId"])
+        assertEquals(true, invalidated["wasAccepted"])
+        assertEquals(false, invalidated["accepted"])
+        assertEquals(1L, invalidated["transitions"])
+        assertEquals(false, events.last()["success"])
+    }
+
+    @Test fun aFailingDiagnosticObserverCannotChangeScreenshotAuthorization() {
+        val state = MainVisualState(Any()) { throw IllegalStateException("log sink unavailable") }
+        state.observed(41, "example.app"); state.publish("s9")
+        assertTrue(state.candidate("s9", state.transitions())); state.accept("s9")
+        assertTrue(state.imageAccepted("s9"))
+        state.windowChanged()
+        assertFalse(state.consume("s9"))
+    }
     @Test fun windowTransitionDuringScreenshotCannotRegisterItsLateCandidate() {
         val state = MainVisualState(Any())
         val scope = state.observed(1, "example.app")

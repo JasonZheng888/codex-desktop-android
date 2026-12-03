@@ -23,7 +23,8 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /** Decorative accessibility window. It never accepts focus, input or accessibility actions. */
-internal class ControlEdgeGlow(private val service: AccessibilityService) {
+internal class ControlEdgeGlow(private val service: AccessibilityService,
+    private val beforeRemove: (View) -> Unit = {}) {
     private val wm = service.getSystemService(WindowManager::class.java)
     private var view: EdgeView? = null
     private var captureHidden = false
@@ -67,6 +68,7 @@ internal class ControlEdgeGlow(private val service: AccessibilityService) {
         try {
             wm.addView(edge, params)
             view = edge
+            diagnosticWindow("glow_add", diagnosticWindowId(edge))
         } catch (error: Exception) {
             // A visual effect must never prevent pause, stop, screenshots or phone control.
             Log.w("CodexEdgeGlow", "Edge effect unavailable", error)
@@ -74,8 +76,12 @@ internal class ControlEdgeGlow(private val service: AccessibilityService) {
     }
 
     fun hideForCapture(hidden: Boolean) {
+        val changed = captureHidden != hidden
+        val diagnosticId = if (changed) view?.let(::diagnosticWindowId) ?: -1 else -1
+        if (changed) diagnosticWindow(if (hidden) "glow_hide_before" else "glow_show_before", diagnosticId)
         captureHidden = hidden
         view?.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        if (changed) diagnosticWindow(if (hidden) "glow_hide_after" else "glow_show_after", diagnosticId)
     }
 
     fun refreshGeometry() { view?.refreshGeometry() }
@@ -87,8 +93,23 @@ internal class ControlEdgeGlow(private val service: AccessibilityService) {
 
     private fun remove() {
         val old = view ?: return
+        beforeRemove(old)
+        val diagnosticId = diagnosticWindowId(old)
+        diagnosticWindow("glow_remove_before", diagnosticId)
         view = null
         runCatching { wm.removeViewImmediate(old) }
+        diagnosticWindow("glow_remove_after", diagnosticId)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun diagnosticWindowId(root: View): Int = runCatching {
+        if (!root.isAttachedToWindow) -1 else root.createAccessibilityNodeInfo()?.let { node ->
+            try { node.windowId } finally { node.recycle() }
+        } ?: -1
+    }.getOrDefault(-1)
+
+    private fun diagnosticWindow(action: String, windowId: Int) {
+        runCatching { PhoneVisualDiagnostics.overlayWindow(action, "glow", windowId, captureHidden) }
     }
 
     private class EdgeView(context: Context) : View(context) {

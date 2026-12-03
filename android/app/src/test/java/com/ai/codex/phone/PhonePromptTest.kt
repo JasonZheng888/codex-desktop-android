@@ -66,6 +66,57 @@ class PhonePromptTest {
         assertEquals(PromptOutcome.ALLOW_ONCE, t.finalResult().outcome)
     }
 
+    @Test fun planAppApprovalRequiresTheFullCardAndRejectsNotificationGrantActions() {
+        val request = ConfirmRequest("App A and App B", null, null, false,
+            appPackages = setOf("example.a", "example.b"))
+        val content = PromptContent(PromptKind.NATIVE_CONFIRM, request.sentence, request)
+        assertEquals(listOf(PromptChoice.ALLOW_APP, PromptChoice.REJECT), content.choices)
+        assertEquals(listOf(PromptChoice.OPEN, PromptChoice.REJECT), content.notificationChoices)
+        for (surface in listOf(PromptSurface.OVERLAY, PromptSurface.APP)) {
+            val ticket = arbiter.begin(null, source, content, 30_000) { true }!!
+            val presentation = shown(ticket, surface)
+            assertFalse(presentation.choose(PromptChoice.ALLOW_ONCE))
+            assertFalse(presentation.choose(PromptChoice.ALLOW_VISUAL))
+            assertTrue(ticket.live)
+            assertTrue(presentation.choose(PromptChoice.ALLOW_APP))
+            assertEquals(PromptOutcome.ALLOW_APP, ticket.finalResult().outcome)
+        }
+        val notified = arbiter.begin(null, source, content, 30_000) { true }!!
+        val notification = shown(notified, PromptSurface.NOTIFICATION)
+        for (choice in listOf(PromptChoice.ALLOW_ONCE, PromptChoice.ALLOW_APP, PromptChoice.ALLOW_VISUAL)) {
+            assertFalse(notification.choose(choice))
+            assertTrue(notified.live)
+        }
+        // Opening the Activity retires the notification and presents the same pending ticket.
+        notification.retire()
+        assertTrue(shown(notified, PromptSurface.APP).choose(PromptChoice.ALLOW_APP))
+        assertEquals(PromptOutcome.ALLOW_APP, notified.finalResult().outcome)
+        val denied = arbiter.begin(null, source, content, 30_000) { true }!!
+        assertTrue(shown(denied).choose(PromptChoice.REJECT))
+        assertEquals(PromptOutcome.REJECT, denied.finalResult().outcome)
+    }
+
+    @Test fun aLongPlanAppListShowsEveryGrantedPackageWithoutSilentTruncation() {
+        val packages = (1..16).map { "example.app$it." + "a".repeat(200) }.toSet()
+        val sentence = packages.joinToString("\n") { "label".repeat(12) + " · " + it }
+        assertTrue(sentence.length > 4096)
+        val request = ConfirmRequest(sentence, null, null, false, appPackages = packages)
+        val content = PromptContent.nativeConfirmation(request, "session")!!
+        assertEquals("[session]\n$sentence", content.text)
+        assertEquals(content.native!!.sentence, content.text)
+        assertEquals(packages, content.native.appPackages)
+        assertTrue(packages.all { it in content.text })
+        assertTrue(content.text.endsWith(packages.last()))
+    }
+
+    @Test fun anOversizedPlanAppListRefusesTheCardInsteadOfHidingGrantedApps() {
+        val request = ConfirmRequest("x".repeat(PromptContent.MAX_NATIVE_APP_CONFIRM_CHARS + 1),
+            null, null, false, appPackages = setOf("example.app"))
+        assertNull(PromptContent.nativeConfirmation(request, null))
+        // Ordinary native cards keep their existing limit; engine prompt parsing stays independent.
+        assertEquals(4096, PromptContent.nativeConfirmation(request.copy(appPackages = emptySet()), null)!!.text.length)
+    }
+
     @Test fun passiveRevocationKeepsAReasonButAnActualUserStopDoesNot() {
         val active = begin("active", PromptKind.HANDOFF)
         assertTrue(shown(active).choose(PromptChoice.STOP))

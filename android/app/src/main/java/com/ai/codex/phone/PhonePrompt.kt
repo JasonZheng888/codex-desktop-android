@@ -64,8 +64,11 @@ data class PromptContent(
         PromptKind.APPROVAL -> listOf(PromptChoice.ALLOW_ONCE, PromptChoice.REJECT)
         PromptKind.REVIEW -> listOf(PromptChoice.OPEN, PromptChoice.LATER)
         PromptKind.HANDOFF -> listOf(PromptChoice.CONTINUE, PromptChoice.STOP)
-        // 允许一次 / 本轮允许 / 取消. A visual scope keeps its own grant and never inherits 本轮.
-        PromptKind.NATIVE_CONFIRM -> buildList {
+        // A plan's app list grants only the displayed apps; there is no single action to allow once.
+        PromptKind.NATIVE_CONFIRM -> if (native?.appPackages?.isNotEmpty() == true) {
+            listOf(PromptChoice.ALLOW_APP, PromptChoice.REJECT)
+        } else buildList {
+            // A visual scope keeps its own grant and never inherits 本轮.
             if (native?.visualScope != null) add(PromptChoice.ALLOW_VISUAL)
             add(PromptChoice.ALLOW_ONCE)
             if (native?.visualScope == null && native?.allowRound != false) add(PromptChoice.ALLOW_APP)
@@ -73,8 +76,26 @@ data class PromptContent(
         }
     }
 
-    /** Notification slots: the same choices, minus the visual grant that only the full card offers. */
-    val notificationChoices: List<PromptChoice> get() = choices.filterNot { it == PromptChoice.ALLOW_VISUAL }
+    /** App lists must be reviewed on the full card; notifications can truncate their text. */
+    val notificationChoices: List<PromptChoice> get() =
+        if (kind == PromptKind.NATIVE_CONFIRM && native?.appPackages?.isNotEmpty() == true) {
+            listOf(PromptChoice.OPEN, PromptChoice.REJECT)
+        } else choices.filterNot { it == PromptChoice.ALLOW_VISUAL }
+
+    companion object {
+        // Sixteen reserved apps, their package names and quoted labels, plus the session prefix.
+        internal const val MAX_NATIVE_APP_CONFIRM_CHARS = 8192
+
+        internal fun nativeConfirmation(request: ConfirmRequest, sessionId: String?): PromptContent? {
+            val shown = if (sessionId == null) request else request.copy(sentence = "[$sessionId]\n${request.sentence}")
+            val text = if (shown.appPackages.isEmpty()) shown.sentence.take(4096) else {
+                // Never grant authority over app names hidden by display truncation.
+                if (shown.sentence.length > MAX_NATIVE_APP_CONFIRM_CHARS) return null
+                shown.sentence
+            }
+            return PromptContent(PromptKind.NATIVE_CONFIRM, text, shown, sessionId = sessionId)
+        }
+    }
 }
 
 data class PromptResult(val outcome: PromptOutcome, val presented: PromptSurface, val reason: String? = null) {
@@ -198,6 +219,7 @@ class PromptTicket internal constructor(
 
     internal fun choose(p: PromptPresentation, choice: PromptChoice): Boolean {
         if (!owns(p) || !p.shown || choice !in content.choices) return false
+        if (p.surface == PromptSurface.NOTIFICATION && choice !in content.notificationChoices) return false
         val outcome = when (choice) {
             PromptChoice.ALLOW_ONCE -> PromptOutcome.ALLOW_ONCE
             PromptChoice.ALLOW_APP -> PromptOutcome.ALLOW_APP

@@ -19,11 +19,12 @@ class PhoneMcpIntegrationTest {
         assertTrue(instructions.contains("先 status"))
         assertTrue(instructions.contains("background:true"))
         assertTrue(instructions.contains("finish(taskId)"))
+        assertTrue(instructions.contains("run(steps)"))
         val listing=reply(server,2,"tools/list")["result"] as Map<*, *>
         val names=(listing["tools"] as List<*>).map{(it as Map<*, *>)["name"]}
         assertEquals(names.size,names.toSet().size)
         assertEquals(setOf("status", "apps", "open", "intent", "notify", "clipboard", "screen", "collect",
-            "tap", "type", "scroll", "key", "tap_xy", "handoff", "android_shell", "finish"), names.toSet())
+            "tap", "type", "scroll", "key", "run", "tap_xy", "handoff", "android_shell", "finish"), names.toSet())
         assertFalse(names.any{it.toString().startsWith("ui_") || it.toString().startsWith("vscreen_")})
     }
     @Test fun waitingToolDoesNotPreventPingDispatch() {

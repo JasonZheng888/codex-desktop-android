@@ -5,6 +5,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhoneWindowEventsTest {
+    @Test fun retiredRemovalPolicyUsesTheAndroidWindowEventConstants() {
+        assertEquals(AccessibilityEvent.TYPE_WINDOWS_CHANGED, RetiredOverlayWindows.WINDOWS_CHANGED)
+        assertEquals(AccessibilityEvent.WINDOWS_CHANGE_ADDED, RetiredOverlayWindows.ADDED)
+        assertEquals(AccessibilityEvent.WINDOWS_CHANGE_REMOVED, RetiredOverlayWindows.REMOVED)
+    }
     @Test fun windowsChangedWithoutAnOwnedOverlayInvalidatesTheImage() {
         assertTrue(PhoneA11yService.invalidatesVisual(AccessibilityEvent.TYPE_WINDOWS_CHANGED) { false })
     }

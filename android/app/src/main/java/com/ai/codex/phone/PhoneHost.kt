@@ -38,7 +38,7 @@ object PhoneHost {
     private var postedAt = 0L
     private var previousLine: String? = null
     private val history = PhoneLiveHistory()
-    private fun action(c: Context, task: PhoneControl.LiveTask): String = PhoneLiveText.action(
+    private fun action(c: Context, task: PhoneControl.LiveTask) = PhoneLiveText.line(
         task.line, AppStrings.get(c, R.string.phone_waived_status), AppStrings.get(c, R.string.phone_acting))
     private val publish = object : Runnable {
         override fun run() {
@@ -50,12 +50,13 @@ object PhoneHost {
                 n.cancel(LiveNotifications.PHONE_ID)
                 taskId = 0L
                 previousLine = null
-                history.record(0, "")
+                history.record(0, "", false)
                 LiveNotifications.phoneChanged(c)
                 return
             }
-            val current = action(c, task)
-            history.record(task.id, current)
+            val parsed = action(c, task)
+            val current = parsed.text
+            history.record(task.id, current, parsed.acting)
             val line = PhoneLiveText.detail(current, task.app, task.paused, task.prompt, history.recent())
             if (task.id != taskId || previousLine != line) frame = 0L
             taskId = task.id
@@ -92,7 +93,7 @@ object PhoneHost {
         val observed = task?.let { action(c, it) }
         handler.post {
             // Capture intermediate steps before the notification's posting throttle.
-            if (task != null && observed != null) history.record(task.id, observed)
+            if (task != null && observed != null) history.record(task.id, observed.text, observed.acting)
             handler.removeCallbacks(publish)
             handler.postDelayed(publish, (postedAt + 150L - SystemClock.elapsedRealtime()).coerceAtLeast(0))
         }

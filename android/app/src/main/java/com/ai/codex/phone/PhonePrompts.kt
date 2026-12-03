@@ -74,9 +74,9 @@ class PhonePrompts(
         if (Looper.myLooper() == Looper.getMainLooper()) return Decision.UNAVAILABLE
         val taskOwner = request.owner ?: task.activeOwner() ?: return Decision.STOP
         if (!task.isCurrent(taskOwner)) return Decision.STOP
-        val shown = if (sessionId == null) request else request.copy(sentence = "[$sessionId]\n${request.sentence}")
+        val content = PromptContent.nativeConfirmation(request, sessionId) ?: return Decision.UNAVAILABLE
         val ticket = arbiter.begin(null, task,
-            PromptContent(PromptKind.NATIVE_CONFIRM, shown.sentence.take(4096), shown, sessionId = sessionId), request.timeoutMs.coerceIn(1, 30_000),
+            content, request.timeoutMs.coerceIn(1, 30_000),
             { enabled() && !locked() && task.isCurrent(taskOwner) }) ?: return Decision.UNAVAILABLE
         schedule(ticket)
         val result = ticket.await()

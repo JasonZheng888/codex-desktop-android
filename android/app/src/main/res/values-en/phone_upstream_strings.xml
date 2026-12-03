@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_dsh_working">Codex is working</string>
+    <string name="overlay_step">Step %1$d</string>
+    <string name="overlay_stop_row">Stop</string>
+    <string name="overlay_screen_view">Background screen preview, view only; tap to change size</string>
+    <string name="overlay_screen_minimize">Minimize background screen preview</string>
+    <string name="overlay_screen_restore">Expand background screen preview</string>
+</resources>

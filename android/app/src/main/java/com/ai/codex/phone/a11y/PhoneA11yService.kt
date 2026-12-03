@@ -32,6 +32,7 @@ import com.ai.codex.phone.PhoneTasks
  */
 class PhoneA11yService : AccessibilityService() {
     internal val clock = EventClock()
+    internal val eventTexts = EventTexts()
     internal val focusInputObservation = FocusInputObservation()
     private var focusInputMethod: FocusInputMethod33? = null
     private var focusInputRetired = false
@@ -103,18 +104,38 @@ class PhoneA11yService : AccessibilityService() {
             receiverRegistered = true
         } catch (e: Exception) { Log.w(TAG, "screen-off receiver", e) }
         Log.i(TAG, "accessibility service connected")
+        PhoneVisualDiagnostics.attachLog { line -> Log.i("CodexPhoneVisual", line) }
         PhoneRegistry.controlListener?.onAccessibilityChanged(true)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        clock.tick(event?.packageName)
+        if (event != null) eventTexts.record(event)
+        clock.tick(event?.packageName, event?.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
+            event?.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED)
         // A keyboard coming or going moves the control clear of it.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) overlay?.onWindowsChanged()
         // Window changes retire both coordinates and screenshot authorization. Only an identified
         // window of this service's controls is exempt; switching to DSH itself is still a transition.
-        if (event != null && invalidatesVisual(event.eventType) {
-            overlay?.ownsWindow(event.windowId) == true
-        }) driver?.windowChanged()
+        if (event != null && (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED)) {
+            val ownership = overlay?.windowOwnership(event.windowId, event.eventType, event.windowChanges, event.eventTime)
+                ?: ControlOverlay.WindowOwnership.OTHER
+            val ownOverlay = ownership != ControlOverlay.WindowOwnership.OTHER
+            val invalidates = invalidatesVisual(event.eventType) { ownOverlay }
+            if (invalidates) driver?.windowChanged()
+            runCatching {
+                val receipt = driver?.visualDiagnosticState().orEmpty()
+                if (PhoneRegistry.controlListener?.shownControls() != null) {
+                    PhoneVisualDiagnostics.window(receipt + mapOf(
+                        "eventType" to event.eventType, "eventWindowId" to event.windowId,
+                        "eventName" to if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) "windows_changed" else "window_state_changed",
+                        "eventPackageName" to event.packageName?.toString(), "eventUptimeMs" to event.eventTime,
+                        "windowChanges" to event.windowChanges, "ownOverlay" to ownOverlay, "invalidates" to invalidates,
+                        "ownership" to ownership.name.lowercase(),
+                        "overlayWindows" to runCatching { overlay?.diagnosticWindowIds().orEmpty() }.getOrDefault(emptyMap())))
+                }
+            }
+        }
     }
 
     /**

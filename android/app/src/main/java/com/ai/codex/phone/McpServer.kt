@@ -1,5 +1,7 @@
 package com.ai.codex.phone
 
+import com.ai.codex.phone.runtime.PhonePlanResult
+
 /** What a tool call returns to the model: one text block, optionally an image, and the MCP error flag. */
 class ToolOutput(
     val text: String,
@@ -10,6 +12,11 @@ class ToolOutput(
     // Associated by the native producer with this call only; never serialized into MCP.
     internal var nativeReplyCommit: PhoneReplyCommit? = null
     internal var focusObservation: FocusObservation? = null
+    /** Call-local execution evidence; never serialized as model tool content. */
+    internal var nativePlanResult: PhonePlanResult? = null
+    internal var sensitiveWriteAcknowledged: Boolean = false
+    internal var nativeInterjections: List<String> = emptyList()
+    internal var openedPackage: String? = null
 }
 
 /** Host attribution, separate from tool arguments. It is not an approval or a task lease. */
@@ -134,6 +141,7 @@ class McpServer(
                 "命令失败时先检查报错和权限，具体步骤确实依赖界面时才用 phone。" +
                 "先 status 查看可用性，再 screen 读屏。tap/type/scroll 使用最新屏幕号和元素编号，过期时重新读屏。" +
                 "看图用 screen(image:true)，tap_xy 使用该截图像素。长列表用 collect。闹钟、导航、日程优先 intent。" +
+                "已明确目标且可预见的连续界面动作可用 run(steps) 合并；每步沿用原有安全检查和确认，返回部分进度时先核对最后屏幕。" +
                 "用户明确要求后台屏时用 open(app,background:true) 和 screen(background:true)，区分 b/s 屏幕号。" +
                 "确认或接管由用户处理。发送、付款或删除超时后先读屏核对。结束前 status 取 task.id，再 finish(taskId) 关闭悬浮条和后台屏。"
             ),

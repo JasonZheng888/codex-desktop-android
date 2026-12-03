@@ -65,7 +65,7 @@ class PhoneToolSchemaTest {
         val json = checkNotNull(server.handle(Json.write(mapOf("jsonrpc" to "2.0", "id" to 1, "method" to "tools/list"))))
         val listed = ((Json.parse(json) as Map<*, *>)["result"] as Map<*, *>)["tools"] as List<*>
         assertEquals(PhoneToolCatalog.listJson(), listed)
-        assertEquals(listOf("android_shell", "apps", "open", "intent", "notify", "clipboard", "screen", "collect", "tap", "type", "scroll", "key", "tap_xy", "handoff"),
+        assertEquals(listOf("android_shell", "apps", "open", "intent", "notify", "clipboard", "screen", "collect", "tap", "type", "scroll", "key", "tap_xy", "handoff", "run"),
             listed.map { (it as Map<*, *>)["name"] })
         for (tool in listed) {
             val schema = (tool as Map<*, *>)["inputSchema"] as Map<*, *>
@@ -73,7 +73,7 @@ class PhoneToolSchemaTest {
         }
         assertFalse(json.contains("\"minimum\""))
         assertFalse(json.contains("\"maximum\""))
-        assertEquals(14, PhoneToolCatalog.tools.size)
+        assertEquals(15, PhoneToolCatalog.tools.size)
         val tap = PhoneToolCatalog.tools.single { it.name == PhoneToolCatalog.TAP_XY }
         assertEquals(listOf("observation", "x", "y"), tap.required)
         assertEquals(listOf("observation", "x", "y", "action", "x2", "y2", "duration_ms"), tap.properties.keys.toList())
@@ -196,6 +196,46 @@ class PhoneToolSchemaTest {
         assertEquals(listOf(IntentSpec.Alarm::class, IntentSpec.Timer::class, IntentSpec.Calendar::class,
             IntentSpec.Dial::class, IntentSpec.SmsDraft::class, IntentSpec.Share::class,
             IntentSpec.Navigate::class, IntentSpec.Settings::class), intents.map { it::class })
+    }
+
+    @Test fun explicitRunSchemaRoutesItsPlanThroughTheMcpDispatchContract() {
+        val run = PhoneToolCatalog.tools.single { it.name == PhoneToolCatalog.RUN }
+        assertEquals(listOf("steps"), run.required)
+        assertEquals(listOf("screen", "steps"), run.properties.keys.toList())
+        assertEquals(listOf("main", "background"), (run.properties["screen"] as Map<*, *>)["enum"])
+        val steps = run.properties["steps"] as Map<*, *>
+        assertEquals("array", steps["type"])
+        assertEquals(mapOf("type" to "object"), steps["items"])
+        assertTrue(PhoneToolCatalog.SCREEN_TOOLS.contains(PhoneToolCatalog.RUN))
+        assertFalse(PhoneToolCatalog.names.any { it in setOf("task", "calendar_list", "diagnostics") })
+
+        val args = mapOf("screen" to "background", "steps" to listOf(mapOf("do" to "read")))
+        val server = McpServer(PhoneToolCatalog.listJson(), { _, _, _ -> error("dispatch only") })
+        val request = Json.write(mapOf("jsonrpc" to "2.0", "id" to 2, "method" to "tools/call",
+            "params" to mapOf("name" to "run", "arguments" to args)))
+        val call = server.dispatch(request) as McpServer.Dispatch.Call
+        assertEquals(PhoneToolCatalog.RUN, call.name)
+        val screens = core.requiredScreens(call.name, call.args) as Either.Right
+        assertEquals(listOf(PhoneScreen.BACKGROUND), screens.value)
+        for (invalid in listOf(
+            emptyMap<String, Any?>(),
+            mapOf("steps" to emptyList<Any>()),
+            mapOf("steps" to listOf(mapOf("do" to "unknown"))),
+            mapOf("steps" to listOf(mapOf("do" to "read")), "params" to emptyMap<String, Any?>()),
+        )) assertTrue(core.requiredScreens(PhoneToolCatalog.RUN, invalid) is Either.Left)
+    }
+
+    @Test fun literalTargetsRemainSeparateFromTextToType() {
+        val tap = PhoneToolCatalog.tools.single { it.name == PhoneToolCatalog.TAP }
+        assertTrue(tap.required.isEmpty())
+        assertEquals(setOf("screen", "id", "long", "text"), tap.properties.keys)
+        val type = PhoneToolCatalog.tools.single { it.name == PhoneToolCatalog.TYPE }
+        assertEquals(listOf("text"), type.required)
+        assertEquals("string", (type.properties["text"] as Map<*, *>)["type"])
+        assertEquals("string", (type.properties["target_text"] as Map<*, *>)["type"])
+        val scroll = PhoneToolCatalog.tools.single { it.name == PhoneToolCatalog.SCROLL }
+        assertEquals(listOf("direction"), scroll.required)
+        assertTrue(scroll.properties.containsKey("text"))
     }
 
 }

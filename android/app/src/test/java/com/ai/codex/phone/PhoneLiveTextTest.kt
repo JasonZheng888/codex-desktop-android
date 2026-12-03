@@ -18,17 +18,30 @@ class PhoneLiveTextTest {
     }
     @Test fun recentActionsSurviveReadScreenUpdatesAndDoNotCrossTasks() {
         val h = PhoneLiveHistory()
-        h.record(1, "点「搜索」")
-        h.record(1, "Codex 正在看屏幕")
-        h.record(1, "输入「你好」")
-        h.record(1, "Codex 正在看屏幕")
+        h.record(1, "点「搜索」", true)
+        h.record(1, "Codex 正在看屏幕", false)
+        h.record(1, "输入「你好」", true)
+        h.record(1, "Codex 正在看屏幕", false)
         assertEquals(listOf("点「搜索」", "输入「你好」"), h.recent())
-        h.record(2, "点「返回」")
+        h.record(2, "点「返回」", true)
         assertTrue(h.recent().isEmpty())
     }
     @Test fun historyIsBoundedAndRepeatedUpdatesDoNotCreateSteps() {
         val h = PhoneLiveHistory()
-        repeat(10) { h.record(1, "点「$it」"); h.record(1, "点「$it」") }
+        repeat(10) { h.record(1, "点「$it」", true); h.record(1, "点「$it」", true) }
         assertEquals(listOf("点「6」", "点「7」", "点「8」"), h.recent())
+    }
+    @Test fun historyUsesLocalizedNativeActionMarkersInsteadOfGuessingFromWords() {
+        val h = PhoneLiveHistory()
+        fun record(raw: String) {
+            val line = PhoneLiveText.line(raw, "No approval · %1\$s", "Codex is acting · %1\$s")
+            h.record(1, line.text, line.acting)
+        }
+        record("No approval · Codex is acting · Swipe up")
+        record("Codex is reading the screen")
+        record("Tap is the label on screen")
+        record("Codex is acting · Select Settings")
+        record("Codex is reading the screen")
+        assertEquals(listOf("Swipe up", "Select Settings"), h.recent())
     }
 }

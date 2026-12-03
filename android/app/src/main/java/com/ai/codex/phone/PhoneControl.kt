@@ -176,9 +176,9 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         },
         journal = taskJournal,
         backgroundCapacity = { background.parallelism().effectiveLimit },
-        screenRecoveryReady = { isEnabled() && !isLocked() },
+        recoveryReady = { isEnabled() && !isLocked() },
         prepareBackground = { task, owner -> background.prepareForTask(owner) { task.tasks.isCurrent(owner) } },
-        startSkillScope = skillLifecycle::startManaged,
+        startSkillScope = { owner, _, _ -> skillLifecycle.startManaged(owner) },
         completeSkillScope = skillLifecycle::completeDrained,
         cancelScope = { record, state ->
             // Registry admission stays sealed until these lock-free side effects finish.

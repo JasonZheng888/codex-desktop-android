@@ -3,6 +3,7 @@ package com.ai.codex;
 import android.content.Context;
 import android.os.Build;
 import android.os.Environment;
+import com.ai.codex.phone.a11y.PhoneVisualDiagnostics;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -39,6 +40,12 @@ public final class CodexLogExport {
                 entry(zip, "device.json", device.toString(2));
                 for (String file : new String[]{"runtime.log", "last-startup-error.txt", "shared-storage-status.json"})
                     collect(zip, context.getFilesDir().toPath().resolve(file), file, notes);
+                try {
+                    entry(zip, "phone-visual-events.jsonl", PhoneVisualDiagnostics.snapshot());
+                    notes.append("phone-visual-events.jsonl: bounded current-process window and screenshot-receipt metadata; no screen text or images.\n");
+                } catch (Exception error) {
+                    notes.append("Phone visual events unavailable: ").append(error.getClass().getSimpleName()).append('\n');
+                }
                 try {
                     Path state = CodexStoragePaths.guestHome(context).resolve(".local/state");
                     for (String file : new String[]{"codex-ime.log", "codex-wm.log", "codex-dialogs.log", "codex-gpu-probe.log", "codex-graphics.json"})

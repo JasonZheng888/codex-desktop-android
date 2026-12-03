@@ -191,4 +191,10 @@
     <string name="overlay_move_centre">移到中间</string>
     <string name="overlay_move_right">移到右侧</string>
     <string name="phone_system_intent_unavailable">无法准备这次系统操作，未发送请求。</string>
+    <string name="overlay_dsh_working">Codex 正在操作</string>
+    <string name="overlay_step">第 %1$d 步</string>
+    <string name="overlay_stop_row">停止</string>
+    <string name="overlay_screen_view">后台屏预览，仅供查看；点按切换大小</string>
+    <string name="overlay_screen_minimize">最小化后台屏预览</string>
+    <string name="overlay_screen_restore">展开后台屏预览</string>
 </resources>

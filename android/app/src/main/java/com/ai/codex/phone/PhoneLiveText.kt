@@ -1,11 +1,15 @@
 package com.ai.codex.phone
 
 import com.ai.codex.phone.a11y.StatusLines
+import com.ai.codex.phone.a11y.StatusLine
 
 /** Uses exactly the overlay's localized prefix parser. No Android/UI dependencies. */
 internal object PhoneLiveText {
     fun action(raw: String?, waived: String, acting: String): String =
-        StatusLines(waived, acting).parse(raw ?: "Codex 正在操作手机").text
+        line(raw, waived, acting).text
+
+    fun line(raw: String?, waived: String, acting: String): StatusLine =
+        StatusLines(waived, acting).parse(raw ?: "Codex 正在操作手机")
 
     fun detail(action: String, app: String?, paused: Boolean, prompt: PromptKind?, recent: List<String>): String {
         val headline = when {
@@ -27,15 +31,17 @@ internal object PhoneLiveText {
 internal class PhoneLiveHistory {
     private var taskId = 0L
     private var current: String? = null
+    private var currentActing = false
     private val previous = ArrayDeque<String>()
-    fun record(id: Long, line: String) {
-        if (id != taskId) { taskId = id; current = null; previous.clear() }
-        if (line == current) return
-        current?.takeIf { it.startsWith("点") || it.startsWith("长按") || it.startsWith("输入") || it.startsWith("按") || it.contains("滚动") }?.let {
+    fun record(id: Long, line: String, acting: Boolean) {
+        if (id != taskId) { taskId = id; current = null; currentActing = false; previous.clear() }
+        if (line == current && acting == currentActing) return
+        current?.takeIf { currentActing && previous.lastOrNull() != it }?.let {
             previous.addLast(it)
             while (previous.size > 3) previous.removeFirst()
         }
         current = line
+        currentActing = acting
     }
     fun recent(): List<String> = previous.toList()
 }

@@ -52,13 +52,14 @@ class NotificationGate(
 
     override fun confirm(request: ConfirmRequest): Decision {
         PhoneRegistry.promptGate?.let { return it.confirm(request) }
+        // A multi-app grant needs the full card; this legacy fallback cannot present it.
+        if (request.appPackages.isNotEmpty()) return Decision.UNAVAILABLE
         if (!available()) return Decision.UNAVAILABLE
-        // A heads-up fits three answers: 允许一次 / 本轮允许 / 取消. A visual scope only ever
-        // authorizes one step, so it gets the two-answer form instead of a 本轮 grant.
-        val round = request.allowRound && request.visualScope == null
+        // Share the native card's permitted answers, including app-list plan approval.
+        val choices = PromptContent(PromptKind.NATIVE_CONFIRM, request.sentence, request).notificationChoices
         val buttons = buildList {
-            add(AppStrings.get(app, R.string.overlay_allow_once) to "allow")
-            if (round) add(AppStrings.get(app, R.string.overlay_allow_round) to "round")
+            if (PromptChoice.ALLOW_ONCE in choices) add(AppStrings.get(app, R.string.overlay_allow_once) to "allow")
+            if (PromptChoice.ALLOW_APP in choices) add(AppStrings.get(app, R.string.overlay_allow_round) to "round")
             add(AppStrings.get(app, R.string.overlay_decline) to "deny")
         }
         val title = if (request.firstInApp) AppStrings.get(app, R.string.overlay_open_app, request.appLabel ?: AppStrings.get(app, R.string.overlay_this_app)) else AppStrings.get(app, R.string.overlay_confirm_title)

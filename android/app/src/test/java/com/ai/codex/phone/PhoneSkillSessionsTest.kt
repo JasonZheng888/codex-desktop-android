@@ -71,7 +71,7 @@ class PhoneSkillSessionsTest {
         val legacyCore = PhoneCore(env, legacy, ActionLog(), worker, skillTrace = trace)
         val sessions = PhoneTaskSessions(time::get, ids::incrementAndGet,
             { tasks, _ -> PhoneCore(env, tasks, ActionLog(), worker, skillTrace = trace) }, legacy, legacyCore,
-            journal = journal, settleResources = { cleanup(it) }, startSkillScope = { owner -> starts.incrementAndGet(); lifecycle.startManaged(owner) },
+            journal = journal, settleResources = { cleanup(it) }, startSkillScope = { owner, _, _ -> starts.incrementAndGet(); lifecycle.startManaged(owner) },
             completeSkillScope = { owner, epoch, completion ->
                 completions += PhoneTaskTrace.key(owner) to completion
                 lifecycle.completeDrained(owner, epoch, completion).also { completed.countDown() }
@@ -88,14 +88,23 @@ class PhoneSkillSessionsTest {
 
     @Test fun legacyJournalRolloverSettlesOnlyTheOriginalTraceAndKeepsTheNewTraceActive() {
         Fixture(withJournal = true).use { f ->
-            assertFalse(f.call(null).isError); val previous = f.owner(null)
+            assertFalse(f.call(null, PhoneToolCatalog.OPEN).isError); val previous = f.owner(null)
+            val firstRecords = (Json.parse(f.journalBytes!!) as Map<*, *>)["records"] as List<*>
+            assertEquals(1, firstRecords.size)
+            val firstRecord = firstRecords.single() as Map<*, *>
+            assertEquals(previous.taskId, firstRecord["taskId"])
+            assertEquals(previous.lifecycle, firstRecord["lifecycle"])
             f.time.addAndGet(f.legacy.idleMs + 1)
-            assertFalse(f.call(null).isError); val next = f.owner(null)
+            assertFalse(f.call(null, PhoneToolCatalog.OPEN).isError); val next = f.owner(null)
             assertNotEquals(previous.taskId, next.taskId)
             assertTrue(f.trace.snapshot(previous)!!.ended)
             assertFalse(f.trace.snapshot(next)!!.ended)
             assertEquals(2, f.starts.get()); assertEquals(1, f.completions.size)
             assertEquals(1, ((Json.parse(f.journalBytes!!) as Map<*, *>)["records"] as List<*>).size)
+            val nextRecord = ((Json.parse(f.journalBytes!!) as Map<*, *>)["records"] as List<*>).single() as Map<*, *>
+            assertEquals(next.taskId, nextRecord["taskId"])
+            assertEquals(next.lifecycle, nextRecord["lifecycle"])
+            assertNotEquals(firstRecord["token"], nextRecord["token"])
         }
     }
 
