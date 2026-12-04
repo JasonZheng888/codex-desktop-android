@@ -84,7 +84,7 @@ public final class EmbeddedRuntimePayloadInstaller {
                     PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
             Path payload;
             try (InputStream input = assets.open("phone-runtime/codex-phone-rootfs.tgz", AssetManager.ACCESS_STREAMING)) {
-                payload = RootfsExtractor.prepareSubset(input, temporary, spec,
+                payload = RootfsExtractor.prepareApkSubset(input, temporary, spec,
                         new AndroidRootfsTransaction.Posix(), selected).root;
             }
             if (needsDesktop) DesktopClientInstaller.install(context, root.toFile(), () -> { }, payload.resolve(DESKTOP));

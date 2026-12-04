@@ -81,7 +81,7 @@ public class TapGestureDetector {
         @Override
         public void handleMessage(Message message) {
             TapGestureDetector detector = mDetector.get();
-            if (detector != null) {
+            if (detector != null && detector.mInitialPoint != null && !detector.mTapCancelled) {
                 detector.mTapCancelled = true;
                 detector.mListener.onLongPress(detector.mPointerCount, detector.mInitialPoint.x, detector.mInitialPoint.y);
                 detector.mInitialPoint = null;
@@ -127,7 +127,7 @@ public class TapGestureDetector {
 
             case MotionEvent.ACTION_UP:
                 cancelLongTouchNotification();
-                if (!mTapCancelled)
+                if (!mTapCancelled && mInitialPoint != null)
                     mListener.onTap(mPointerCount, mInitialPoint.x, mInitialPoint.y);
                 mInitialPoint = null;
                 break;
@@ -138,7 +138,7 @@ public class TapGestureDetector {
                 break;
 
             case MotionEvent.ACTION_CANCEL:
-                cancelLongTouchNotification();
+                cancel();
                 break;
 
             default:
@@ -205,6 +205,13 @@ public class TapGestureDetector {
         mPointerCount = 0;
         mInitialPositions.clear();
         mTapCancelled = false;
+        mInitialPoint = null;
+    }
+
+    /** Forget both pending callbacks and positions after lifecycle cancellation. */
+    public void cancel() {
+        reset();
+        mTapCancelled = true;
     }
 
     /** Cancels any pending long-touch notifications from the message-queue. */

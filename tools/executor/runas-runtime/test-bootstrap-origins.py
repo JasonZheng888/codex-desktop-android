@@ -123,7 +123,28 @@ class OriginAdmissionTests(unittest.TestCase):
             native.process_context(self.runas, self.runas_context, launch_origin="automatic")
 
     def test_application_accepts_recorded_kernel_state_and_observed_domain(self):
-        native.process_context(self.observed, self.app_context, launch_origin="android-app")
+        native.process_context(self.observed, self.app_context, launch_origin="android-app", inherited_state="2:0")
+
+    def test_application_accepts_only_exact_supported_launching_thread_receipts(self):
+        for seccomp in (0, 2):
+            for nnp in (0, 1):
+                status = {**self.observed, "Seccomp": str(seccomp), "NoNewPrivs": str(nnp),
+                          "Seccomp_filters": "0" if seccomp == 0 else "1"}
+                receipt = f"{seccomp}:{nnp}"
+                native.process_context(status, self.app_context, launch_origin="android-app", inherited_state=receipt)
+                for changed in ("0:0", "0:1", "2:0", "2:1"):
+                    if changed != receipt:
+                        with self.subTest(receipt=receipt, changed=changed), self.assertRaises(ValueError):
+                            native.process_context(status, self.app_context, launch_origin="android-app", inherited_state=changed)
+
+    def test_application_never_defaults_a_missing_or_malformed_receipt(self):
+        for receipt in (None, "", "2", "2:0:0", "1:0", "0:2", "2:0\n", "02:0", 2):
+            with self.subTest(receipt=receipt), self.assertRaises(ValueError):
+                native.process_context(self.observed, self.app_context, launch_origin="android-app", inherited_state=receipt)
+
+    def test_runas_cannot_select_application_compatibility(self):
+        with self.assertRaises(ValueError):
+            native.process_context(self.runas, self.runas_context, inherited_state="0:0")
 
     def test_application_rejects_runas_unfiltered_state(self):
         with self.assertRaises(ValueError):
@@ -134,19 +155,19 @@ class OriginAdmissionTests(unittest.TestCase):
                             ("Seccomp_filters", "-1"), ("NoNewPrivs", "1"), ("TracerPid", "1234")):
             with self.subTest(name=name, value=value), self.assertRaises(ValueError):
                 native.process_context({**self.observed, name: value}, self.app_context,
-                                       launch_origin="android-app")
+                                       launch_origin="android-app", inherited_state="2:0")
 
     def test_application_rejects_capabilities(self):
         for name in ("CapInh", "CapPrm", "CapEff", "CapAmb"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 native.process_context({**self.observed, name: "1"}, self.app_context,
-                                       launch_origin="android-app")
+                                       launch_origin="android-app", inherited_state="2:0")
 
     def test_application_rejects_other_domain_and_malformed_context(self):
         for context in (self.runas_context, "u:r:shell:s0", "u:r:untrusted_app_32:s0:c156,c257",
                         "u:r:untrusted_app:s0", self.app_context + "\nother", ""):
             with self.subTest(context=context), self.assertRaises(ValueError):
-                native.process_context(self.observed, context, launch_origin="android-app")
+                native.process_context(self.observed, context, launch_origin="android-app", inherited_state="2:0")
 
     def test_entry_modules_reject_wrong_argument_counts(self):
         for module in (native, app):

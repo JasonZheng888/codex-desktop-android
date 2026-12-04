@@ -17,6 +17,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include "app-inherited-state.h"
 
 struct runtime_file { const char *path; size_t size; const char *sha256; };
 struct runtime_alias { const char *path; const char *library; };
@@ -32,7 +33,6 @@ struct runtime_alias { const char *path; const char *library; };
 #define LAUNCH_FLAG "--app-runtime-v1"
 #define OWN_LIBRARY "libcodex_app_bootstrap.so"
 #define ENTRY_MODULE "codex_app_bootstrap"
-#define INHERITED_SECCOMP 2
 #elif !defined(CODEX_ANDROID_APP)
 #define LAUNCH_FLAG "--native-runtime-v1"
 #define OWN_LIBRARY "libcodex_native_bootstrap.so"
@@ -155,8 +155,17 @@ int main(int argc, char **argv) {
     uid_t ur = 0, ue = 0, us = 0; gid_t gr = 0, ge = 0, gs = 0;
     if (expected < 10000 || parent < 1 || getresuid(&ur, &ue, &us) || getresgid(&gr, &ge, &gs)
         || ur != (uid_t)expected || ue != ur || us != ur || gr != ur || ge != gr || gs != gr
-        || getppid() != parent || prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) != 0
-        || prctl(PR_GET_SECCOMP, 0, 0, 0, 0) != INHERITED_SECCOMP) return refuse("identity");
+        || getppid() != parent) return refuse("identity");
+    int inherited_seccomp = prctl(PR_GET_SECCOMP, 0, 0, 0, 0);
+    int inherited_nnp = prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0);
+#if defined(CODEX_ANDROID_APP)
+    // Only the JNI launcher publishes this fixed observation. It cannot choose
+    // an origin or grant privileges; a missing/malformed/changed state refuses.
+    if (!codex_app_state_matches(getenv(CODEX_APP_STATE_ENV), inherited_seccomp, inherited_nnp))
+        return refuse("inherited-app-state-changed");
+#else
+    if (inherited_nnp != 0 || inherited_seccomp != INHERITED_SECCOMP) return refuse("identity");
+#endif
     struct __user_cap_header_struct caps_header = {.version = _LINUX_CAPABILITY_VERSION_3};
     struct __user_cap_data_struct caps[2] = {{0}, {0}};
     if (syscall(__NR_capget, &caps_header, caps)) return refuse("capabilities");
@@ -237,7 +246,13 @@ int main(int argc, char **argv) {
     if (snprintf(python, sizeof(python), "%s/libcodex_python_cli.so", directory) >= (int)sizeof(python)) return refuse("python-path");
     static const char entry[] = "import sys;sys.path.insert(0,sys.argv[1]+'/assets/codex-executor');from " ENTRY_MODULE " import main;main(sys.argv[1:])";
     char *arguments[] = {python, "-I", "-S", "-B", "-u", "-c", (char *)entry, argv[6], argv[2], argv[4], argv[5], argv[7], NULL};
+#if defined(CODEX_ANDROID_APP)
+    char inherited_state[64];
+    snprintf(inherited_state, sizeof(inherited_state), CODEX_APP_STATE_ENV "=%d:%d", inherited_seccomp, inherited_nnp);
+    char *environment[] = {inherited_state, NULL};
+#else
     char *environment[] = {NULL};
+#endif
     // The setup deadline survives exec and Python imports. Python cancels it
     // just before entering the existing supervisor, which owns cancellation,
     // its bounded worker and any unresolved quarantine from that point.

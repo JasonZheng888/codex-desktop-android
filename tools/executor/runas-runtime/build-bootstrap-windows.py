@@ -44,6 +44,8 @@ def main():
     write_host_evidence(output, host, Path(__file__))
     source = output / "native-bootstrap.c"
     source.write_bytes((Path(__file__).parent / "native-bootstrap.c").read_bytes())
+    state_header = output / "app-inherited-state.h"
+    state_header.write_bytes((Path(__file__).parent / "app-inherited-state.h").read_bytes())
     header = output / "runtime-inventory.h"
     header.write_bytes(inventory.read_bytes())
     compiler = host.tool("clang")
@@ -75,8 +77,10 @@ def main():
               "runtimeHome": "/data/user/0/com.ai.codex/files/native-runtime-v1/python",
               "ndk": "29.0.14206865"}
     if app_origin:
-        record.update(schema="codex.native-admission-build.v2", launchOrigin="android-app",
-                      executableName=executable.name, inheritedSeccomp=2)
+        record.update(schema="codex.native-admission-build.v3", launchOrigin="android-app",
+                      inheritedStateHeaderSha256=digest(state_header),
+                      executableName=executable.name, inheritedSeccompModes=[0, 2], inheritedNoNewPrivs=[0, 1],
+                      inheritedStateReceipt="exact-kernel-observation")
     (output / "build.json").write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps({"output": str(executable), **record}))
 

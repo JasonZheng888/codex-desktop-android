@@ -60,6 +60,12 @@ public final class RuntimeRecoveryPolicy {
     public boolean permitsRecovery() { return wanted && !"suspended".equals(state); }
     public int consecutiveFailures() { return failures; }
 
+    /** Preparation has already exhausted its bounded observation attempts. */
+    public void startupRejected() {
+        readyAt = -1;
+        if (wanted) suspend();
+    }
+
     /** A real launch/retry request is the only authority to clear suspension. */
     public void userStarted(long now, boolean sessionActive) {
         wanted = true;

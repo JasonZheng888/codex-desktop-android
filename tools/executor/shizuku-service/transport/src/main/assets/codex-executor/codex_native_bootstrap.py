@@ -32,17 +32,24 @@ def launch_contract(launch_origin):
     if launch_origin == "run-as":
         return "codex.native.deployment.v1", 0
     if launch_origin == "android-app":
-        return "codex.native.deployment.v2", 2
+        return "codex.native.deployment.v2", None
     raise ValueError("Unknown installed native launch origin")
 
 
-def process_context(status, context, *, launch_origin="run-as"):
+def process_context(status, context, *, launch_origin="run-as", inherited_state=None):
     """Validate observed kernel state, never infer it from a deployment flag."""
     _, seccomp = launch_contract(launch_origin)
+    no_new_privs = 0
+    if launch_origin == "android-app":
+        if type(inherited_state) is not str or re.fullmatch(r"[02]:[01]", inherited_state) is None:
+            raise ValueError("Native application inherited-state receipt is missing or malformed")
+        seccomp, no_new_privs = map(int, inherited_state.split(":"))
+    elif inherited_state is not None:
+        raise ValueError("Run-as must not receive an application state receipt")
     for name in ("CapInh", "CapPrm", "CapEff", "CapAmb"):
         if int(status[name].strip(), 16) != 0:
             raise ValueError("Native bootstrap must not possess capabilities")
-    if int(status["NoNewPrivs"].strip()) != 0 or int(status["Seccomp"].strip()) != seccomp:
+    if int(status["NoNewPrivs"].strip()) != no_new_privs or int(status["Seccomp"].strip()) != seccomp:
         raise ValueError("Native bootstrap did not preserve its admitted process state")
     filters = int(status["Seccomp_filters"].strip())
     if (seccomp == 0 and filters != 0) or (seccomp == 2 and filters < 1):
@@ -72,7 +79,8 @@ def identity(uid, parent, nonce, launch_path, *, launch_origin="run-as"):
         status = dict(line.split(":", 1) for line in source.read(65536).splitlines() if ":" in line)
     with open("/proc/self/attr/current", encoding="ascii") as source:
         context = source.read(4096).rstrip("\n\0")
-    process_context(status, context, launch_origin=launch_origin)
+    inherited_state = os.environ.pop("CODEX_APP_INHERITED_STATE", None)
+    process_context(status, context, launch_origin=launch_origin, inherited_state=inherited_state)
     return paths
 
 

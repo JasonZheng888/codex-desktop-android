@@ -31,8 +31,9 @@ import java.util.zip.GZIPInputStream;
  *
  * The parent must be private, stable, and exclusively installer-owned: no guest may run
  * concurrently. The method never merges with an installed filesystem or follows guest
- * links. Its SHA/size/count limits must come from a trusted release manifest, not the
- * archive being downloaded. An unfinished stage is retained for the transaction owner.
+ * links. Its release identity and extraction limits must come from a trusted manifest,
+ * not the archive. External inputs also require the manifest's compressed SHA/size.
+ * An unfinished stage is retained for the transaction owner.
  */
 public final class RootfsExtractor {
     private RootfsExtractor() {}
@@ -89,24 +90,39 @@ public final class RootfsExtractor {
         }
     }
 
-    /** Does not close the caller's input. No rootfs path is returned on any failure. */
+    /** Authenticates an external archive. Does not close the caller's input. */
     public static Prepared prepare(InputStream input, Path parent, Spec spec, Posix posix) throws IOException {
-        return prepare(input, parent, spec, posix, null);
+        return prepare(input, parent, spec, posix, null, true);
+    }
+
+    /** APK assets are authenticated by Android's package signature, not a second archive hash. */
+    static Prepared prepareApkAsset(InputStream input, Path parent, Spec spec, Posix posix) throws IOException {
+        return prepare(input, parent, spec, posix, null, false);
     }
 
     /** Authenticates the complete image but materializes only the requested payloads.
      * This result is not a complete rootfs and cannot resume a rootfs transaction. */
     public static Prepared prepareSubset(InputStream input, Path parent, Spec spec, Posix posix,
             Set<String> roots) throws IOException {
+        return prepareSubset(input, parent, spec, posix, roots, true);
+    }
+
+    static Prepared prepareApkSubset(InputStream input, Path parent, Spec spec, Posix posix,
+            Set<String> roots) throws IOException {
+        return prepareSubset(input, parent, spec, posix, roots, false);
+    }
+
+    private static Prepared prepareSubset(InputStream input, Path parent, Spec spec, Posix posix,
+            Set<String> roots, boolean authenticateArchive) throws IOException {
         roots = Set.copyOf(roots);
         if (roots.isEmpty()) throw new IOException("No image payload selected");
         for (String name : roots)
             if (name.isEmpty() || !name.equals(memberName(name))) throw new IOException("Invalid image payload selection");
-        return prepare(input, parent, spec, posix, roots);
+        return prepare(input, parent, spec, posix, roots, authenticateArchive);
     }
 
     private static Prepared prepare(InputStream input, Path parent, Spec spec, Posix posix,
-            Set<String> selected) throws IOException {
+            Set<String> selected, boolean authenticateArchive) throws IOException {
         parent = parent.toAbsolutePath().normalize();
         if (!parent.equals(parent.toRealPath())
                 || !Files.readAttributes(parent, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS).isDirectory()
@@ -119,23 +135,24 @@ public final class RootfsExtractor {
         posix.syncDirectory(parent);
         Path archive = stage.resolve("verified-input.tar.gz");
         Path root = stage.resolve("root");
-        // Keep the same private file descriptor for copy, authentication and extraction.
+        // Keep the same private file descriptor throughout copy and extraction.
         try (FileChannel snapshot = FileChannel.open(archive, StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.READ, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
             posix.chmod(archive, 0600);
-            MessageDigest digest = sha256();
+            MessageDigest digest = authenticateArchive ? sha256() : null;
             byte[] block = new byte[65536];
             long received = 0;
             for (int count; (count = input.read(block)) != -1;) {
                 interrupted();
                 if (count == 0) continue;
-                if (count > spec.compressedBytes - received) throw new IOException("Rootfs download exceeds trusted size");
-                digest.update(block, 0, count);
+                if (authenticateArchive && count > spec.compressedBytes - received)
+                    throw new IOException("Rootfs download exceeds trusted size");
+                if (digest != null) digest.update(block, 0, count);
                 ByteBuffer bytes = ByteBuffer.wrap(block, 0, count);
                 while (bytes.hasRemaining()) snapshot.write(bytes);
                 received += count;
             }
-            if (received != spec.compressedBytes || !hex(digest.digest()).equals(spec.sha256)) {
+            if (authenticateArchive && (received != spec.compressedBytes || !hex(digest.digest()).equals(spec.sha256))) {
                 throw new IOException("Rootfs archive authentication failed");
             }
             snapshot.force(true);
@@ -148,7 +165,8 @@ public final class RootfsExtractor {
             snapshot.position(0);
             extract(Channels.newInputStream(snapshot), root, spec, posix, selected);
         }
-        // The receipt is durable before the caller can move into later installation states.
+        // This release/storage binding is durable before later installation states.
+        // For APK assets the release ID is trusted via the package signature.
         Path receipt = stage.resolve(selected == null ? "extracted.sha256" : "payload-subset.sha256");
         try (FileChannel out = FileChannel.open(receipt, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
             ByteBuffer bytes = ByteBuffer.wrap((spec.sha256 + "\n" + posix.storageBackend() + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
@@ -201,7 +219,7 @@ public final class RootfsExtractor {
                 } else {
                     if (raw.getSize() > spec.payloadBytes - payload) throw new IOException("Rootfs payload exceeds trusted size");
                     payload += raw.getSize();
-                    if (!materialize) continue; // The authenticated framing pass already checked these bytes.
+                    if (!materialize) continue; // The framing pass already checked these bytes.
                     try (FileChannel out = FileChannel.open(target, StandardOpenOption.CREATE_NEW,
                             StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
                         long copied = 0;

@@ -140,6 +140,7 @@ def production_direct(build):
     expected = {name: recipe / name for name in (
         "direct-runner.c", "direct-worker.c", "direct_wire.py", "direct-design.md", "direct-api.md",
         "test_direct_runner.py", "build-direct-windows.py")}
+    expected["fd-cleanup.h"] = ROOT / "tools/executor/fd-cleanup.h"
     expected["check-elf.py"] = ROOT / "tools/executor/bionic-runtime/shizuku-check-elf.py"
     expected["android_ndk_host.py"] = ROOT / "tools/executor/android_ndk_host.py"
     if (len(sources) != len(expected) or {row["path"] for row in sources} != set(expected)

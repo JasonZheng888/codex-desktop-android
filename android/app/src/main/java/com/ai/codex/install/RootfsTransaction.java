@@ -41,7 +41,11 @@ public final class RootfsTransaction implements AutoCloseable {
         String identity(Path path) throws IOException;
         long linkCount(Path path) throws IOException;
     }
-    public interface ArchiveSource { InputStream open() throws IOException; }
+    public interface ArchiveSource {
+        InputStream open() throws IOException;
+        /** Only the fixed in-package asset source may rely on the APK signature. */
+        default boolean isApkAsset() { return false; }
+    }
     public interface ActivationValidator {
         /** Must verify the actual complete runtime, account/keyring provisioning
          * and required integration, not merely acknowledge this pristine base. */
@@ -143,7 +147,9 @@ public final class RootfsTransaction implements AutoCloseable {
                 checkpoint.at("before-extract");
                 try (InputStream input = source.open()) {
                     if (input == null) throw new IOException("Archive source returned no stream");
-                    completed = RootfsExtractor.prepare(input, stages, spec, posix).stage;
+                    completed = (source.isApkAsset()
+                            ? RootfsExtractor.prepareApkAsset(input, stages, spec, posix)
+                            : RootfsExtractor.prepare(input, stages, spec, posix)).stage;
                 }
             }
             checkpoint.at("after-extracted-receipt");

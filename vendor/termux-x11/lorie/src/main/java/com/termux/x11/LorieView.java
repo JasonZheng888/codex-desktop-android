@@ -304,9 +304,11 @@ public class LorieView extends SurfaceView implements InputStub {
             Log.d("SurfaceChangedListener", "Surface was changed: " + width + "x" + height);
             updateViewport();
             syncRefreshRate();
+            InputRecoveryDiagnostics.record("surface_changed", LorieView.this, 0);
         }
 
         @Override public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+            if (activity != null) activity.cancelDisplayInput("surface_lost");
             LorieView.this.surfaceChanged(mNativeContext, null);
         }
     };
@@ -615,6 +617,11 @@ public class LorieView extends SurfaceView implements InputStub {
         }
     };
 
+    void cancelPendingKeyReleases() {
+        for (int key : imeBuggyKeys) if (keyReleaseHandler.hasMessages(key)) sendKeyEvent(0, key, false);
+        keyReleaseHandler.removeCallbacksAndMessages(null);
+    }
+
     @Override
     public boolean dispatchKeyEventPreIme(KeyEvent event) {
         if (imeBuggyKeys.contains(event.getKeyCode())) {
@@ -700,7 +707,7 @@ public class LorieView extends SurfaceView implements InputStub {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
 
-        requestFocus();
+        if (hasFocus) requestFocus();
 
         if (clipboardSyncEnabled && hasFocus) {
             clipboard.addPrimaryClipChangedListener(clipboardListener);

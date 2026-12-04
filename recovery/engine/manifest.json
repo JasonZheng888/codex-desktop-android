@@ -1,9 +1,9 @@
 {
   "upstream": "https://github.com/openai/codex.git",
-  "tag": "rust-v0.173.0",
-  "base": "fcff6f6317b59220fa4a928b10c8f75cc706960d",
+  "tag": "rust-v0.174.0",
+  "base": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
   "branch": "codex/android-native-engine",
   "patch": "engine.patch",
-  "sha256": "87ab14feaefbbe6c8476d9164229c521768853e63b966b96f43949596faea426",
+  "sha256": "be4dd34d348b52c9565690dab81797c7e4d03061c1db0032f16f28a6c95486c7",
   "appliesToCleanBase": true
 }

@@ -46,6 +46,7 @@ public final class AppNativeSession extends IExecutorSession.Stub {
             session.launch(deployment);
             return session;
         } catch (Exception | LinkageError error) {
+            trace.nativeRefusal(error);
             throw new IllegalStateException("Application executor admission failed: " + trace.result(false, error), error);
         }
     }

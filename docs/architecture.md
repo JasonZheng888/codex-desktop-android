@@ -11,7 +11,7 @@ Codex Android 将 Linux ARM64 桌面客户端、本地命令执行和 Android �
 
 ## 客户端与运行时
 
-应用 ID 为 `com.ai.codex`。当前源码适配 Linux ARM64 桌面客户端 `26.1117.31558` 和 Codex 后端 `0.171.0`。桌面更新从上游单独获取，通过已签名的本地候选 APK 安装至独立的版本目录。GNU app-server 与 Code Mode host 成对构建。 [后端清单](../recovery/engine/manifest.json) · [构建指南](build.md)
+应用 ID 为 `com.ai.codex`。当前源码适配 Linux ARM64 桌面客户端 `26.1123.101703` 和 Codex 后端 `0.174.0`。桌面更新从上游单独获取，通过已签名的本地候选 APK 安装至独立的版本目录；app/webview 两个归档按对应指纹审核后适配。GNU app-server 与 Code Mode host 成对构建。该组合仍需按实际候选 APK 做真机验证。 [后端清单](../recovery/engine/manifest.json) · [构建指南](build.md)
 
 一加 13 配置允许直板机直接显示桌面，首次桌面缩放为 150%。客户端可以自行调整缩放，主窗口启动时请求 F11 全屏。关闭显示窗口和停止 Linux 会话是两个操作，显式停止由运行服务负责处理。 [设备配置](../android/app/src/main/res/values/codex_device_profile.xml) · [兼容性](compatibility.md)
 

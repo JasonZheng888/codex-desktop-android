@@ -1,6 +1,7 @@
 /* Separate Android application transport. Between fork and exec, use only
  * async-signal-safe operations; never inherit Binder/JVM descriptors. */
 #define _GNU_SOURCE
+#include "fd-cleanup.h"
 #include <jni.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -15,23 +16,72 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "app-inherited-state.h"
 
-static int admitted_identity(uid_t application_uid) {
+struct app_identity {
     uid_t real, effective, saved;
     gid_t greal, geffective, gsaved;
+    int uid_error, gid_error, seccomp, seccomp_error, no_new_privs, nnp_error, cap_error;
+    struct __user_cap_data_struct capabilities[2];
+};
+
+static struct app_identity observe_identity(void) {
+    struct app_identity value = {0};
     struct __user_cap_header_struct header = {.version = _LINUX_CAPABILITY_VERSION_3};
-    struct __user_cap_data_struct capabilities[2] = {{0}, {0}};
-    if (application_uid < 10000 ||
-            getresuid(&real, &effective, &saved) < 0 || getresgid(&greal, &geffective, &gsaved) < 0 ||
-            real != application_uid || effective != real || saved != real ||
-            greal != application_uid || geffective != greal || gsaved != greal ||
-            prctl(PR_GET_SECCOMP, 0, 0, 0, 0) != 2 || prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) != 0 ||
-            syscall(__NR_capget, &header, capabilities) < 0) return 0;
+    if (getresuid(&value.real, &value.effective, &value.saved) < 0) value.uid_error = errno;
+    if (getresgid(&value.greal, &value.geffective, &value.gsaved) < 0) value.gid_error = errno;
+    value.seccomp = prctl(PR_GET_SECCOMP, 0, 0, 0, 0);
+    if (value.seccomp < 0) value.seccomp_error = errno;
+    value.no_new_privs = prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0);
+    if (value.no_new_privs < 0) value.nnp_error = errno;
+    if (syscall(__NR_capget, &header, value.capabilities) < 0) value.cap_error = errno;
+    return value;
+}
+
+static const char *identity_refusal(uid_t application_uid, const struct app_identity *value, int *error) {
+    *error = 0;
+    if (application_uid < 10000) return "application_uid_invalid";
+    if (value->uid_error) { *error = value->uid_error; return "uid_unavailable"; }
+    if (value->gid_error) { *error = value->gid_error; return "gid_unavailable"; }
+    if (value->real != application_uid || value->effective != value->real || value->saved != value->real)
+        return "uid_mismatch";
+    if (value->greal != application_uid || value->geffective != value->greal || value->gsaved != value->greal)
+        return "gid_mismatch";
+    if (value->seccomp_error) { *error = value->seccomp_error; return "seccomp_unavailable"; }
+    if (value->seccomp != 0 && value->seccomp != 2) return "seccomp_unsupported";
+    if (value->nnp_error) { *error = value->nnp_error; return "no_new_privs_unavailable"; }
+    if (value->no_new_privs != 0 && value->no_new_privs != 1) return "no_new_privs_unsupported";
+    if (value->cap_error) { *error = value->cap_error; return "capabilities_unavailable"; }
     for (int i = 0; i < 2; ++i) {
-        if (capabilities[i].effective || capabilities[i].permitted || capabilities[i].inheritable) return 0;
+        if (value->capabilities[i].effective || value->capabilities[i].permitted || value->capabilities[i].inheritable)
+            return "capabilities_present";
     }
     /* Empty permitted/inheritable sets also exclude all ambient capabilities. */
-    return 1;
+    return NULL;
+}
+
+static void identity_failure(JNIEnv *env, uid_t uid, const struct app_identity *value,
+                             const char *reason, int error, int line) {
+    char diagnostic[1024];
+    snprintf(diagnostic, sizeof(diagnostic),
+        "pid=%d tid=%ld expectedUid=%u uid=%u,%u,%u uidErrno=%d gid=%u,%u,%u gidErrno=%d "
+        "seccomp=%d seccompErrno=%d noNewPrivs=%d nnpErrno=%d "
+        "capEff=%08x%08x capPrm=%08x%08x capInh=%08x%08x capErrno=%d",
+        (int)getpid(), syscall(__NR_gettid), (unsigned)uid,
+        value->real, value->effective, value->saved, value->uid_error,
+        value->greal, value->geffective, value->gsaved, value->gid_error,
+        value->seccomp, value->seccomp_error, value->no_new_privs, value->nnp_error,
+        value->capabilities[1].effective, value->capabilities[0].effective,
+        value->capabilities[1].permitted, value->capabilities[0].permitted,
+        value->capabilities[1].inheritable, value->capabilities[0].inheritable, value->cap_error);
+    jclass type = (*env)->FindClass(env, "com/ai/codex/shizukuexec/ApplicationAdmissionException");
+    if (type == NULL) return;
+    jmethodID constructor = (*env)->GetMethodID(env, type, "<init>", "(Ljava/lang/String;Ljava/lang/String;II)V");
+    if (constructor == NULL) return;
+    jstring code = (*env)->NewStringUTF(env, reason), detail = (*env)->NewStringUTF(env, diagnostic);
+    if (code == NULL || detail == NULL) return;
+    jobject exception = (*env)->NewObject(env, type, constructor, code, detail, error, line);
+    if (exception != NULL) (*env)->Throw(env, exception);
 }
 
 static int same_private_data(const char *declared, const char *canonical, uid_t uid) {
@@ -73,8 +123,11 @@ JNIEXPORT jint JNICALL Java_com_ai_codex_shizukuexec_AppNativeSpawn_launch(
         JNIEnv *env, jclass cls, jstring executable, jobjectArray arguments,
         jint application_uid, jstring canonical_data, jint input, jint output, jint report, jint control) {
     (void)cls;
-    if (application_uid < 10000 || !admitted_identity((uid_t)application_uid)) {
-        failure(env, "Application transport requires the exact non-root app identity and inherited seccomp 2");
+    struct app_identity identity = observe_identity();
+    int identity_error;
+    const char *refusal = identity_refusal((uid_t)application_uid, &identity, &identity_error);
+    if (refusal) {
+        identity_failure(env, application_uid, &identity, refusal, identity_error, __LINE__);
         return -1;
     }
     if (!executable || !arguments || !canonical_data) {
@@ -105,13 +158,16 @@ JNIEXPORT jint JNICALL Java_com_ai_codex_shizukuexec_AppNativeSpawn_launch(
         fds[i] = fcntl(sources[i], F_DUPFD_CLOEXEC, 10);
         if (fds[i] < 0) goto done;
     }
+    char inherited_state[64];
+    snprintf(inherited_state, sizeof(inherited_state), CODEX_APP_STATE_ENV "=%d:%d",
+        identity.seccomp, identity.no_new_privs);
+    char *const fixed_environment[] = {inherited_state, NULL};
     pid = fork();
     if (pid == 0) {
-        static char *const empty_environment[] = {NULL};
         for (int i = 0; i < 4; ++i) if (dup2(fds[i], i) < 0) _exit(126);
-        if (syscall(__NR_close_range, 4U, UINT_MAX, 0U) < 0) _exit(126);
+        { int keep = 3; if (codex_close_fds_except(&keep, 1) < 0) _exit(126); }
         if (chdir(data) < 0) _exit(126);
-        execve(entry, argv, empty_environment);
+        execve(entry, argv, fixed_environment);
         _exit(126);
     }
 done:

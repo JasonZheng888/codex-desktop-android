@@ -4,6 +4,7 @@
  * is mediated; no pointer-bearing syscall is approved with CONTINUE.
  */
 #define _GNU_SOURCE
+#include "fd-cleanup.h"
 #include "host-pty-seccomp.h"
 #include <dirent.h>
 #include <linux/capability.h>
@@ -161,16 +162,7 @@ static int uid_tasks(rlim_t *ceiling) {
   if(*ceiling<=total){errno=EAGAIN;return -1;}return 0;
 }
 static int keep(const int *fds,size_t count) {
-  int ordered[16];if(count>16){errno=EINVAL;return -1;}
-  memcpy(ordered,fds,count*sizeof(int));
-  for(size_t i=0;i<count;i++)for(size_t j=i+1;j<count;j++)if(ordered[j]<ordered[i]){int t=ordered[i];ordered[i]=ordered[j];ordered[j]=t;}
-  unsigned first=3;
-  for(size_t i=0;i<count;i++){
-    if(ordered[i]<3||(i&&ordered[i]==ordered[i-1])){errno=EINVAL;return -1;}
-    if(first<(unsigned)ordered[i]&&syscall(SYS_close_range,first,(unsigned)ordered[i]-1,0)<0)return -1;
-    first=(unsigned)ordered[i]+1;
-  }
-  return (int)syscall(SYS_close_range,first,UINT_MAX,0);
+    return codex_close_fds_except(fds, count);
 }
 static char *string(unsigned char **p,unsigned char *end) {
   if(end-*p<4)return NULL;

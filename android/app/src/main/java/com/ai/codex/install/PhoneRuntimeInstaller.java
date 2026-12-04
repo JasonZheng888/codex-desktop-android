@@ -42,17 +42,18 @@ public final class PhoneRuntimeInstaller {
         if (inventory.length != release.getInt("inventoryBytes") || !hex.toString().equals(release.getString("inventorySha256")))
             throw new IOException("完整运行环境的文件清单校验失败。");
         RootfsTransaction.ArchiveSource source;
-        if (assets.contains("codex-phone-rootfs.tgz")) {
+        boolean embedded = assets.contains("codex-phone-rootfs.tgz");
+        if (embedded) {
             // Stream the APK-owned archive directly. A full installer must not
             // need a second 1+ GB copy in shared storage or a file-manager grant.
-            source = () -> context.getAssets().open("phone-runtime/codex-phone-rootfs.tgz",
-                android.content.res.AssetManager.ACCESS_STREAMING);
+            source = EnvironmentPackageSource.embedded(context);
         } else source = EnvironmentPackageSource.downloads(spec);
         PowerManager.WakeLock wake = context.getSystemService(PowerManager.class)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Codex:initial-install");
         wake.acquire();
         try {
-            progress.accept("正在校验并安装 Linux 运行环境，首次启动需要几分钟…");
+            progress.accept(embedded ? "正在安装 Linux 运行环境，首次启动需要几分钟…"
+                    : "正在校验并安装 Linux 运行环境，首次启动需要几分钟…");
             Path root;
             try (RootfsTransaction transaction = AndroidRootfsTransaction.open(context, spec)) {
                 // A prepared root already occupies the space reserved below.

@@ -39,6 +39,9 @@ public interface InputStrategyInterface {
      */
     void onMotionEvent(MotionEvent event);
 
+    /** Drop an interrupted gesture without producing a tap. */
+    default void cancel() {}
+
     /**
      * Called when the user is attempting to scroll/pan the remote UI.
      *
@@ -165,10 +168,19 @@ public interface InputStrategyInterface {
 
         @Override
         public void onMotionEvent(MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) { cancel(); return; }
             if (event.getActionMasked() == MotionEvent.ACTION_UP && mHeldButton != InputStub.BUTTON_UNDEFINED) {
                 mInjector.sendMouseUp(mHeldButton, false);
                 mHeldButton = InputStub.BUTTON_UNDEFINED;
             }
+        }
+
+        @Override public void cancel() {
+            int held = mHeldButton;
+            mHeldButton = InputStub.BUTTON_UNDEFINED;
+            mLastTapPoint = null;
+            mLastTapTimeInMs = 0;
+            if (held != InputStub.BUTTON_UNDEFINED) mInjector.sendMouseUp(held, false);
         }
 
         private boolean isDoubleTap(float currentX, float currentY, long tapInterval) {
@@ -226,10 +238,17 @@ public interface InputStrategyInterface {
 
         @Override
         public void onMotionEvent(MotionEvent event) {
+            if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) { cancel(); return; }
             if (event.getActionMasked() == MotionEvent.ACTION_UP && mHeldButton != InputStub.BUTTON_UNDEFINED) {
                 mInjector.sendMouseUp(mHeldButton, true);
                 mHeldButton = InputStub.BUTTON_UNDEFINED;
             }
+        }
+
+        @Override public void cancel() {
+            int held = mHeldButton;
+            mHeldButton = InputStub.BUTTON_UNDEFINED;
+            if (held != InputStub.BUTTON_UNDEFINED) mInjector.sendMouseUp(held, true);
         }
     }
 }

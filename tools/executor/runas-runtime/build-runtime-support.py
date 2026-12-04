@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools/executor"))
 from android_ndk_host import select_toolchain, write_host_evidence
 
 INPUTS = {
+    "fd-cleanup.h": "tools/executor/fd-cleanup.h",
     "native-files.c": "tools/executor/native-files.c",
     "native-file-handle.c": "tools/executor/native-file-handle.c",
     "native-open-beneath.h": "tools/executor/native-open-beneath.h",

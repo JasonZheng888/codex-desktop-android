@@ -57,14 +57,14 @@
     {
       "path": "codex_app_bootstrap.py",
       "source": "tools/executor/shizuku-service/transport/src/main/assets/codex-executor/codex_app_bootstrap.py",
-      "bytes": 3928,
-      "sha256": "bf7bab9dcc8522c2f41ef299f5fc29e60bdf67dfa9e9cf9ed7b109b567bcf223"
+      "bytes": 4003,
+      "sha256": "c250069b1522d183d20b9d5cde787627020ee81c490c7f4c3c434c9747c87d54"
     },
     {
       "path": "codex_native_bootstrap.py",
       "source": "tools/executor/shizuku-service/transport/src/main/assets/codex-executor/codex_native_bootstrap.py",
-      "bytes": 18884,
-      "sha256": "9af9d4a958c918454ca292ded6f21880a0a0a4250b4b87ad616cff2e0272e91f"
+      "bytes": 19472,
+      "sha256": "bee51b29b0fa94604fb585c9ec2064a7f5b058366333e657a9415a6aaf6f825b"
     },
     {
       "path": "codex_shizuku_bootstrap.py",

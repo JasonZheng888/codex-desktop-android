@@ -57,6 +57,7 @@ if (frozenTransportNative.isPresent()) {
                 }
                 if (sourceRoot == null) throw new GradleException('Cannot locate current runtime support sources')
                 def currentSources = [
+                    'fd-cleanup.h': 'tools/executor/fd-cleanup.h',
                     'native-files.c': 'tools/executor/native-files.c',
                     'native-file-handle.c': 'tools/executor/native-file-handle.c',
                     'native-open-beneath.h': 'tools/executor/native-open-beneath.h',

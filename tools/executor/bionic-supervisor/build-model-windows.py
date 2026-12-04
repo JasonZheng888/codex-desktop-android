@@ -52,6 +52,7 @@ def main():
     frozen = output / "source"
     frozen.mkdir()
     inputs = {
+        "fd-cleanup.h": ROOT / "tools/executor/fd-cleanup.h",
         "runner.c": ROOT / "tools/executor/bionic-supervisor/runner.c",
         "native-runner-seccomp.h": ROOT / "tools/executor/native-runner-seccomp.h",
         "check-elf.py": ROOT / "tools/executor/bionic-runtime/shizuku-check-elf.py",

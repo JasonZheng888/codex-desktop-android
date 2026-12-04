@@ -38,7 +38,9 @@ public final class CodexLogExport {
                     .put("versionName", context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName)
                     .put("versionCode", context.getPackageManager().getPackageInfo(context.getPackageName(), 0).getLongVersionCode());
                 entry(zip, "device.json", device.toString(2));
-                for (String file : new String[]{"runtime.log", "last-startup-error.txt", "shared-storage-status.json"})
+                com.termux.x11.InputRecoveryDiagnostics.initialize(context);
+                entry(zip, "desktop-input-events.json", com.termux.x11.InputRecoveryDiagnostics.snapshot());
+                for (String file : new String[]{"runtime.log", "last-startup-error.txt", "native-executor-status.json", "shared-storage-status.json"})
                     collect(zip, context.getFilesDir().toPath().resolve(file), file, notes);
                 try {
                     entry(zip, "phone-visual-events.jsonl", PhoneVisualDiagnostics.snapshot());

@@ -2,6 +2,7 @@
  * No shell, client-controlled executable, root path, process signal API or VM.
  */
 #define _GNU_SOURCE
+#include "fd-cleanup.h"
 #include <jni.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -75,7 +76,7 @@ JNIEXPORT jint JNICALL Java_com_ai_codex_shizukuexec_NativeSpawn_launch(
         static char *const empty_environment[] = {NULL};
         for (int i = 0; i < 4; ++i) if (dup2(fds[i], i) < 0) _exit(126);
         /* Required close_range support: never inherit Binder or JVM FDs. */
-        if (syscall(__NR_close_range, 4U, UINT_MAX, 0U) < 0) _exit(126);
+        { int keep = 3; if (codex_close_fds_except(&keep, 1) < 0) _exit(126); }
         if (chdir("/") < 0) _exit(126);
         execve(entry, argv, empty_environment);
         _exit(126);

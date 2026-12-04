@@ -194,8 +194,10 @@ public final class CodexRuntimeService extends Service {
     private CodexExecutorRuntime newExecutorRuntime() {
         CodexExecutorRuntime runtime = new CodexExecutorRuntime(this);
         runtime.failure().thenAccept(error -> mainHandler.post(() -> {
-            if (!destroyed && runtime == executorRuntime && worker != null && !stopping)
-                recoverWorkspace("Codex 本地执行已中断。");
+            if (!destroyed && runtime == executorRuntime && worker != null && !stopping) {
+                if (com.ai.codex.RuntimeStartupFailure.persistentCause(error) != null) rejectWorkspaceStartup(error);
+                else recoverWorkspace("Codex 本地执行已中断。");
+            }
         }));
         runtime.ownerDeath().thenRun(() -> mainHandler.post(() -> retireDeadOwner(runtime)));
         return runtime;
@@ -248,6 +250,22 @@ public final class CodexRuntimeService extends Service {
     }
     private void publishRecoveryExhausted() {
         publishPhase("error", "Codex 未能在 90 秒内恢复，请重新打开应用。");
+    }
+    private void rejectWorkspaceStartup(Throwable error) {
+        if (destroyed || stopping) return;
+        recovery.startupRejected();
+        saveRecovery();
+        cancelPendingLaunch();
+        automaticRecovery = false;
+        restartWorkspace = false;
+        restartDelay = 0;
+        recordStartupError(error);
+        publishPhase("error", com.ai.codex.RuntimeStartupFailure.message(error));
+        beginShutdown();
+        synchronized (lifecycleLock) {
+            if (linux != null) linux.destroy();
+            if (worker != null) worker.interrupt();
+        }
     }
     private void recoverWorkspace(String detail) {
         if (destroyed || stopping) return;
@@ -680,6 +698,7 @@ public final class CodexRuntimeService extends Service {
         java.lang.Process started = null;
         byte[] keyringPassword = null;
         String failureDetail = "Codex 已中断。";
+        Throwable preparationFailure = null;
         boolean normalClientExit = false;
         try {
             com.ai.codex.install.PhoneRuntimeInstaller.ensureInstalled(this, detail -> publishPhase("starting", detail));
@@ -851,18 +870,12 @@ public final class CodexRuntimeService extends Service {
         } catch (Exception | LinkageError e) {
             Log.e("Codex", "Workspace failed", e);
             failureDetail = e.toString();
-            // Some vendor builds suppress application logcat messages. Keep
-            // this bounded startup failure in private app storage as well.
-            android.util.AtomicFile report = new android.util.AtomicFile(new File(getFilesDir(), "last-startup-error.txt"));
-            FileOutputStream output = null;
-            try {
-                java.io.StringWriter text = new java.io.StringWriter();
-                e.printStackTrace(new java.io.PrintWriter(text));
-                byte[] bytes = text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                output = report.startWrite();
-                output.write(bytes, 0, Math.min(bytes.length, 65536));
-                report.finishWrite(output);
-            } catch (Exception ignored) { if (output != null) report.failWrite(output); }
+            // A main-thread rejection may interrupt prepare().get(). Preserve
+            // its original cause instead of replacing it with InterruptedException.
+            Throwable startupError = com.ai.codex.RuntimeStartupFailure.persistentCause(runtime.failure().getNow(null));
+            if (startupError == null) startupError = e;
+            preparationFailure = com.ai.codex.RuntimeStartupFailure.persistentCause(startupError);
+            recordStartupError(startupError);
         } finally {
             // Close this generation before waiting for Linux. Every transient
             // activation must also finish before workspaceClosed is published.
@@ -881,15 +894,32 @@ public final class CodexRuntimeService extends Service {
             completion.complete(null);
             Thread finished = Thread.currentThread();
             String observedFailure = failureDetail;
+            Throwable rejectedPreparation = preparationFailure;
             boolean userQuit = normalClientExit;
             mainHandler.post(() -> {
                 if (worker != finished || destroyed) return;
                 worker = null;
                 if (stopping) applyShutdownAction(shutdownGate.workspaceExited(shutdownGeneration));
+                else if (rejectedPreparation != null) rejectWorkspaceStartup(rejectedPreparation);
                 else if (userQuit) requestStop();
                 else recoverWorkspace(observedFailure);
             });
         }
+    }
+    // Keep the cause even if the main-thread failure callback interrupts the worker.
+    private synchronized void recordStartupError(Throwable error) {
+        android.util.AtomicFile report = new android.util.AtomicFile(new File(getFilesDir(), "last-startup-error.txt"));
+        FileOutputStream output = null;
+        try {
+            java.io.StringWriter text = new java.io.StringWriter();
+            java.io.PrintWriter writer = new java.io.PrintWriter(text);
+            writer.println("Recorded at " + java.time.Instant.now());
+            error.printStackTrace(writer);
+            byte[] bytes = text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            output = report.startWrite();
+            output.write(bytes, 0, Math.min(bytes.length, 65536));
+            report.finishWrite(output);
+        } catch (Exception ignored) { if (output != null) report.failWrite(output); }
     }
     private static void requireReadableFile(File root, String relative) throws IOException {
         File component = new File(root, relative);

@@ -64,4 +64,22 @@ public final class AdmissionTraceTest {
         Exception a = new Exception("first"), b = new Exception("second"); a.initCause(b); b.initCause(a);
         assertEquals("second", AdmissionTrace.failure(a).getString("message"));
     }
+    @Test public void nativeRefusalRetainsActualStateAndSyscallErrno() throws Exception {
+        ApplicationAdmissionException nativeError = new ApplicationAdmissionException(
+            "seccomp_unavailable", "pid=8321 tid=12849 seccomp=-1 seccompErrno=22 noNewPrivs=0", 22, 143);
+        AdmissionTrace trace = new AdmissionTrace();
+        trace.at(AdmissionTrace.Stage.NATIVE_FORK);
+        trace.nativeRefusal(nativeError);
+        JSONObject report = trace.result(false, new IllegalStateException("wrapper", nativeError));
+        assertEquals("app_identity", report.getString("subject"));
+        assertEquals("seccomp_unavailable", report.getJSONObject("facts").getString("reasonCode"));
+        assertTrue(report.getJSONObject("facts").getString("observed").contains("tid=12849"));
+        JSONObject cause = report.getJSONObject("error");
+        assertEquals(22, cause.getInt("errno"));
+        assertEquals("app-spawn.c", cause.getString("source"));
+        assertEquals(143, cause.getInt("line"));
+        assertFalse(nativeError.isPersistent());
+        assertTrue(new ApplicationAdmissionException("uid_mismatch", "uid=0,0,0", 0, 1).isPersistent());
+        assertTrue(AdmissionTrace.failure(new ApplicationAdmissionException("gid_mismatch", "gid=0,0,0", 0, 1)).isNull("errno"));
+    }
 }

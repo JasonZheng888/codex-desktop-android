@@ -1,8 +1,9 @@
 """Android application entry into the shared installed native owner.
 
-The distinct C ELF has already required seccomp 2 and verified the complete
-runtime inventory before importing this module. No launch input selects or
-changes the origin, and the original run-as entry remains strict seccomp 0.
+The distinct C ELF has already verified the unchanged kernel state captured by
+the JNI launching thread and the complete runtime inventory. Seccomp 0/2 and
+no_new_privs 0/1 are supported without mutating them. No launch input selects
+the origin, and the original run-as entry remains strict seccomp 0.
 """
 import asyncio
 import os

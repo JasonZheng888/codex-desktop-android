@@ -17,11 +17,21 @@ final class AdmissionTrace {
     void at(Stage value) { stage = value; subject = ""; facts = new JSONObject(); }
     void subject(String value) { subject = ascii(value, 192); facts = new JSONObject(); }
     void fact(String key, Object value) throws Exception {
-        if (!java.util.Set.of("expected", "observed", "canonical", "uid", "mode").contains(key)) {
+        if (!java.util.Set.of("expected", "observed", "canonical", "uid", "mode", "reasonCode").contains(key)) {
             throw new IllegalArgumentException("Unknown admission fact");
         }
         if (!(value instanceof String) && !(value instanceof Integer)) throw new IllegalArgumentException("Unbounded admission fact type");
         facts.put(key, value instanceof String ? ascii((String) value, 1024) : value);
+    }
+    void nativeRefusal(Throwable error) {
+        try {
+            if (error instanceof ApplicationAdmissionException) {
+                ApplicationAdmissionException refusal = (ApplicationAdmissionException) error;
+                subject("app_identity");
+                fact("reasonCode", refusal.reasonCode());
+                fact("observed", refusal.observed());
+            }
+        } catch (Exception unexpected) { throw new IllegalStateException("Native admission diagnosis failed", unexpected); }
     }
     JSONObject result(boolean admitted, Throwable error) {
         try {
@@ -49,6 +59,12 @@ final class AdmissionTrace {
         if (source == null || !source.matches("[A-Za-z0-9_.-]{1,64}")) source = "unknown";
         int line = location == null ? 0 : Math.max(0, Math.min(999999, location.getLineNumber()));
         Integer number = cause instanceof ErrnoException ? ((ErrnoException) cause).errno : null;
+        if (cause instanceof ApplicationAdmissionException) {
+            ApplicationAdmissionException refusal = (ApplicationAdmissionException) cause;
+            number = refusal.syscallErrno();
+            source = "app-spawn.c";
+            line = refusal.nativeLine();
+        }
         if (number != null && (number < 1 || number > 4095)) number = null;
         return new JSONObject().put("errorType", type).put("errno", number == null ? JSONObject.NULL : number)
             .put("source", source).put("line", line).put("message", ascii(cause.getMessage(), 160));

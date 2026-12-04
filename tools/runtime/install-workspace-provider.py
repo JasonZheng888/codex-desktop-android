@@ -207,6 +207,47 @@ KNOWN['41f70f3d7082af358ec341f0357409459db04402c052bed7b0a0bcb9345d579b'] = {'mo
                  'code': ',(0,h.useEffect)(()=>{g.updateStatus(n)},[g,n])'}}
 
 
+# Official Linux ARM64 desktop 26.1123.101703; provider and window-mode bodies unchanged.
+KNOWN['38150d8f707116dbdd193e0235d468d8c42b566931be32cd4d6770308904bf16'] = {'module': '.vite/build/early-bootstrap-824-eaeb72d036c94661.js',
+ 'sha256': 'b9ec2081ab134e3697021d96b23415385f8028e0826b4f03d50a81d563aeb5e7',
+ 'bootstrap': {'module': '.vite/build/early-bootstrap.js',
+               'sha256': '7522e094680a8175dd2c6c76147431916b05a11eaa69a5aee55ee8d3b2b52e49'},
+ 'windowMode': {'module': '.vite/build/early-bootstrap-916-a10132c76362bf99.js',
+                'sha256': '8cf69aecc1b09a8796ae3608ae5843594b2cce7bf2e3a9682527273f20774520',
+                'at': 2587861},
+ 'webview': {'sha256': '7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60'},
+ 'insertions': [{'at': 190227,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
+                 'role': 'startup-config-start'},
+                {'at': 190235, 'code': ')', 'role': 'startup-config-end'},
+                {'at': 190268,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
+                 'role': 'startup-signOut-start'},
+                {'at': 190276, 'code': ')', 'role': 'startup-signOut-end'},
+                {'at': 241569,
+                 'code': '\n'
+                         ';/* Codex workspace provider v1 */\n'
+                         "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
+                 'role': 'workspaceProvider'},
+                {'at': 223093,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
+                 'role': 'wrap-instructions-start'},
+                {'at': 223695, 'code': '}).instructions', 'role': 'wrap-instructions-end'},
+                {'at': 228584,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
+                 'role': 'wrap-downloadFile-start'},
+                {'at': 229325, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'}]}
+
+KNOWN['7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60'] = {'module': 'webview/assets/async/284189.39adf92c76.js',
+ 'sha256': '5cc4a9e2c30190470a49b5f7ada84ac49ccd1c6066317848ba29fb797bb9af37',
+ 'catalogOnly': True,
+ 'catalogSync': {'module': 'webview/assets/async/284189.39adf92c76.js',
+                 'sha256': '5cc4a9e2c30190470a49b5f7ada84ac49ccd1c6066317848ba29fb797bb9af37',
+                 'at': 131412,
+                 'before': ',(0,h.useEffect)(()=>{a?.then(()=>g.reconcileHosts()).catch(()=>{})},[a,g])',
+                 'code': ',(0,h.useEffect)(()=>{g.updateStatus(n)},[g,n])'}}
+
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

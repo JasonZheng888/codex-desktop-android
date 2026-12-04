@@ -36,6 +36,7 @@ def main():
     inputs = {name: Path(__file__).with_name(name) for name in (
         "direct-runner.c", "direct-worker.c", "direct_wire.py", "direct-design.md", "direct-api.md",
         "test_direct_runner.py", "build-direct-windows.py")}
+    inputs["fd-cleanup.h"] = ROOT / "tools/executor/fd-cleanup.h"
     check = ROOT / "tools/executor/bionic-runtime/shizuku-check-elf.py"
     inputs["check-elf.py"] = check
     inputs["android_ndk_host.py"] = Path(__file__).resolve().parents[1] / "android_ndk_host.py"

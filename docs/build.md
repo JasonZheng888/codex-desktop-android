@@ -76,7 +76,7 @@ semantics; ordinary Windows paths cannot represent all NDK header names correctl
    must be obtained from its authorized upstream source and integrated with the
    matching version of the adapter. No user profile or authenticated image belongs
    in a public build artifact.
-5. **Codex backend.** Restore the pinned `rust-v0.171.0` source and Android
+5. **Codex backend.** Restore the pinned `rust-v0.174.0` source and Android
    integration patch, then build and stage the GNU ARM64 app-server and matching
    Code Mode host together. [Engine manifest](../recovery/engine/manifest.json) ·
    [GNU engine build recipe](../tools/executor/gnu-engine-build.md)
@@ -154,16 +154,21 @@ tool, not a normal-user setup step.
 The OnePlus 13 first-install image is prepared separately from the APK. The
 image builder takes the pinned Debian and Mesa inputs, completed GNU engine
 build state and signed OpenAI package inputs for Linux ARM64 client
-`26.1117.31558`. Use the inputs documented by the
+`26.1123.101703`. Its paired app/webview archives require the matching reviewed
+adapter; keep the acquired client files unmodified when preparing the payload.
+Use the inputs documented by the
 [image builder](../tools/install/build-phone-image.py).
 
 The builder produces `codex-phone-rootfs.tar.gz` and an `assets/phone-runtime`
 descriptor and inventory. Pass the parent `assets/` directory with
-`-PcodexPhoneImageAssets=...` during APK assembly. On a fresh installation, place
-the archive in the app's external files directory before first launch. The
-installer verifies the archive against the descriptor embedded in the signed
-APK. It prepares the Linux environment in staging and preserves an existing
-`files/debian`.
+`-PcodexPhoneImageAssets=...` during APK assembly. Complete APKs embed the image;
+first installation and payload updates rely on Android's APK signature instead
+of repeating the compressed archive's SHA-256 and byte-count checks. Gzip/tar
+format, extraction paths, payload limits and runtime inventory checks remain.
+For development APKs without the image, place the matching archive in the public
+`Download` directory and grant all-files access; this external source still
+requires the size and SHA-256 in the APK's descriptor. Installation uses staging
+and preserves an existing `files/debian`.
 
 Validate launch, login, local command execution, independent sessions and
 intentional stop on the device after installation. [Device validation checklist](compatibility.md#设备验收)

@@ -95,6 +95,8 @@ public class TouchInputHandler {
 
     /** Used to disambiguate a 2-finger gesture as a swipe or a pinch. */
     private final SwipeDetector mSwipePinchDetector;
+    private final GestureListener mGestureListener;
+    private boolean mTouchSequenceActive;
 
     private InputStrategyInterface mInputStrategy;
     private final InputEventSender mInjector;
@@ -192,7 +194,7 @@ public class TouchInputHandler {
             mDisplayManager.registerDisplayListener(mDisplayListener, null);
         }
 
-        GestureListener listener = new GestureListener();
+        GestureListener listener = mGestureListener = new GestureListener();
         if (!isTouchpad)
             activity.getLorieView().setSyncListener(listener::onCursorMoveSynced);
         mScroller = new GestureDetector(/*desktop*/ activity, listener, null, false);
@@ -254,9 +256,37 @@ public class TouchInputHandler {
     }
 
     public void onDestroy() {
+        cancelInput();
         ((InputManager) mActivity.getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(mInputDeviceListener);
         if (mTouchpadHandler != null)
             mTouchpadHandler.onDestroy();
+    }
+
+    /** All UI/lifecycle cancellation paths converge here, including touchpads. */
+    public int cancelInput() {
+        int released = mInjector.activeInputCount();
+        mTouchSequenceActive = false;
+        mGestureListener.cancel();
+        long now = android.os.SystemClock.uptimeMillis();
+        MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+        try {
+            mScroller.onTouchEvent(cancel);
+            mZoomer.onTouchEvent(cancel);
+            mTapDetector.cancel();
+            mSwipePinchDetector.onTouchEvent(cancel);
+            mDexListener.cancel(cancel);
+        } finally { cancel.recycle(); }
+        if (mInputStrategy != null) mInputStrategy.cancel();
+        mHMListener.savedBS = mHMListener.currentBS = 0;
+        mStylusListener.buttons = 0;
+        mStylusListener.pressure = 0;
+        savedBS = currentBS = 0;
+        mSuppressCursorMovement = mSwipeCompleted = mIsDragging = false;
+        mTotalMotionY = 0;
+        mInjector.cancelInput();
+        if (mTouchpadHandler != null) released += mTouchpadHandler.cancelInput();
+        setCapturingEnabled(false);
+        return released;
     }
 
     public void refreshInputDevices() {
@@ -300,6 +330,10 @@ public class TouchInputHandler {
     }
 
     public boolean handleTouchEvent(View view0, View view, MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            cancelInput();
+            return true;
+        }
         if (ignoreGamepadEvents && (event.isFromSource(InputDevice.SOURCE_GAMEPAD) || event.isFromSource(InputDevice.SOURCE_JOYSTICK)))
             return true;
 
@@ -354,6 +388,11 @@ public class TouchInputHandler {
             if (isDexEvent(event) && mDexListener.onTouch(view, event))
                 return true;
 
+            // An UP/MOVE delivered after pause/cancel belongs to the old gesture.
+            // Wait for a fresh DOWN rather than letting it create a new X touch.
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) mTouchSequenceActive = true;
+            else if (!mTouchSequenceActive) return true;
+
             // Give the underlying input strategy a chance to observe the current motion event before
             // passing it to the gesture detectors.  This allows the input strategy to react to the
             // event or save the payload for use in recreating the gesture remotely.
@@ -371,6 +410,7 @@ public class TouchInputHandler {
                 mZoomer.onTouchEvent(event);
             mTapDetector.onTouchEvent(event);
             mSwipePinchDetector.onTouchEvent(event);
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) mTouchSequenceActive = false;
 
             // For hardware touchpad in DeX (captured mode), handle physical click buttons
             if ((event.getSource() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD) {
@@ -420,6 +460,7 @@ public class TouchInputHandler {
     }
 
     public void setInputMode(@InputMode int inputMode) {
+        if (mInputStrategy != null) { mInputStrategy.cancel(); mInjector.cancelInput(); }
         if (mTouchpadHandler == null)
             mInputStrategy = new InputStrategyInterface.TrackpadInputStrategy(mInjector);
         else if (inputMode == InputMode.TOUCH)
@@ -657,6 +698,13 @@ public class TouchInputHandler {
                 mInputStrategy.onTap(InputStub.BUTTON_LEFT);
             return true;
         });
+
+        void cancel() {
+            mGestureListenerHandler.removeCallbacksAndMessages(null);
+            mPendingCursorSyncSerial = -1;
+            mPinchTracking = false;
+            mActivity.getLorieView().clearPinchZoomFocus();
+        }
 
         /**
          * Called when the user drags one or more fingers across the touchscreen.
@@ -1165,6 +1213,13 @@ public class TouchInputHandler {
         private final Handler handler = new Handler();
         private final Runnable mouseDownRunnable = () -> mInjector.sendMouseEvent(mRenderData.getCursorPosition(), InputStub.BUTTON_LEFT, true, false);
 
+        void cancel(MotionEvent event) {
+            handler.removeCallbacksAndMessages(null);
+            mScroller.onTouchEvent(event);
+            savedBS = currentBS = 0;
+            onTap = mIsDragging = mIsScrolling = false;
+        }
+
         private final int[][] buttons = {
                 {MotionEvent.BUTTON_PRIMARY, InputStub.BUTTON_LEFT},
                 {MotionEvent.BUTTON_TERTIARY, InputStub.BUTTON_MIDDLE},
@@ -1258,9 +1313,8 @@ public class TouchInputHandler {
                     return true;
                 case MotionEvent.ACTION_HOVER_EXIT: // when the user removes their hand from the trackpad, all states should be reset
                 case MotionEvent.ACTION_CANCEL:
-                    onTap = false;
-                    mIsScrolling = false;
-                    mIsDragging = false;
+                    cancel(e);
+                    mInjector.cancelInput();
                     return true;
             }
             return false;

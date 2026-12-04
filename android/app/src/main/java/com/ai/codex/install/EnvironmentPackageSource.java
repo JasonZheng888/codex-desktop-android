@@ -8,7 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
-/** Fixed public Download transport; release hashes remain authenticated by the APK. */
+/** Fixed APK asset and public Download transports for the runtime image. */
 public final class EnvironmentPackageSource {
     public static final String ARCHIVE_NAME = "codex-phone-rootfs.tar.gz";
     private EnvironmentPackageSource() {}
@@ -21,6 +21,17 @@ public final class EnvironmentPackageSource {
 
     public static File archiveFile() {
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), ARCHIVE_NAME);
+    }
+
+    public static RootfsTransaction.ArchiveSource embedded(Context context) {
+        android.content.res.AssetManager assets = context.getAssets();
+        return new RootfsTransaction.ArchiveSource() {
+            @Override public java.io.InputStream open() throws IOException {
+                return assets.open("phone-runtime/codex-phone-rootfs.tgz",
+                        android.content.res.AssetManager.ACCESS_STREAMING);
+            }
+            @Override public boolean isApkAsset() { return true; }
+        };
     }
 
     public static RootfsTransaction.ArchiveSource downloads(RootfsExtractor.Spec spec) throws IOException {

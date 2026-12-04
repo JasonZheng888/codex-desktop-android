@@ -95,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable connectRetry = this::tryConnect;
     FrameLayout frm;
     TouchInputHandler mInputHandler;
+    private Boolean inputConnected;
     protected ICmdEntryInterface service = null;
     public TermuxX11ExtraKeys mExtraKeys;
     private Notification mNotification;
@@ -212,6 +213,8 @@ public class MainActivity extends AppCompatActivity {
         View lorieParent = (View) lorieView.getParent();
 
         mInputHandler = new TouchInputHandler(this, new InputEventSender(this, lorieView));
+        InputRecoveryDiagnostics.initialize(this);
+        InputRecoveryDiagnostics.record("created", lorieView, 0);
         mLorieKeyListener = (v, k, e) -> {
             InputDevice dev = e.getDevice();
             boolean result = mInputHandler.sendKeyEvent(e);
@@ -697,10 +700,13 @@ public class MainActivity extends AppCompatActivity {
         orientationListener.enable();
         setTerminalToolbarView();
         getLorieView().requestFocus();
+        tryConnect();
+        InputRecoveryDiagnostics.record("resumed", getLorieView(), 0);
     }
 
     @Override
     public void onPause() {
+        cancelDisplayInput("paused");
         getLorieView().setKeyboardVisible(false);
 
         for (StatusBarNotification notification: mNotificationManager.getActiveNotifications())
@@ -709,6 +715,14 @@ public class MainActivity extends AppCompatActivity {
 
         orientationListener.disable();
         super.onPause();
+    }
+
+    /** Shared with SurfaceView: loss of a drawable surface also ends the gesture. */
+    void cancelDisplayInput(String reason) {
+        LorieView view = getLorieView();
+        if (view != null) view.cancelPendingKeyReleases();
+        int released = mInputHandler == null ? 0 : mInputHandler.cancelInput();
+        InputRecoveryDiagnostics.record(reason, view, released);
     }
 
     public LorieView getLorieView() {
@@ -913,6 +927,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) cancelDisplayInput("focus_lost");
+        else InputRecoveryDiagnostics.record("focus_gained", getLorieView(), 0);
         KeyInterceptor.recheck();
 
         // The system bars come back when the window loses focus.
@@ -1136,6 +1152,10 @@ public class MainActivity extends AppCompatActivity {
     void clientConnectedStateChanged() {
         runOnUiThread(()-> {
             boolean connected = getLorieView().connected();
+            if (inputConnected == null || inputConnected != connected) {
+                inputConnected = connected;
+                cancelDisplayInput(connected ? "connected" : "disconnected");
+            }
 
             // A picture-in-picture window has nothing to show without a client, and there is no way
             // back to the normal size from it, so the window is closed.

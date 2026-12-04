@@ -180,6 +180,58 @@ public class RootfsTransactionTest {
         assertFalse(Files.exists(root.resolve("bin"), LinkOption.NOFOLLOW_LINKS));
     }
 
+    @Test public void apkSourceUsesPackageSignatureAndKeepsResumableInstallation() throws Exception {
+        Fixture fixture = standard();
+        for (long delta : new long[]{-1, 0, 1}) {
+            RootfsExtractor.Spec descriptor = new RootfsExtractor.Spec("0".repeat(64),
+                    fixture.spec.compressedBytes + delta, fixture.spec.payloadBytes,
+                    fixture.spec.maxTarBytes, fixture.spec.members);
+            // The same bytes must still be authenticated when supplied externally.
+            fails(() -> RootfsExtractor.prepare(fixture.open(), temporary(), descriptor, POSIX));
+            RootfsTransaction.ArchiveSource apk = new RootfsTransaction.ArchiveSource() {
+                @Override public InputStream open() { return fixture.open(); }
+                @Override public boolean isApkAsset() { return true; }
+            };
+            Path files = temporary(), root;
+            try (RootfsTransaction transaction = RootfsTransaction.open(files, descriptor, POSIX)) {
+                root = transaction.prepare(apk).root;
+                fixtureValidator(root);
+                assertEquals(RootfsTransaction.State.PREPARED, transaction.state());
+                assertFalse(Files.exists(files.resolve("debian"), LinkOption.NOFOLLOW_LINKS));
+            }
+            try (RootfsTransaction resumed = RootfsTransaction.open(files, descriptor, POSIX)) {
+                assertEquals(root, resumed.prepare(() -> { throw new IOException("Must reuse prepared asset"); }).root);
+                resumed.activate(RootfsTransactionTest::fixtureValidator);
+            }
+            assertEquals(root, files.resolve("debian").toRealPath());
+        }
+    }
+
+    @Test public void apkSubsetSkipsCompressedDigestAndSizeWithoutBecomingACompleteRootfs() throws Exception {
+        Fixture fixture = standard();
+        RootfsExtractor.Spec descriptor = new RootfsExtractor.Spec("0".repeat(64), 1,
+                fixture.spec.payloadBytes, fixture.spec.maxTarBytes, fixture.spec.members);
+        RootfsExtractor.Prepared result = RootfsExtractor.prepareApkSubset(fixture.open(), temporary(),
+                descriptor, POSIX, Set.of("usr/value"));
+        fixtureValidator(result.root);
+        assertFalse(Files.exists(result.root.resolve("usr/alias"), LinkOption.NOFOLLOW_LINKS));
+        assertFalse(Files.exists(result.stage.resolve("extracted.sha256")));
+        assertTrue(Files.isRegularFile(result.stage.resolve("payload-subset.sha256")));
+    }
+
+    @Test public void apkSourceStillRejectsBrokenGzipAndUnsafeOmittedMembers() throws Exception {
+        Fixture fixture = standard();
+        byte[] corrupt = fixture.archive.clone();
+        corrupt[corrupt.length - 8] ^= 1;
+        fails(() -> RootfsExtractor.prepareApkAsset(new ByteArrayInputStream(corrupt), temporary(), fixture.spec, POSIX));
+        byte[] truncated = Arrays.copyOf(fixture.archive, fixture.archive.length - 10);
+        fails(() -> RootfsExtractor.prepareApkAsset(new ByteArrayInputStream(truncated), temporary(), fixture.spec, POSIX));
+        Fixture unsafe = archive(new Member("./", '5', 0755, ""),
+                new Member("usr/", '5', 0755, ""), new Member("usr/value", '0', 0644, "payload"),
+                new Member("../escape", '0', 0644, "must not be omitted silently"));
+        fails(() -> RootfsExtractor.prepareApkSubset(unsafe.open(), temporary(), unsafe.spec, POSIX, Set.of("usr")));
+    }
+
     @Test public void subsetRejectsMissingPrefixesAndLinkSelections() throws Exception {
         Fixture fixture = standard();
         for (Set<String> selected : List.of(Set.<String>of(), Set.of("usr/val"), Set.of("bin"),

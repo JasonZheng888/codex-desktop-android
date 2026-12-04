@@ -31,6 +31,10 @@ def main():
     write_host_evidence(output, host, Path(__file__))
     source = output / "app-spawn.c"
     source.write_bytes((HERE / "transport/src/main/cpp/app-spawn.c").read_bytes())
+    state_header = output / "app-inherited-state.h"
+    state_header.write_bytes((HERE.parent / "runas-runtime/app-inherited-state.h").read_bytes())
+    cleanup_header = output / "fd-cleanup.h"
+    cleanup_header.write_bytes((HERE.parent / "fd-cleanup.h").read_bytes())
     library = output / "libcodex_app_transport.so"
     command = [str(host.tool("clang")), "--target=aarch64-linux-android35", "-std=c11", "-O2",
                "-Wall", "-Wextra", "-Werror", "-fPIC", "-fstack-protector-strong", "-shared",
@@ -49,8 +53,10 @@ def main():
             raise ValueError("Missing JNI entry " + symbol)
     if "AArch64" not in elf or "Java_com_ai_codex_shizukuexec_NativeSpawn_" in elf:
         raise ValueError("Unexpected transport architecture or legacy JNI entry")
-    record = {"schema": "codex.app-transport-build.v1", "androidExecuted": False,
-              "sourceSha256": digest(source), "librarySha256": digest(library), "ndk": "29.0.14206865"}
+    record = {"schema": "codex.app-transport-build.v2", "androidExecuted": False,
+              "sourceSha256": digest(source), "inheritedStateHeaderSha256": digest(state_header),
+              "fdCleanupHeaderSha256": digest(cleanup_header),
+              "librarySha256": digest(library), "ndk": "29.0.14206865"}
     (output / "build.json").write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps({"output": str(library), **record}))
 
