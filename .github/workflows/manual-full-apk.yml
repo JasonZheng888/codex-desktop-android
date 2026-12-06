@@ -1,33 +1,25 @@
 name: Build full APK (manual)
-run-name: Full APK / backend ${{ inputs.engine_ref }} / desktop ${{ inputs.desktop_version }}
+run-name: Full APK / pinned Termux / desktop ${{ inputs.desktop_version }}
 
 # No push, PR, release, workflow_run or scheduled build.
 on:
   workflow_dispatch:
     inputs:
-      engine_ref:
-        description: 'Codex backend: latest, supported, or an upstream version/tag'
-        type: string
-        default: latest
       desktop_version:
         description: 'Linux ARM64 desktop: latest or a version in its signed index'
         type: string
         default: latest
-      rust_toolchain:
-        description: 'Rust compiler for a new backend build: stable or an exact version'
-        type: string
-        default: stable
       rebuild:
         description: 'Bypass a completed component cache; normally reuse unchanged components'
         type: choice
         default: none
-        options: [none, base, mesa, engine, all]
+        options: [none, base, mesa, termux, all]
       version_code:
-        description: 'Android versionCode; blank = source versionCode + workflow run number'
+        description: 'Android versionCode; blank = version.properties; increment the file for a new release'
         type: string
         required: false
       release_tag:
-        description: 'New Release tag; blank = v<versionCode>. Existing releases are preserved.'
+        description: 'New Release tag; blank = v<major.minor.patch.build>. Existing releases are preserved.'
         type: string
         required: false
 
@@ -38,10 +30,7 @@ concurrency:
   cancel-in-progress: false
 env:
   PYTHONDONTWRITEBYTECODE: '1'
-  CARGO_HOME: ${{ github.workspace }}/work/ci/cache/cargo
-  RUSTUP_HOME: ${{ github.workspace }}/work/ci/cache/rustup
   GRADLE_USER_HOME: ${{ github.workspace }}/work/manual-release/gradle-home
-  CARGO_PROFILE_RELEASE_DEBUG: '0'
 
 jobs:
   plan:
@@ -52,7 +41,7 @@ jobs:
     outputs:
       base_key: ${{ steps.keys.outputs.base_key }}
       mesa_key: ${{ steps.keys.outputs.mesa_key }}
-      engine_key: ${{ steps.keys.outputs.engine_key }}
+      termux_key: ${{ steps.keys.outputs.termux_key }}
       native_key: ${{ steps.keys.outputs.native_key }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -70,16 +59,13 @@ jobs:
         run: |
           python3 -B tools/ci/check-source-integrity.py
           python3 -B -m unittest discover -s tools/ci -p 'test_*release*.py' -v
-          python3 -B -m unittest discover -s tools/runtime -p 'test_candidate_build.py' -v
-          python3 -B -m unittest discover -s tools/runtime -p 'test_proot_compat.py' -v
+          python3 -B -m unittest discover -s tools/termux -p 'test_*.py' -v
           python3 -B -m unittest discover -s tools/install -p 'test_phone_image.py' -v
           python3 -B -m unittest discover -s tools/install -p 'test_build_phone_image.py' -v
           python3 -B -m unittest discover -s tools/install -p 'test_build_rootfs.py' -v
       - name: Freeze selected versions
         env:
-          INPUT_ENGINE_REF: ${{ inputs.engine_ref }}
           INPUT_DESKTOP_VERSION: ${{ inputs.desktop_version }}
-          INPUT_RUST_TOOLCHAIN: ${{ inputs.rust_toolchain }}
           INPUT_VERSION_CODE: ${{ inputs.version_code }}
           INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
         run: python3 -B tools/ci/manual_release.py plan
@@ -92,7 +78,6 @@ jobs:
           name: release-plan
           path: |
             work/manual-release/plan.json
-            work/manual-release/engine-selection/
           retention-days: 3
           overwrite: true
           if-no-files-found: error
@@ -179,11 +164,11 @@ jobs:
           key: ${{ needs.plan.outputs.mesa_key }}
           rebuild: ${{ inputs.rebuild == 'mesa' || inputs.rebuild == 'all' }}
 
-  engine:
-    name: Build or reuse selected Codex backend
-    needs: [plan, base]
+  termux:
+    name: Acquire or reuse pinned Termux packages
+    needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -194,13 +179,13 @@ jobs:
           path: work/manual-release
       - uses: ./.github/actions/release-component
         with:
-          component: engine
-          key: ${{ needs.plan.outputs.engine_key }}
-          rebuild: ${{ inputs.rebuild == 'engine' || inputs.rebuild == 'all' }}
+          component: termux
+          key: ${{ needs.plan.outputs.termux_key }}
+          rebuild: ${{ inputs.rebuild == 'termux' || inputs.rebuild == 'all' }}
 
   image:
     name: Assemble matching first-install environment
-    needs: [client, base, mesa, engine]
+    needs: [client, base, mesa]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -223,18 +208,12 @@ jobs:
         with:
           name: component-mesa
           path: work/manual-release/components/mesa
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          name: component-engine
-          path: work/manual-release/components/engine
       - run: python3 -B tools/ci/manual_runner.py prepare
       - name: Verify and import the selected components
         run: |
           python3 -B tools/ci/release_components.py unpack client
           python3 -B tools/ci/release_components.py unpack base
           python3 -B tools/ci/release_components.py unpack mesa
-          python3 -B tools/ci/release_components.py unpack engine
-          python3 -B tools/ci/manual_release.py engine-check
       - run: python3 -B tools/ci/manual_release.py image
       - run: python3 -B tools/ci/manual_runner.py compact
       - run: python3 -B tools/ci/release_components.py pack image
@@ -251,7 +230,7 @@ jobs:
 
   apk:
     name: Build, sign and verify full APK
-    needs: image
+    needs: [image, termux, native]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -268,8 +247,8 @@ jobs:
           path: work/manual-release/components/image
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
-          name: component-engine
-          path: work/manual-release/components/engine
+          name: component-termux
+          path: work/manual-release/components/termux
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: component-native
@@ -282,7 +261,7 @@ jobs:
       - name: Verify and import APK inputs
         run: |
           python3 -B tools/ci/release_components.py unpack image
-          python3 -B tools/ci/release_components.py unpack engine
+          python3 -B tools/ci/release_components.py unpack termux
           python3 -B tools/ci/release_components.py unpack native
       - run: python3 -B tools/ci/manual_runner.py android
       - run: python3 -B tools/ci/manual_release.py native

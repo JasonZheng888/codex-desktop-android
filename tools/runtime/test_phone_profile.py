@@ -28,7 +28,7 @@ class PhoneProfileTest(unittest.TestCase):
                      '/data/data/com.ai.codex/files/projects/../secrets'):
             with self.assertRaises(ValueError):
                 PROFILE.selected_workspace({'CODEX_PHONE_CLIENT_COMPAT': '1',
-                    'CODEX_NATIVE_BOOTSTRAP': '/session', 'CODEX_NATIVE_WORKSPACE': path})
+                    'CODEX_TERMUX': '1', 'CODEX_TERMUX_WORKSPACE': path})
 
     def test_existing_native_subfolder_is_preserved_but_sibling_and_traversal_are_not(self):
         root = '/data/data/com.ai.codex/files/projects'
@@ -56,7 +56,7 @@ class AndroidMcpRegistrationTest(unittest.TestCase):
             skill = home / 'asset.md'
             skill.write_text('# Phone skill\n')
 
-            def write_servers(_, *, env, edits):
+            def write_servers(_, *, executable, env, edits):
                 with config.open('a', encoding='utf-8') as output:
                     for edit in edits:
                         output.write(f"\n[{edit['keyPath']}]\n")

@@ -16,19 +16,18 @@ import tarfile
 import manual_release as release
 
 FORMAT = "codex.release-component.v1"
-NAMES = ("base", "mesa", "engine", "native", "client", "image")
+NAMES = ("base", "mesa", "termux", "native", "client", "image")
 RECIPES = {
     "base": ("tools/install/build_rootfs.py", "tools/install/verify_rootfs.py"),
     "mesa": ("tools/gpu/prepare-build.sh", "tools/gpu/build-mesa.sh", "tools/gpu/package-build.sh",
              "tools/gpu/mesa-*.patch", "tools/gpu/vulkan-clear-probe.c", "tools/gpu/glx-clear-probe.c",
              "tools/gpu/build-timestamp-probe.sh", "tools/gpu/vulkan-timestamp-probe.c",
              "tools/gpu/zink-partial-resolve-probe.c"),
-    "engine": ("tools/executor/build-gnu-engine.py", "tools/executor/check-gnu-engine-elf.py",
-               "tools/executor/collect-gnu-rootfs-libraries.py", "tools/executor/stage-gnu-engine-assets.py",
-               "tools/recovery/restore-engine.py", "tools/ci/manual_release.py"),
+    "termux": ("runtime/termux/packages.lock.json", "tools/termux/package_runtime.py",
+               "tools/termux/download_runtime.py", "tools/termux/relocate_packages.py"),
     "native": ("config/android/native-baseline.json",),
 }
-IMAGE_FIELDS = ("desktopVersion", "baseSha256", "gpuSha256", "engineVersionOutput", "rustCompiler")
+IMAGE_FIELDS = ("desktopVersion", "baseSha256", "gpuSha256")
 
 
 def canonical(value):
@@ -44,8 +43,8 @@ def keys(value, root=None):
             raise ValueError("Missing component build recipe: " + name)
         recipe = {p.relative_to(root).as_posix(): release.digest(p) for p in paths}
         identity = {"format": FORMAT, "target": "ubuntu-24.04/aarch64-linux-gnu", "recipe": recipe}
-        if name == "engine":
-            identity.update(engine=value["engine"], rustToolchain=value["rustToolchain"])
+        if name == "termux":
+            identity.update(termux=value["termux"], target="android/aarch64")
         result[name] = hashlib.sha256(canonical(identity)).hexdigest()
     return result
 
@@ -107,16 +106,10 @@ def pack(name, key):
     elif name == "mesa":
         copy(Path(value["gpuArchive"]), root / "mesa.tar.gz")
         metadata = {"gpuSha256": value["gpuSha256"]}
-    elif name == "engine":
-        state = json.loads(Path(value["engineBuildState"]).read_text())
-        if not state["buildCompleted"] or not state["packageCompleted"] or state["buildExitCode"] != 0:
-            raise ValueError("Only a completed engine build can be reused")
-        copy(Path(state["package"]), root / "engine.tar.gz")
-        copy(Path(state["source"]) / "codex-rs/Cargo.toml", root / "Cargo.toml")
-        release.save(root / "producer-state.json", state)
-        metadata = {"engine": value["engine"], "rustToolchain": value["rustToolchain"],
-                    "rustCompiler": value["rustCompiler"], "engineVersionOutput": value["engineVersionOutput"],
-                    "packageSha256": state["packageSha256"]}
+    elif name == "termux":
+        for path in (release.WORK / "termux-assets/termux-runtime").iterdir():
+            copy(path, root / "assets/termux-runtime" / path.name)
+        metadata = {"termux": value["termux"]}
     elif name == "native":
         copy(release.WORK / "native-baseline.apk", root / "native-baseline.apk")
         metadata = {"nativeBaseline": value["nativeBaseline"]}
@@ -130,7 +123,9 @@ def pack(name, key):
         for path in (release.WORK / "phone-image/assets/phone-runtime").iterdir():
             copy(path, root / "assets/phone-runtime" / path.name)
         metadata = {field: value[field] for field in IMAGE_FIELDS}
-        metadata.update(engine=value["engine"], components=value["components"])
+        for path in (release.WORK / "phone-image/assets/desktop-client").iterdir():
+            if path.name == "manifest.json": copy(path, root / "assets/desktop-client" / path.name)
+        metadata.update(components=value["components"])
     key = key or hashlib.sha256(canonical(metadata)).hexdigest()
     record = {"format": FORMAT, "component": name, "key": key, "metadata": metadata,
               "producer": {"sourceCommit": value["sourceCommit"], "runId": os.environ.get("GITHUB_RUN_ID")},
@@ -154,51 +149,13 @@ def unpack(name, expected_key=None):
         if metadata["gpuSha256"] != record["files"]["mesa.tar.gz"]["sha256"]:
             raise ValueError("Mesa archive identity differs")
         value.update(gpuArchive=str(root / "mesa.tar.gz"), gpuSha256=metadata["gpuSha256"])
-    elif name == "engine":
-        prior = value.get("components", {}).get("engine")
-        if prior and prior["sha256"] != release.digest(root / "component.json"):
-            raise ValueError("APK and image must use the same engine component")
-        if metadata["engine"] != value["engine"] or metadata["rustToolchain"] != value["rustToolchain"]:
-            raise ValueError("Engine component differs from the selected version/patch/compiler selector")
-        if metadata["packageSha256"] != record["files"]["engine.tar.gz"]["sha256"]:
-            raise ValueError("Engine package identity differs")
-        build = release.WORK / "imported-engine"
-        package = build / "package"
-        package.mkdir(parents=True, exist_ok=False)
-        with tarfile.open(root / "engine.tar.gz") as archive:
-            members = archive.getmembers()
-            names = [member.name for member in members]
-            if len(names) != len(set(names)):
-                raise ValueError("Duplicate engine package path")
-            for member in members:
-                path = PurePosixPath(member.name)
-                if not member.isfile() or path.is_absolute() or ".." in path.parts or "\\" in member.name:
-                    raise ValueError("Unexpected engine package member")
-            descriptor = json.load(archive.extractfile("manifest.json"))
-            if (descriptor["sourceBase"] != value["engine"]["base"]
-                    or descriptor["patchSha256"] != value["engine"]["sha256"]
-                    or descriptor["target"] != release.TARGET):
-                raise ValueError("Engine package was built from different sources")
-            if set(names) != {item["path"] for item in descriptor["files"]} | {"manifest.json"}:
-                raise ValueError("Engine package contains unindexed files")
-            archive.extractall(package, filter="data")
-        for item in descriptor["files"]:
-            path = package / item["path"]
-            if release.digest(path) != item["sha256"] or path.stat().st_size != item["bytes"]:
-                raise ValueError("Engine package inventory differs")
-        source = build / "source/codex-rs"
-        source.mkdir(parents=True)
-        copy(root / "Cargo.toml", source / "Cargo.toml")
-        original = json.loads((root / "producer-state.json").read_text())
-        local = dict(original, source=str(source.parent), build=str(build), package=str(root / "engine.tar.gz"),
-                     sourceMode="imported-release-component", importedComponentSha256=release.digest(root / "component.json"))
-        state = build / "build-state.json"
-        release.save(state, local)
-        release.command("imported-engine-assets", [release.sys.executable, "-B",
-            release.ROOT / "tools/executor/stage-gnu-engine-assets.py", "--state", state,
-            "--output", release.WORK / "gnu-assets"])
-        value.update(engineBuildState=str(state), rustCompiler=metadata["rustCompiler"],
-                     engineVersionOutput=metadata["engineVersionOutput"])
+    elif name == "termux":
+        if metadata["termux"] != value["termux"]:
+            raise ValueError("Different Termux package lock selected")
+        descriptor = json.loads((root / "assets/termux-runtime/manifest.json").read_text())
+        if descriptor["packageLockSha256"] != value["termux"]["packageLockSha256"]:
+            raise ValueError("Termux component lock differs")
+        shutil.copytree(root / "assets", release.WORK / "termux-assets")
     elif name == "native":
         if metadata["nativeBaseline"] != value["nativeBaseline"]:
             raise ValueError("Different native baseline selected")
@@ -211,12 +168,11 @@ def unpack(name, expected_key=None):
         shutil.copytree(root / "official-client", release.WORK / "official-client")
         value["desktopVersion"] = metadata["desktopVersion"]
     elif name == "image":
-        if metadata["engine"] != value["engine"]:
-            raise ValueError("Image contains a different backend")
         destination = release.WORK / "phone-image/assets/phone-runtime"
         destination.mkdir(parents=True, exist_ok=False)
         for path in (root / "assets/phone-runtime").iterdir():
             copy(path, destination / path.name)
+        shutil.copytree(root / "assets/desktop-client", release.WORK / "phone-image/assets/desktop-client")
         value.update({field: metadata[field] for field in IMAGE_FIELDS})
         value["components"] = metadata["components"]
     value.setdefault("components", {})[name] = {"key": record["key"],
@@ -226,9 +182,7 @@ def unpack(name, expected_key=None):
 
 def build(name, key):
     release.prepare_workspace()
-    if name == "engine":
-        unpack("base", keys(release.state())["base"])
-    {"base": release.base, "mesa": release.gpu, "engine": release.engine,
+    {"base": release.base, "mesa": release.gpu, "termux": release.termux,
      "native": release.acquire_native_baseline}[name]()
     pack(name, key)
 

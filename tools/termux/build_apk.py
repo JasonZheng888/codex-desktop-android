@@ -1,0 +1,75 @@
+"""Build one signed APK with embedded Termux and optional Debian desktop image.
+
+Signing secrets use the existing CODEX_SIGNING_* environment variables. This
+entry point never reads phone data or compiles/patches Codex CLI sources.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+from version import read
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def run(argv, **kwargs):
+    subprocess.run(list(map(str,argv)),check=True,**kwargs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ('runtime-jni','x11-jni','termux-assets','desktop-assets','sdk','gradle','output'):
+        parser.add_argument('--'+key,type=Path,required=True)
+    parser.add_argument('--phone-image-assets',type=Path)
+    parser.add_argument('--full',action='store_true')
+    parser.add_argument('--offline',action='store_true')
+    parser.add_argument('--certificate-sha256',required=True)
+    parser.add_argument('--version-code',type=int)
+    parser.add_argument('--version-name')
+    args=parser.parse_args()
+    version=read(ROOT/'version.properties')
+    name=args.version_name or version['versionName']
+    code=args.version_code or version['versionCode']
+    if not re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.[1-9][0-9]*',name):
+        raise ValueError('Use major.minor.patch.build version names')
+    if not version['versionCode'] <= code <= 2100000000: raise ValueError('Invalid versionCode')
+    if args.full and args.phone_image_assets is None: parser.error('--full requires --phone-image-assets')
+    if args.output.exists(): raise FileExistsError('Build output must be a new directory')
+    if not os.environ.get('CODEX_SIGNING_KEYSTORE'): raise ValueError('Set CODEX_SIGNING_KEYSTORE to the original signing key')
+    args.output.mkdir(parents=True)
+    env=dict(os.environ,ANDROID_HOME=str(args.sdk.resolve()),ANDROID_SDK_ROOT=str(args.sdk.resolve()))
+    argv=[args.gradle.resolve(),'-p',ROOT/'android','--no-daemon','--console=plain','--max-workers=4',
+        '-PcodexRuntimeJni='+str(args.runtime_jni.resolve()),'-PcodexX11Jni='+str(args.x11_jni.resolve()),
+        '-PcodexTermuxAssets='+str(args.termux_assets.resolve()),'-PcodexDesktopClientAssets='+str(args.desktop_assets.resolve()),
+        '-PcodexVersionCode='+str(code),'-PcodexVersionName='+name]
+    if args.offline: argv.append('--offline')
+    if args.phone_image_assets:
+        argv += ['-PcodexPhoneImageAssets='+str(args.phone_image_assets.resolve())]
+    if args.full: argv += ['-PcodexEmbedPhoneImage=true','-PcodexPayloadsFromPhoneImage=true']
+    argv += [':app:testDebugUnitTest',':app:assembleDebug']
+    run(argv,env=env)
+    source=ROOT/'android/app/build/outputs/apk/debug/app-debug.apk'
+    artifact=args.output/f'Codex-Android-{name}-{"full" if args.full else "update"}.apk'
+    shutil.copyfile(source,artifact)
+    signer=args.sdk/'build-tools/36.0.0/apksigner'
+    signature=subprocess.check_output([str(signer),'verify','--verbose','--print-certs',str(artifact)],text=True)
+    certs=re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)',signature)
+    if [c.lower() for c in certs] != [args.certificate_sha256.lower()]: raise ValueError('APK signing identity differs')
+    (args.output/'signature.txt').write_text(signature)
+    run([args.sdk/'build-tools/36.0.0/zipalign','-c','-P','16','4',artifact])
+    run([sys.executable,'-B',ROOT/'tools/termux/verify_apk.py',artifact,*(['--full'] if args.full else [])])
+    with artifact.open('rb') as stream: sha=hashlib.file_digest(stream,'sha256').hexdigest()
+    if artifact.stat().st_size >= 2*1024**3: raise ValueError('APK exceeds the GitHub Release asset limit')
+    report={'success':True,'apk':str(artifact.resolve()),'sha256':sha,'versionName':name,'versionCode':code,
+        'full':args.full,'deviceQualified':False,'backend':'termux-community'}
+    (args.output/'build-report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report))
+
+
+if __name__=='__main__': main()

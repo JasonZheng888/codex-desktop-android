@@ -21,14 +21,8 @@ export CODEX_CDP_PORT=9223
 export XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)"
 mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.local/state"
 chmod 700 "$XDG_RUNTIME_DIR"
-# Maintain diagnostic metadata; retire the legacy global instructions once before the client
-# starts. The helper resolves the selected guest account and preserves user
-# instructions; it neither alters Codex config nor claims model delivery.
-context_args=(--clear-global-instructions-once --guest-root / --manifest /usr/local/share/codex/agent-environment.v1.json)
-if [[ -n "${CODEX_HOME:-}" ]]; then
-    context_args+=(--codex-home "$CODEX_HOME")
-fi
-python3 -B /usr/local/lib/codex/codex_agent_context.py "${context_args[@]}"
+# The embedded Termux backend retains the existing physical CODEX_HOME.
+# The Debian desktop never creates a separate account/configuration tree.
 
 # A local, explicitly branded ARM64 distribution owns acquisition and repair.
 # The adapter is applied only to fingerprint-reviewed official client bytes;

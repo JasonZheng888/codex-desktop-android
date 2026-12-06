@@ -20,6 +20,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
     private static final String STATE_LAUNCH_TIME = "codex.runtime.launchRequestedAt";
     private String phase = "stopped";
     private String failure = "";
+    private boolean shutdownError;
     private View startup;
     private RuntimeLaunchGate launchGate;
     private String prerequisiteTitle;
@@ -47,6 +48,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
         @Override public void onReceive(Context context, Intent intent) {
             phase = intent.getStringExtra("phase");
             failure = intent.getStringExtra("detail");
+            shutdownError = intent.getBooleanExtra(CodexRuntimeService.EXTRA_SHUTDOWN_ERROR, false);
             if (startup != null) ((com.ai.codex.StartupLogView) startup.findViewById(com.ai.codex.R.id.startup_logs))
                     .setTranscript(intent.getStringExtra(CodexRuntimeService.EXTRA_STARTUP_LOG));
             launchGate.phaseChanged(phase, intent.getLongExtra(CodexRuntimeService.EXTRA_PHASE_TIME, Long.MAX_VALUE));
@@ -65,6 +67,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
         if (state != null) {
             phase = state.getString(STATE_PHASE, "stopped");
             failure = state.getString(STATE_DETAIL, "");
+            shutdownError = state.getBoolean(CodexRuntimeService.EXTRA_SHUTDOWN_ERROR, false);
         }
         if (launchGate.pending()) phase = "starting";
         else if ("ready".equals(phase) || "starting".equals(phase) || "stopping".equals(phase)
@@ -82,7 +85,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
                 onRuntimePrerequisiteRequested();
                 return;
             }
-            new AlertDialog.Builder(this).setTitle("启动诊断")
+            new AlertDialog.Builder(this).setTitle(shutdownError ? "关闭诊断" : "启动诊断")
                 .setMessage(failure == null || failure.isEmpty() ? "尚未连接到 Codex。" : failure)
                 .setPositiveButton(android.R.string.ok, null).show();
         });
@@ -121,6 +124,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putString(STATE_PHASE, phase);
         state.putString(STATE_DETAIL, failure);
+        state.putBoolean(CodexRuntimeService.EXTRA_SHUTDOWN_ERROR, shutdownError);
         state.putBoolean(STATE_LAUNCH, launchGate.pending());
         state.putLong(STATE_LAUNCH_TIME, launchGate.requestedAt());
         super.onSaveInstanceState(state);
@@ -137,7 +141,7 @@ public abstract class CodexDisplayActivity extends MainActivity {
         findViewById(R.id.stub).setVisibility(ready ? View.INVISIBLE : View.VISIBLE);
         getLorieView().setVisibility(ready ? View.VISIBLE : View.INVISIBLE);
         ((TextView)startup.findViewById(com.ai.codex.R.id.startup_title)).setText(
-            waiting ? prerequisiteTitle : "error".equals(phase) ? "Codex 启动失败" : "stopped".equals(phase) ? "Codex 已停止" :
+            waiting ? prerequisiteTitle : "error".equals(phase) ? (shutdownError ? "Codex 关闭未完成" : "Codex 启动失败") : "stopped".equals(phase) ? "Codex 已停止" :
             "recovering".equals(phase) ? "正在恢复 Codex…" :
             "stopping".equals(phase) ? "正在关闭 Codex…" : "正在启动 Codex…");
         startup.findViewById(com.ai.codex.R.id.startup_progress).setVisibility(failed || waiting ? View.GONE : View.VISIBLE);

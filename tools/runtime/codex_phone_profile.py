@@ -25,9 +25,12 @@ def inside_workspace(value, workspace):
 
 
 def selected_workspace(env):
-    if env.get('CODEX_PHONE_CLIENT_COMPAT') != '1' or not env.get('CODEX_NATIVE_BOOTSTRAP'):
+    if env.get('CODEX_PHONE_CLIENT_COMPAT') != '1':
         return None
-    workspace = env.get('CODEX_NATIVE_WORKSPACE', '')
+    if env.get('CODEX_TERMUX') == '1':
+        workspace = env.get('CODEX_TERMUX_WORKSPACE', '')
+    else:
+        return None
     if not re.fullmatch(r'/data/(?:data|user/\d+)/com\.ai\.codex/files/projects', workspace):
         raise ValueError('Native phone workspace is not the declared application project root')
     if not stat.S_ISDIR(os.lstat(workspace).st_mode):
@@ -106,7 +109,7 @@ def prepare(env=None):
     current = before.get('desktop', {}).get(KEY)
     if inside_workspace(current, workspace):
         return {'status': 'current'}
-    write_official_config(workspace, env=env)
+    write_official_config(workspace, executable=env.get('CODEX_CLI_PATH', OFFICIAL_CLI), env=env)
     after = tomllib.loads(config.read_text())
     expected = {**before, 'desktop': {**before.get('desktop', {}), KEY: workspace}}
     if after != expected:

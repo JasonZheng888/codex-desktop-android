@@ -149,7 +149,7 @@ public final class PhoneRuntimeInstaller {
             "-w", account.home, "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/system", "-b", "/apex",
             "-b", work + ":/tmp", "/usr/bin/env", "-i", "HOME=" + account.home,
             "PATH=/usr/local/bin:/usr/bin:/bin", "LANG=C.UTF-8", "PYTHONDONTWRITEBYTECODE=1",
-            "/bin/bash", "-c", "set -eu; python3 -B -c 'import secretstorage, websockets; print(\"CODEX_RUNTIME_SMOKE\")'; /usr/local/libexec/codex/codex-native --version"));
+            "/bin/bash", "-c", "set -eu; python3 -B -c 'import secretstorage, websockets; print(\"CODEX_RUNTIME_SMOKE\")'; test -x /usr/lib/chatgpt/ChatGPT; test -r /usr/lib/chatgpt/resources/app.asar"));
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile());
         builder.environment().clear();
         builder.environment().put("PATH", "/system/bin");
@@ -165,7 +165,7 @@ public final class PhoneRuntimeInstaller {
             if (!process.waitFor(90, TimeUnit.SECONDS)) throw new IOException("本机运行环境验证超时。");
             if (Files.size(output) > 65536) throw new IOException("Runtime smoke output exceeds its bound");
             String text = Files.readString(output);
-            if (process.exitValue() != 0 || !text.contains("CODEX_RUNTIME_SMOKE") || !text.contains("codex-cli"))
+            if (process.exitValue() != 0 || !text.contains("CODEX_RUNTIME_SMOKE"))
                 throw new IOException("本机运行环境验证失败，诊断记录：" + output.getFileName());
         } catch (InterruptedException stop) {
             interrupted = true;

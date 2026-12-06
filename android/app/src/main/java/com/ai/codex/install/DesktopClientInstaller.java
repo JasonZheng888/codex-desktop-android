@@ -87,6 +87,8 @@ public final class DesktopClientInstaller {
                     if (!manifest.getString(key).equals(environment.getString(key)))
                         throw new PayloadRequiredException("环境中的桌面版本与当前 APK 不兼容，请下载配套环境包。");
                 Path bundled = root.resolve("usr/lib/chatgpt");
+                if (!Files.exists(bundled, LinkOption.NOFOLLOW_LINKS))
+                    throw new PayloadRequiredException("需要从 APK 恢复配套桌面资源。");
                 requireClient(bundled, uid);
                 return "/usr/lib/chatgpt";
             }

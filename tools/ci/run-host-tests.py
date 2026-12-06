@@ -14,20 +14,18 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SUITES = (
+    "tools/termux/test_packages.py",
+    "tools/termux/test_cli_bridge.py",
+    "tools/ci/test_manual_release.py",
+    "tools/ci/test_release_components.py",
+    "tools/install/test_build_phone_image.py",
+    "tools/runtime/test_phone_profile.py",
     "tests/test_provision_keyring.py",
-    "tests/test_managed_policy.py",
     "tests/test_gpu_archive.py",
     "tests/test_codex_keyring.py",
     "tests/test_codex_ime.py",
     "tests/test_foldable_dialogs.py",
     "tools/browser/test_codex_open.py",
-    "tools/context/test_codex_agent_context.py",
-    "tools/executor/test_exec_server.py",
-    "tools/executor/test_policy_intent.py",
-    "tools/executor/test_native_environment.py",
-    "tools/executor/test_native_runtime_startup.py",
-    "tools/executor/test_native_client.py",
-    "tools/executor/test_private_session_owner.py",
     "tools/install/test_official_client_package.py",
     "tools/install/test_install_official_client.py",
     "tools/install/test_guest_bundle.py",
@@ -37,13 +35,7 @@ SUITES = (
     "tools/install/rootfs_sources_test.py",
     "tools/runtime/test_android_memory.py",
     "tools/runtime/test_device_baseline.py",
-    "tools/runtime/test_candidate_build.py",
     "tools/runtime/test_install_workspace_provider.py",
-    "tools/runtime/test_production_cleanup_receipts.py",
-    "tools/runtime/test_qualification_identity.py",
-    "tools/runtime/test_runtime_qualification_collector.py",
-    "tools/runtime/test_runtime_qualification_staging.py",
-    "tools/runtime/test_ripgrep_qualification_staging.py",
 )
 
 

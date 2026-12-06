@@ -16,91 +16,6 @@ from zipfile import ZipFile, ZIP_STORED
 
 import manual_release as release
 
-SPEC = importlib.util.spec_from_file_location("release_candidate", release.ROOT / "tools/runtime/build-production-candidate.py")
-candidate = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(candidate)
-engine_builder = release.module("release_engine_builder", "tools/executor/build-gnu-engine.py")
-
-
-class GnuLoaderTests(unittest.TestCase):
-    @unittest.skipUnless(os.name == "posix" and Path("/lib64/ld-linux-x86-64.so.2").is_file(),
-                         "Requires the Linux host ELF interpreter")
-    def test_collected_interpreter_can_be_executed_directly(self):
-        # Use the trusted host interpreter to exercise execution permissions
-        # without requiring QEMU in the workflow's initial regression job.
-        collector = release.module("release_library_collector", "tools/executor/collect-gnu-rootfs-libraries.py")
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            archive = root / "rootfs.tar.gz"
-            payload = Path("/lib64/ld-linux-x86-64.so.2").read_bytes()
-            with tarfile.open(archive, "w:gz") as output:
-                member = tarfile.TarInfo("usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1")
-                member.size, member.mode = len(payload), 0o755
-                output.addfile(member, io.BytesIO(payload))
-            libraries = root / "libraries"
-            args = argparse.Namespace(rootfs_archive=archive, rootfs_sha256=release.digest(archive),
-                                      binaries=root, output=libraries)
-            with patch.object(collector, "needed", return_value=[]):
-                collector.collect(args)
-            result = subprocess.run([libraries / "ld-linux-aarch64.so.1", "--help"],
-                                    text=True, capture_output=True, check=True)
-            self.assertIn("Usage:", result.stdout)
-
-
-class WorkspacePermissionTests(unittest.TestCase):
-    def test_runner_owns_shared_output_parent_before_privileged_recipes(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            with patch.object(release, "ROOT", root), patch.object(release, "WORK", root / "work/manual-release"):
-                release.prepare_workspace()
-            for name in ("downloads", "downloads/engine-gnu-arm64", "downloads/engine-v8"):
-                target = root / name
-                if hasattr(os, "getuid"):
-                    self.assertEqual(target.stat().st_uid, os.getuid())
-                (target / "writable-probe").write_text("runner output")
-
-    def test_root_owned_recipe_children_do_not_block_engine_outputs(self):
-        if os.name != "posix" or not shutil.which("sudo") or os.getuid() == 0:
-            self.skipTest("Requires an ordinary Linux user with passwordless sudo")
-        if subprocess.run(["sudo", "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
-            self.skipTest("Requires passwordless sudo")
-        with tempfile.TemporaryDirectory(prefix="codex-ci-permissions-") as temporary:
-            root = Path(temporary)
-            with patch.object(release, "ROOT", root), patch.object(release, "WORK", root / "work/manual-release"):
-                release.prepare_workspace()
-                subprocess.run(["sudo", "-n", "mkdir", str(root / "downloads/install"), str(root / "downloads/gpu")], check=True)
-                self.assertEqual((root / "downloads/gpu").stat().st_uid, 0)
-                release.prepare_workspace()
-                evidence = root / "downloads/engine-gnu-arm64/new-build"
-                evidence.mkdir()
-                (evidence / "build-state.json").write_text("{}")
-                (root / "downloads/engine-v8/checksums").write_text("verified metadata")
-
-
-class RustEnvironmentTests(unittest.TestCase):
-    def test_first_build_initializes_missing_cache_homes(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            cargo, rustup = root / "cache/cargo", root / "cache/rustup"
-            with patch.dict(os.environ, CARGO_HOME=str(cargo), RUSTUP_HOME=str(rustup)):
-                env = release.rust_environment("stable")
-            self.assertTrue(cargo.resolve(strict=True).is_dir())
-            self.assertTrue(rustup.resolve(strict=True).is_dir())
-            self.assertEqual(env["RUSTUP_TOOLCHAIN"], "stable")
-            self.assertEqual(env["CARGO_HOME"], str(cargo))
-
-    def test_existing_cache_contents_are_preserved(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            cargo, rustup = root / "cargo", root / "rustup"
-            cargo.mkdir()
-            cached = cargo / "retained-package"
-            cached.write_bytes(b"existing package")
-            with patch.dict(os.environ, CARGO_HOME=str(cargo), RUSTUP_HOME=str(rustup)):
-                release.rust_environment("1.99.1")
-            self.assertEqual(cached.read_bytes(), b"existing package")
-
-
 class NativeBaselineTests(unittest.TestCase):
     def test_cached_baseline_is_rechecked_and_tampering_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -118,87 +33,14 @@ class NativeBaselineTests(unittest.TestCase):
                 fetch.assert_not_called()
 
 
-class EngineManifestTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        self.evidence = self.root / "evidence"
-        self.evidence.mkdir()
-        source = self.root / "source"
-        source.mkdir()
-        (source / "example.rs").write_text("fn main() {}")
-        deps = self.root / "deps/openssl"
-        deps.mkdir(parents=True)
-        (deps / "example.h").write_text("#define EXAMPLE 1")
-        patch_file = self.evidence / "engine.patch"
-        patch_file.write_text("a selected integration patch")
-        recovery = {"base": "e" * 40, "sha256": release.digest(patch_file)}
-        release.save(self.evidence / "recovery-manifest.json", recovery)
-        self.state = {"schema": "codex.gnu-engine-build.v1", "sourceBase": recovery["base"],
-            "patchSha256": recovery["sha256"], "evidence": str(self.evidence), "source": str(source),
-            "dependencies": str(deps.parent), "builderSha256": release.digest(Path(engine_builder.__file__))}
-        for name, key, contents in (
-            ("SOURCES.json", "sourceManifestSha256", engine_builder.files(source)),
-            ("DEPENDENCIES.json", "dependencyManifestSha256", engine_builder.files(deps)),
-            ("DEPENDENCY-INPUTS.json", "dependencyInputsSha256", {}),
-            ("DEPENDENCY-CHECKS.json", "dependencyChecksSha256", {})):
-            path = self.evidence / name
-            release.save(path, contents)
-            self.state[key] = release.digest(path)
-        for key in ("v8Archive", "v8Binding"):
-            path = self.root / key
-            path.write_bytes(b"a pinned V8 input")
-            self.state[key] = str(path)
-            self.state[key + "Sha256"] = release.digest(path)
-
-    def test_builder_accepts_a_manifest_selected_base_without_a_hidden_commit_constant(self):
-        self.assertEqual(engine_builder.validate(self.state), self.evidence)
-
-    def test_selected_base_must_match_its_preserved_manifest(self):
-        self.state["sourceBase"] = "f" * 40
-        with self.assertRaisesRegex(RuntimeError, "build identity"):
-            engine_builder.validate(self.state)
-
-    def test_changed_integration_patch_is_rejected(self):
-        (self.evidence / "engine.patch").write_text("a different patch")
-        with self.assertRaisesRegex(RuntimeError, "build identity"):
-            engine_builder.validate(self.state)
 
 
 class VersionTests(unittest.TestCase):
-    def setUp(self):
-        self.manifest = {"tag": "rust-v1.2.3", "base": "a" * 40, "patch": "engine.patch", "sha256": "b" * 64}
 
-    def test_supported_uses_one_manifest_without_an_additional_version_pin(self):
-        self.assertEqual(release.engine_selection("supported", self.manifest, None), self.manifest)
 
-    def test_explicit_future_version_records_its_resolved_commit(self):
-        seen = []
-        def resolve(tag):
-            seen.append(tag)
-            return "c" * 40
-        selected = release.engine_selection("9.8.7", self.manifest, resolve)
-        self.assertEqual(seen, ["rust-v9.8.7"])
-        self.assertEqual(selected["base"], "c" * 40)
-        self.assertEqual(selected["tag"], "rust-v9.8.7")
-        self.assertEqual(selected["sha256"], self.manifest["sha256"])
-        self.assertEqual(self.manifest["base"], "a" * 40)
 
-    def test_latest_is_resolved_and_frozen_before_building(self):
-        def resolve(value):
-            return "rust-v9.8.7" if value == "latest" else "c" * 40
-        selected = release.engine_selection("latest", self.manifest, resolve)
-        self.assertEqual((selected["tag"], selected["base"]), ("rust-v9.8.7", "c" * 40))
 
-    def test_unresolvable_version_never_falls_back_to_an_old_backend(self):
-        with self.assertRaisesRegex(ValueError, "one commit"):
-            release.engine_selection("9.8.7", self.manifest, lambda _: "")
 
-    def test_shell_expressions_and_arbitrary_refs_are_rejected(self):
-        for value in ("9.8.7;echo pwn", "$(id)", "main", "--upload-pack=x", "9.8.7\nother"):
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                release.engine_selection(value, self.manifest, lambda _: "c" * 40)
 
     def test_desktop_selector_requires_an_indexed_version(self):
         index = b"Package: chatgpt\nArchitecture: arm64\nVersion: 9.8.7\nFilename: pool/chatgpt.deb\n"
@@ -213,86 +55,6 @@ class VersionTests(unittest.TestCase):
                 release.select_client(index, "latest")
 
 
-class FullImageTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        patched = patch.object(candidate, "ROOT", self.root)
-        patched.start()
-        self.addCleanup(patched.stop)
-        self.phone = self.root / "phone/phone-runtime"
-        self.phone.mkdir(parents=True)
-        (self.phone / "codex-phone-rootfs.tar.gz").write_bytes(b"archive bytes" * 1024)
-        inventory = b'{"format":"codex.phone-image.v1","files":[]}'
-        (self.phone / "inventory.json").write_bytes(inventory)
-        self.release = {"format": "codex.phone-image.v1", "archive": "codex-phone-rootfs.tar.gz",
-            "accountIncluded": False, "keyringIncluded": False, "inventoryBytes": len(inventory),
-            "inventorySha256": hashlib.sha256(inventory).hexdigest(),
-            "spec": {"compressedBytes": (self.phone / "codex-phone-rootfs.tar.gz").stat().st_size,
-                     "sha256": candidate.digest_file(self.phone / "codex-phone-rootfs.tar.gz")}}
-        self.write_release()
-        self.args = argparse.Namespace(phone_image_assets=self.phone.parent)
-
-    def write_release(self):
-        (self.phone / "release.json").write_text(json.dumps(self.release))
-
-    def test_actual_apk_carries_the_exact_selected_image(self):
-        auxiliary = candidate.auxiliary_inputs(self.args)
-        apk = self.root / "full.apk"
-        with ZipFile(apk, "w", compression=ZIP_STORED) as zipped:
-            for path in self.phone.iterdir():
-                name = "codex-phone-rootfs.tgz" if path.name.endswith("tar.gz") else path.name
-                zipped.write(path, "assets/phone-runtime/" + name)
-        candidate.verify_auxiliary_apk(apk, auxiliary)
-        # A different archive with the same filename must be rejected.
-        with ZipFile(apk, "w") as zipped:
-            for path in self.phone.iterdir():
-                name = "codex-phone-rootfs.tgz" if path.name.endswith("tar.gz") else path.name
-                zipped.writestr("assets/phone-runtime/" + name,
-                    b"tampered" if path.name.endswith("tar.gz") else path.read_bytes())
-        with self.assertRaisesRegex(ValueError, "Packaged phone image"):
-            candidate.verify_auxiliary_apk(apk, auxiliary)
-
-    def test_agp_expanded_archive_cannot_pass_full_apk_verification(self):
-        auxiliary = candidate.auxiliary_inputs(self.args)
-        apk = self.root / "expanded.apk"
-        with ZipFile(apk, "w") as zipped:
-            for path in self.phone.iterdir():
-                name = "codex-phone-rootfs.tar" if path.name.endswith("tar.gz") else path.name
-                zipped.write(path, "assets/phone-runtime/" + name)
-        with self.assertRaisesRegex(ValueError, "Packaged phone image is missing"):
-            candidate.verify_auxiliary_apk(apk, auxiliary)
-
-    def test_changed_archive_is_rejected_before_gradle(self):
-        (self.phone / "codex-phone-rootfs.tar.gz").write_bytes(b"tampered")
-        with self.assertRaisesRegex(ValueError, "trusted descriptor"):
-            candidate.auxiliary_inputs(self.args)
-
-    def test_changed_inventory_is_rejected_before_gradle(self):
-        (self.phone / "inventory.json").write_bytes(b"tampered")
-        with self.assertRaisesRegex(ValueError, "trusted descriptor"):
-            candidate.auxiliary_inputs(self.args)
-
-    def test_account_keyring_and_uninventoried_inputs_are_rejected(self):
-        for field in ("accountIncluded", "keyringIncluded"):
-            self.release[field] = True
-            self.write_release()
-            with self.assertRaisesRegex(ValueError, "trusted descriptor"):
-                candidate.auxiliary_inputs(self.args)
-            self.release[field] = False
-        self.write_release()
-        (self.phone / "auth.json").write_text("{}")
-        with self.assertRaisesRegex(ValueError, "only"):
-            candidate.auxiliary_inputs(self.args)
-
-    def test_android_version_fields_do_not_accept_shell_or_invalid_codes(self):
-        for code in (0, -1, 2100000001):
-            with self.assertRaises(ValueError):
-                candidate.auxiliary_inputs(argparse.Namespace(version_code=code))
-        for name in ("bad\nname", "$(id)", "name with spaces"):
-            with self.assertRaises(ValueError):
-                candidate.auxiliary_inputs(argparse.Namespace(version_name=name))
 
 
 class PublicationTests(unittest.TestCase):
@@ -307,7 +69,7 @@ class PublicationTests(unittest.TestCase):
         (self.work / "release/full.apk").write_bytes(b"A" * 1234)
         self.value = {"releaseTag": "v123", "sourceCommit": "c" * 40, "apk": "full.apk",
             "apkBytes": 1234, "apkSha256": release.digest(self.work / "release/full.apk"), "description": self.description,
-            "desktopVersion": "9.8.7", "engine": {"tag": "rust-v9.8.7"}}
+            "desktopVersion": "9.8.7", "termux": {"version": "9.8.7"}}
         (self.work / "release/build-info.json").write_text(json.dumps(self.value))
         (self.work / "release/SHA256SUMS").write_text(self.value["apkSha256"] + "  full.apk\n")
         self.env = patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": "owner/repo",
@@ -405,7 +167,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(self.remote["body"], self.description)
         self.assertEqual(set(self.uploads), {"full.apk", "build-info.json", "SHA256SUMS"})
         summary = (self.work / "step-summary.md").read_text()
-        self.assertIn("Desktop: 9.8.7; backend: rust-v9.8.7", summary)
+        self.assertIn("Desktop: 9.8.7; backend: 9.8.7", summary)
 
     def test_missing_draft_never_publishes_via_a_by_tag_lookup(self):
         with patch.object(release, "command"):

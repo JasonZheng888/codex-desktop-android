@@ -1,174 +1,42 @@
-# Build and validate Codex
+# 构建 Android APK
 
-This repository contains source for the OnePlus 13 development build. Building
-the APK requires prepared native libraries and an executor package. A first
-installation also needs a Debian runtime and the separately acquired desktop
-client. The [candidate builder](build-candidate.md) packages updates from
-explicit inputs. See [device compatibility](compatibility.md) for what has
-been tested.
+在 Linux 或 WSL 的 Linux 文件系统构建。需要 Python 3.12 及以上、Java 21、Android SDK 37、Build Tools 36.0.0、NDK 29.0.14206865、CMake 3.22.1 和 Gradle 9.7.1。源码不含桌面客户端、完整 Debian 归档、已编译原生库或签名私钥。
 
-## Start with the source checks
+## 准备内嵌 Termux
 
-Clone the repository normally. `vendor/` contains source trees, not Git submodules;
-there is no recursive submodule initialization step.
+在仓库根执行：
 
-```sh
-python3 -m venv work/host-venv
-work/host-venv/bin/python -m pip install -r tools/ci/requirements-host.txt
-work/host-venv/bin/python tools/ci/check-source-integrity.py
-work/host-venv/bin/python -m compileall -q runtime tools config tests
-work/host-venv/bin/python tools/ci/run-host-tests.py
+```bash
+python3 -B tools/termux/download_runtime.py --lock runtime/termux/packages.lock.json --cache work/termux-debs
+python3 -B tools/termux/package_runtime.py --lock runtime/termux/packages.lock.json --cache work/termux-debs --output work/termux-assets
 ```
 
-Use Linux with Python 3.12 and an ordinary, nonroot account for these host suites.
-They exercise real archive handling, filesystem checks, protocol behavior and
-offline input ordering. The runner selects named suites, reports their collection
-counts and rejects empty collections. Some rootfs cases require root, a static
-compiler or WSL/Windows fixtures and explicitly skip when unavailable. Separate native and Android tests
-need their own compiled fixtures or a device; the host job does not run them.
+下载器严格使用锁文件中的版本、大小与 SHA-256。更新 CLI 时应重新审查 Termux 索引与完整依赖闭包，再更新锁文件；不要修改锁文件的哈希以接受一个未知下载。
 
-`tools/workstation/check-android-source.sh` accepts the
-checkout and an explicit reviewed runtime JNI directory, then compiles app/test
-Java and Kotlin classes without APK packaging or signing. The backend-only
-`build-engine.sh` uses the separate Linux source tree and Cargo cache.
+## 准备桌面资源
 
-## Android toolchain
+原生输入分为五个 Debian/PRoot 库和 `libXlorie.so`。可以从源码构建，或用 [recover-apk-inputs.py](../tools/workstation/recover-apk-inputs.py) 从显式指定且哈希、签名匹配的已发布 APK 恢复这六个原生库。该工具不提取旧执行器、账号或手机数据。
 
-The checked-in build configuration currently selects:
+完整镜像由 [build-phone-image.py](../tools/install/build-phone-image.py) 从 Debian 基础归档、Mesa 归档和经过签名索引认证的官方桌面包组装。它生成 `phone-runtime` 和 `desktop-client` 资源。桌面资源更新也可用 [desktop_payload.py](../tools/termux/desktop_payload.py) 从干净的 `usr/lib/chatgpt` 目录生成。不要使用已登录的手机文件系统打包。
 
-| Input | Version or requirement |
-| --- | --- |
-| Java | JDK 21 for the existing build workflow; Java source compatibility 17 |
-| Gradle | 9.7.1 used by the development workflow; no root Gradle wrapper included |
-| Android Gradle Plugin | 9.3.1 |
-| Android SDK | Compile/target API 37; minimum API 30 |
-| Android NDK | 29.0.14206865 (r29) |
-| CMake | 3.22.1 for the Android Gradle build |
-| Target ABI | `arm64-v8a` |
-| Native build host | Linux x86_64; WSL Ubuntu 24.04 used during development |
+完整自动组装见 [手动 Actions 构建](manual-release.md)。桌面来源和各输入哈希保存在构建计划及组件清单中。
 
-Set `JAVA_HOME` and configure the Android SDK using `ANDROID_HOME` or the ignored
-`android/local.properties`. Install Gradle on your build host. Keep Linux NDK and
-native compilation directories on a filesystem with case-sensitive POSIX
-semantics; ordinary Windows paths cannot represent all NDK header names correctly.
+## 编译与签名
 
-## Prepare the native inputs
+`version.properties` 是版本的唯一来源。`major.minor.patch.build` 对应主版本、次版本、修订、构建，例如 `1.0.0.1`；Android `versionCode` 独立递增，这次为 99。增加构建号时也必须增加 versionCode，不能重置为 1。
 
-1. **PRoot, loaders and support libraries.** Read the
-   [native runtime recipe](../tools/install/native/README.md). It verifies the NDK
-   archive, fetches the exact PRoot upstream commit into a new build directory,
-   applies the published patches and produces five reviewed library candidates.
-   It does not populate `android/native/runtime` or install anything on a phone.
-2. **Embedded X11.** [build-x11.sh](../tools/gpu/build-x11.sh) snapshots the actual
-   vendored sources and records hashes. The vendor tree already includes Codex
-   changes. Its patch checks run on the snapshot and avoid applying changes twice.
-   The default Gradle configuration expects a prepared library under
-   `android/native/x11/arm64-v8a`; `-PbuildX11FromSource` selects the upstream CMake
-   build instead.
-3. **Native executor.** Prepare and qualify a package containing `assets/` and
-   `jniLibs/`, following the source recipes under `tools/executor/`. The
-   [package contract](../config/android/executor-package.json) requires source,
-   deployment, qualification and evidence manifests. The APK verifier validates
-   the selected payload against those inventories. A directory of arbitrary
-   libraries is insufficient.
-4. **Guest runtime and client.** The rootfs, guest bundle and inactive integration
-   tools under `tools/install/` prepare separate artifacts. The official client
-   must be obtained from its authorized upstream source and integrated with the
-   matching version of the adapter. No user profile or authenticated image belongs
-   in a public build artifact.
-5. **Codex backend.** Restore the pinned `rust-v0.174.0` source and Android
-   integration patch, then build and stage the GNU ARM64 app-server and matching
-   Code Mode host together. [Engine manifest](../recovery/engine/manifest.json) ·
-   [GNU engine build recipe](../tools/executor/gnu-engine-build.md)
-
-For the native recipes, explicitly set `ANDROID_NDK_HOME` and
-`CODEX_NDK_ARCHIVE` to your Linux NDK installation and verified archive. Some
-historical diagnostic scripts still carry local staging assumptions. The complete
-package preparation sequence has **not been qualified from a clean public clone**.
-Two gaps remain in the inactive integration path. The Python guest bundle includes the native Codex
-launcher, while the Android inactive-integration v2 reader still uses its older
-exact file list; and the experimental audio bridge requires guest PulseAudio
-setup that the source bundle does not yet assemble. The guest launcher's mandatory
-client preflight also needs its adapter in the versioned fresh bundle; the update
-APK delivers that pair together. These need versioned format
-integration and package/device verification before a fresh-install APK release.
-
-## Compile or package
-
-The maintained candidate builder accepts all native/toolchain inputs explicitly,
-checks their inventories and signing identity, and runs app/transport tests before
-exposing an APK. Use the [candidate recipe](build-candidate.md) for that path.
-
-After the native runtime inputs have been prepared, Android source checks use the
-normal Gradle tasks from `android/`, for example:
-
-```sh
-gradle --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest
+```bash
+export ANDROID_HOME=/absolute/path/android-sdk
+export JAVA_HOME=/absolute/path/jdk-21
+export CODEX_SIGNING_KEYSTORE=/absolute/private/path/original.keystore
+export CODEX_SIGNING_CERT_SHA256=39d204ce0a7ee777f4aa0aab5085d6669e1dc744463912f31509eafea74b0d31
+python3 -B tools/termux/build_apk.py   --runtime-jni work/native/runtime --x11-jni work/native/x11   --termux-assets work/termux-assets --desktop-assets work/phone-image/assets   --phone-image-assets work/phone-image/assets --full   --sdk "$ANDROID_HOME" --gradle /absolute/path/gradle   --certificate-sha256 "$CODEX_SIGNING_CERT_SHA256" --output work/candidate
 ```
 
-The `preBuild` check requires exactly the expected five runtime libraries even for
-these Android tasks. Building an APK additionally requires both explicit executor
-inputs:
+密码和别名使用 `CODEX_SIGNING_STORE_PASSWORD`、`CODEX_SIGNING_KEY_PASSWORD` 和 `CODEX_SIGNING_KEY_ALIAS` 环境变量。上面的证书指纹是原发行版身份；自行签名构建应传入自己的证书指纹，并使用独立安装环境。没有原私钥就不能覆盖原发行版。
 
-```sh
-gradle --no-daemon \
-  -PcodexExecutorAssets=/absolute/path/to/reviewed-package/assets \
-  -PcodexExecutorJni=/absolute/path/to/reviewed-package/jniLibs \
-  -PcodexRequireExecutor=true \
-  :app:assembleDebug
-```
+升级包省略 `--full`，并提供含 `desktop-client/client.tgz` 的桌面资源。完整包只在 Debian 镜像中存一份桌面，不重复加入桌面归档。两者均携带内嵌 Termux。
 
-These are build interfaces, not a verified end-to-end fresh-install recipe. The
-packaging check deliberately refuses an APK with the executor omitted: such an
-update can lose project access and produce `EACCES` in new conversations.
+构建器运行 Java/Kotlin 单元测试、签名检查、16 KiB 对齐检查和 APK 资源绑定检查，输出 APK 与 `build-report.json`。这些主机检查不等于真机启动或模型任务验收。
 
-`tools/runtime/build-production-candidate.py` retains the original maintainer
-workflow: it selects a dated output tree, fixed Windows JDK/Gradle locations and
-an already frozen transport. It is not the portable contributor entry point.
-Use its verification logic as a reference when preparing a new package, and
-retain the complete build and source evidence for any candidate.
-
-## Signing and private keyring import
-
-Public builds use Android Gradle Plugin's normal local debug keystore by default.
-Your key will differ from another installation's key; Android only accepts an
-in-place update signed with that installation's original identity. Do not remove
-an existing installation merely to bypass this check: its private workspace may
-contain user data.
-
-To sign a debug candidate with an explicitly supplied existing key, set
-`CODEX_SIGNING_KEYSTORE`. Optional environment variables are
-`CODEX_SIGNING_STORE_PASSWORD`, `CODEX_SIGNING_KEY_ALIAS` and
-`CODEX_SIGNING_KEY_PASSWORD`. The defaults are Android's standard debug key
-values. Set `CODEX_SIGNING_CERT_SHA256` to enforce the expected certificate
-fingerprint for an update. No public build searches the maintainer's private
-storage, and no keystore belongs in this repository.
-
-The development-only `tools/provision-keyring.py` requires both `--serial` and
-`--secret-file`. It stages an existing credential through private stdin for
-Android Keystore import, without printing the credential. This is a migration
-tool, not a normal-user setup step.
-
-## Prepare the phone image for first launch
-
-The OnePlus 13 first-install image is prepared separately from the APK. The
-image builder takes the pinned Debian and Mesa inputs, completed GNU engine
-build state and signed OpenAI package inputs for Linux ARM64 client
-`26.1123.101703`. Its paired app/webview archives require the matching reviewed
-adapter; keep the acquired client files unmodified when preparing the payload.
-Use the inputs documented by the
-[image builder](../tools/install/build-phone-image.py).
-
-The builder produces `codex-phone-rootfs.tar.gz` and an `assets/phone-runtime`
-descriptor and inventory. Pass the parent `assets/` directory with
-`-PcodexPhoneImageAssets=...` during APK assembly. Complete APKs embed the image;
-first installation and payload updates rely on Android's APK signature instead
-of repeating the compressed archive's SHA-256 and byte-count checks. Gzip/tar
-format, extraction paths, payload limits and runtime inventory checks remain.
-For development APKs without the image, place the matching archive in the public
-`Download` directory and grant all-files access; this external source still
-requires the size and SHA-256 in the APK's descriptor. Installation uses staging
-and preserves an existing `files/debian`.
-
-Validate launch, login, local command execution, independent sessions and
-intentional stop on the device after installation. [Device validation checklist](compatibility.md#设备验收)
+[测试](../tests/README.md) · [架构](architecture.md)

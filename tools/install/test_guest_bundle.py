@@ -58,17 +58,12 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(manifest["format"], "codex.guest-integration.v1")
         self.assertEqual(len(manifest["files"]), len(BUNDLE.SOURCES))
 
-    def test_real_bundle_retains_context_generator_manifest_and_startup_hook(self):
+    def test_real_bundle_retains_termux_bridge_and_no_executor(self):
         data = BUNDLE.build()
         files = BUNDLE.verify(data, hashlib.sha256(data).hexdigest())
-        context = json.loads(files["payload/usr/local/share/codex/agent-environment.v1.json"])
-        self.assertEqual(context["schema"], "codex.agent-environment.v1")
-        self.assertFalse(context["clientHost"]["androidRoot"])
-        session = files["payload/usr/local/bin/codex-session"]
-        self.assertIn(b"/usr/local/lib/codex/codex_agent_context.py", session)
-        self.assertLess(session.index(b"codex_agent_context.py"), session.index(b'"$client_launcher" "${client_compat_args[@]}"'))
-        self.assertIn(b"--clear-global-instructions-once", session)
-        self.assertIn("payload/usr/local/lib/codex/codex_agent_context.py", files)
+        self.assertIn("payload/usr/local/bin/codex-termux", files)
+        self.assertNotIn("payload/usr/local/bin/codex-native", files)
+        self.assertNotIn(b"codex_agent_context", files["payload/usr/local/bin/codex-session"])
         self.assertNotIn("payload/home/codex/.codex/AGENTS.md", files)
 
     def test_never_sweeps_private_or_binary_inputs(self):

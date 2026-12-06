@@ -14,7 +14,6 @@ mkdir -p "$JAVA_HOME"
 rsync -aL --no-owner --no-group --exclude docs --exclude src.zip "$system_java/" "$JAVA_HOME/"
 export PATH="$JAVA_HOME/bin:$PATH"
 export GRADLE_USER_HOME="$task_root/gradle-home"
-export RUSTUP_TOOLCHAIN=1.99.1
 test -f "$source_root/android/app/build.gradle"
 test -x "$JAVA_HOME/bin/java"
 command -v rsync >/dev/null
@@ -51,6 +50,4 @@ if [[ ! -f "$task_root/gradle/gradle-9.7.1/bin/gradle" ]]; then
 fi
 printf 'Source: %s\nSDK: %s\nGradle cache: %s\n' "$destination" "$sdk" "$GRADLE_USER_HOME"
 java -version
-"$HOME/.cargo/bin/rustc" --version
-"$HOME/.cargo/bin/rustup" target list --installed --toolchain 1.99.1
 bash "$task_root/gradle/gradle-9.7.1/bin/gradle" --version

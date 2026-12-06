@@ -16,9 +16,9 @@ public final class RuntimeRecoveryStore {
     public RuntimeRecoveryStore(Context context) throws Exception {
         file = new AtomicFile(new File(context.getFilesDir(), "runtime-user-intent.json"));
         // The ordinary Android app cannot rely on proc sysctl visibility.
-        // Reuse the same default-free provider epoch admitted by native startup.
+        // Read Android's epoch directly; backend transport owns no boot admission protocol.
         bootId = "android.provider.Settings.Global.BOOT_COUNT:"
-                + com.ai.codex.shizukuexec.AndroidBootEpoch.capture(context).getInt("bootCount");
+                + android.provider.Settings.Global.getInt(context.getContentResolver(), android.provider.Settings.Global.BOOT_COUNT);
     }
 
     public RuntimeRecoveryPolicy load() throws Exception {

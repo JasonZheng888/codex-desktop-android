@@ -16,7 +16,7 @@ class GuestSourceTests(unittest.TestCase):
             root = Path(temporary)
             builder.install_guest_sources(root)
             for name in (
-                "usr/local/bin/codex-session", "usr/local/bin/codex-native",
+                "usr/local/bin/codex-session", "usr/local/bin/codex-termux",
                 "usr/local/lib/codex/codex_phone_profile.py", "usr/local/lib/codex/install_phone_mcp.py",
                 "usr/local/lib/codex/codex_native_dialogs.py", "usr/local/lib/codex/codex-phone-dialogs.css",
                 "usr/local/lib/codex/install-workspace-provider.py", "usr/local/lib/codex/codex-workspace-provider.cjs",

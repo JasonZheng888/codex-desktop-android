@@ -131,25 +131,18 @@ async function validate(root, { execute = false } = {}) {
 
 function nativeInstructions(paths, options, original) {
   if (!selected()) return original(paths, options);
-  const toolsDirectory = process.env.CODEX_TOOLS_DIR;
-  if (typeof toolsDirectory !== 'string' || !/^\/data\/(?:data|user\/\d+)\/com\.ai\.codex\/files\/codex-tools$/.test(toolsDirectory))
-    throw Error('Codex Android application identity is unavailable');
-  const config = JSON.parse(fs.readFileSync(path.join(toolsDirectory, 'installation.json'), 'utf8'));
-  if (config.uid !== Number(process.env.CODEX_IME_UID)) throw Error('Codex dependency identity differs');
-  const physical = guest => guest.startsWith(config.filesDir + '/') ? guest :
-    path.join(config.filesDir, 'debian', guest);
-  const bin = path.join(config.filesDir, 'codex-tools/bin');
-  return original({ ...paths, nodePath: path.join(bin, 'workspace-node'),
-    pythonPath: path.join(bin, 'workspace-python3'), pnpmPath: path.join(bin, 'pnpm'),
-    gitPath: path.join(bin, 'git'), nodeModulesPath: physical(paths.nodeModulesPath),
-    pythonLibrariesPath: physical(paths.pythonLibrariesPath), overrideBinPath: bin, fallbackBinPath: bin }, options) +
-    '\n\nProvider: ' + (options?.bundleVersion?.startsWith('Codex-ARM64-') ?
-      'Codex Linux ARM64 compatibility distribution; portable OpenAI libraries with real ARM64 engines and native modules. ' :
-      'OpenAI Linux ARM64 bundle, acquired from the configured official source and execution-checked on Codex. ') +
-    'The executable launchers enter the app-private Debian environment under the ordinary Android application UID. ' +
-    'Use the physical task directory as cwd. The default Python command remains Android Python; use workspace-python3 for these bundled libraries. ' +
-    'LibreOffice, Poppler and image conversion tools are also in the launcher directory. ' +
-    'These dependency launchers use the ordinary app UID. Device Root operations use the separately authorized Android device bridge.';
+  if (process.env.CODEX_TERMUX === '1') {
+    const prefix = process.env.CODEX_TERMUX_PREFIX;
+    if (typeof prefix !== 'string' || !prefix.startsWith('/data/') || !prefix.endsWith('/usr'))
+      throw Error('The embedded Termux prefix is unavailable');
+    return 'Project commands run in the embedded Android Termux environment under the ordinary application UID. ' +
+      `Shell: ${prefix}/bin/bash. Node.js: ${prefix}/bin/node. Python: ${prefix}/bin/python3. ` +
+      `Git: ${prefix}/bin/git. Search: ${prefix}/bin/rg. ` +
+      'Use the physical project directory as cwd. Debian hosts the desktop interface only; ' +
+      'desktop Linux dependency bundles do not describe the Android command runtime. ' +
+      'Use Android-compatible packages for native dependencies. Device Root operations use the separately authorized Android bridge.';
+  }
+  return original(paths, options);
 }
 
 function integrate(original) {
@@ -195,52 +188,6 @@ function integrate(original) {
       catch (error) { return { ...result, installed: false, instructions: null, problems: [error.message] }; }
     },
     instructions: (paths, options) => nativeInstructions(paths, options, original.instructions)
-  };
-}
-
-// The reviewed clients probe network requirements/configuration before
-// creating its task connection. That short-lived probe must not acquire and
-// close the task executor's one-shot native bootstrap. Only that fixed probe
-// function receives this adapter (26.1016: Qc; 26.1021: xl, the dedicated
-// --print-startup-config runner); ordinary task transports are unchanged.
-function integrateNetworkProbe(original, runtime = {}) {
-  const platform = runtime.platform ?? process.platform;
-  const arch = runtime.arch ?? process.arch;
-  const verifyExecutable = runtime.verifyExecutable ?? (filename => {
-    if (!fs.lstatSync(filename).isFile()) throw Error('Official configuration probe is not a regular executable');
-    fs.accessSync(filename, fs.constants.X_OK);
-  });
-  return function (options, ...args) {
-    const env = options?.env;
-    if (platform !== 'linux' || !['arm64', 'aarch64'].includes(arch) ||
-        env?.CODEX_PHONE_CLIENT_COMPAT !== '1' || !env.CODEX_NATIVE_BOOTSTRAP ||
-        options.executablePath !== '/usr/local/bin/codex-native') {
-      return original.call(this, options, ...args);
-    }
-    if (options.spawnCommand != null || options.spawnArgs != null || options.wslDistro != null)
-      throw Error('Unsupported startup configuration probe transport');
-    const desktop = env.CODEX_PHONE_DESKTOP_DIR;
-    if (desktop !== undefined && desktop !== '/usr/lib/chatgpt' &&
-        !/^\/usr\/local\/lib\/codex\/desktops\/[0-9]{2}\.[0-9]{4}\.[0-9]{4,6}-[a-f0-9]{16}$/.test(desktop))
-      throw Error('Invalid installed desktop directory');
-    const executablePath = path.posix.join(desktop ?? '/usr/lib/chatgpt', 'resources/codex');
-    verifyExecutable(executablePath);
-    // Preserve the real CLI options, configuration layers, auth policy and
-    // environment. The bundled official program has no Codex native-session
-    // extension. The original probe reads startup configuration/requirements
-    // and optionally performs its existing policy-directed sign-out.
-    return original.call(this, { ...options, executablePath }, ...args);
-  };
-}
-
-// 26.1103 resolves a launch specification before its dedicated startup runner.
-// Adapt only the fixed print-config probe after the official resolver succeeds.
-function integrateStartupTransportResolver(original, runtime = {}) {
-  const selectProbe = integrateNetworkProbe(value => value, runtime);
-  return async function (options, ...args) {
-    const result = await original.call(this, options, ...args);
-    if (!result || options?.startupCommand?.args?.[0] !== '--print-startup-config') return result;
-    return selectProbe(result);
   };
 }
 
@@ -324,4 +271,4 @@ if (process.versions.electron && process.type === 'browser' && process.env.CODEX
   installPhoneFullscreen(require('electron'));
 }
 
-module.exports = { integrate, integrateNetworkProbe, integrateStartupTransportResolver, installPhoneFullscreen, phoneWindowMode, readConfig, manifest, copyArchive, validate, officialUrl };
+module.exports = { integrate, installPhoneFullscreen, phoneWindowMode, readConfig, manifest, copyArchive, validate, officialUrl };

@@ -1,28 +1,40 @@
-# 架构
+# 运行架构
 
-Codex Android 将 Linux ARM64 桌面客户端、本地命令执行和 Android 手机操控集成在同一个应用中。桌面渲染、文件访问和命令在手机上执行，模型推理由在线服务完成。
+从 1.0.0.1 开始，一个 APK 包含 Android 宿主、内嵌 Termux 命令环境，以及运行桌面前端的 Debian 环境。
 
-| 层 | 职责 | 源码入口 |
-| --- | --- | --- |
-| Android 宿主 | 管理显示、触摸、输入法和前台运行服务，负责启动、停止与故障恢复 | [Android 应用](../android/app) |
-| Linux 桌面 | PRoot 提供 Debian 用户空间，内嵌 Termux:X11 显示桌面，Mesa 提供图形支持 | [来宾启动脚本](../runtime/guest/codex-session.sh) |
-| 本地后端 | GNU ARM64 的 Codex app-server 管理会话，Android 原生执行器处理命令、PTY 和项目文件 | [后端补丁](../recovery/engine) · [执行器构建](../tools/executor) |
-| 手机操控 | phone MCP 通过 Android 无障碍操控前台。设备命令等 Android 能力使用独立的授权和策略 | [手机操控](phone-mcp-dshgo-port.md) · [设备命令策略](device-command-policy.md) |
+```mermaid
+flowchart LR
+    A[Android 界面与生命周期] --> B[PRoot / Debian / Electron 桌面]
+    B --> C[stdio 中继]
+    C --> D[Android 同 UID 的 Termux CLI]
+    D --> E[Termux Bash、Node、Python、Git]
+    D --> F[Android MCP / 手机操控]
+```
 
-## 客户端与运行时
+## 前端与后端
 
-应用 ID 为 `com.ai.codex`。当前源码适配 Linux ARM64 桌面客户端 `26.1123.101703` 和 Codex 后端 `0.174.0`。桌面更新从上游单独获取，通过已签名的本地候选 APK 安装至独立的版本目录；app/webview 两个归档按对应指纹审核后适配。GNU app-server 与 Code Mode host 成对构建。该组合仍需按实际候选 APK 做真机验证。 [后端清单](../recovery/engine/manifest.json) · [构建指南](build.md)
+Debian 负责 Linux ARM64 桌面、X11、图形、输入法、钥匙串和文件选择器。项目命令交给 Termux 版 Codex CLI 的 `app-server`，由它处理工具协议、进程、PTY、配置和审批。Android 宿主不再维护另一套文件/进程执行协议，不再编译或修改 Codex Rust 源码。
 
-一加 13 配置允许直板机直接显示桌面，首次桌面缩放为 150%。客户端可以自行调整缩放，主窗口启动时请求 F11 全屏。关闭显示窗口和停止 Linux 会话是两个操作，显式停止由运行服务负责处理。 [设备配置](../android/app/src/main/res/values/codex_device_profile.xml) · [兼容性](compatibility.md)
+Termux 后端是 Termux 社区发行版，并非未经修改的 OpenAI 官方二进制。本项目从锁定的 Termux 包获取 CLI 和依赖，只迁移包中的安装前缀，不添加 CLI 逻辑补丁。包清单及下载 SHA-256 在 [packages.lock.json](../runtime/termux/packages.lock.json)。
 
-PRoot 使用 Android 的内核和应用 UID。应用私有 Debian 环境的 GNOME 密钥环与 Android Keystore 配合。共享存储需由用户授予 Android 的「所有文件访问」权限，默认共享项目目录是 `/sdcard/codex/Projects`。未授权时使用应用私有项目目录。 [Android 权限说明](device-command-policy.md)
+桌面仍使用指纹限定的 ASAR 适配，包括 Android 窗口、输入和已知客户端兼容修复。原始 ASAR 保留，未知版本会拒绝自动套用；不能把适配后的前端称为“完全原版”。
 
-## 执行边界
+## 目录和升级
 
-Android 应用 UID 是主要的系统隔离边界。PRoot 和桌面兼容参数不提供等同于桌面 Linux 的命名空间隔离。一加 13 测试机没有 Landlock，普通 UID 配置可运行对应的项目任务，要求不可用沙箱的请求仍应被拒绝。设备 Root 能力是另一条经用户授权的通道。 [安全说明](../SECURITY.md) · [实机范围](compatibility.md)
+主用户的 Termux 根为应用私有目录 `/data/data/com.ai.codex/env`，程序位于 `env/usr`。原包前缀 `/data/data/com.termux/files` 与目标前缀长度一致，因此替换不会移动 ELF 内部偏移。多用户安装按实际应用目录计算前缀；这些路径不是对其他应用开放的共享目录。
 
-Android 仍可因系统资源策略回收 Linux 子进程。前台服务与恢复机制可以帮助重启会话，已中断的命令需要检查实际结果。开发和运行测试分别见 [测试指南](../tests/README.md)。
+现有 `files/debian/home/<用户>/.codex` 继续作为 `CODEX_HOME`。宿主传入稳定的物理路径，并将应用文件目录绑定到 Debian，使前后端看到相同配置和项目。不会自动删除旧环境、账号、项目或对话。DocumentsProvider 的逻辑 `.codex` 授权入口继续保留。
 
-## 源码目录
+安装收据 `files/termux-runtime-installed.json` 记录包清单、源资源与目标前缀。资源版本变化会重新安装内嵌程序；用户配置目录位于程序树外。APT 扩展包先通过上游认证，再用安装前缀钩子重定位；相关记录保存在 Termux 的 `usr/var/log/codex-package-relocations.jsonl`。
 
-Android 宿主在 `android/`，来宾启动和输入桥在 `runtime/guest/`，MCP 插件在 `plugins/`。构建与诊断工具在 `tools/`，上游源码和声明在 `vendor/` 与 `third-party/`。本地构建产物、签名材料和用户数据留在仓库之外或 Git 忽略的目录中。
+## 中继与生命周期
+
+[cli_bridge.py](../tools/termux/cli_bridge.py) 在 Debian 内提供 `codex-termux` 入口。它通过抽象 Unix socket 连接 Android 宿主。宿主验证同 UID 对端及本次启动 token，只启动内嵌 CLI，以有界二进制帧转发标准输入、输出、错误和退出码。它不解析或修改 Codex 工具请求，也不替换审批结果。
+
+Root/Shizuku/ADB 是另行授权的 Android 设备能力，不是项目命令运行时的 UID。Termux CLI 按其 Android 发行版能力处理沙箱；不能把 Android 应用 UID 隔离等同于 Linux Landlock。
+
+清理删除了旧 Python 执行器、Rust 补丁、专用执行 JNI、相关探针和构建入口。PRoot、X11、安装恢复、手机操控、图形和输入法仍有实际用途。
+
+[构建](build.md) · [验证范围](compatibility.md) · [版本规则](../version.properties)
+
+实测边界：Termux CLI 0.174.0 在该 Android 测试机的 `command/exec` 接口中接受 `readOnly`/`workspaceWrite`，但仍可写入应用 UID 可访问的其他路径。这些策略名称不能作为文件隔离已生效的证明；审批模式与此不同，仍须单独验收。

@@ -1,76 +1,26 @@
-# Development checks
+# 回归验证
 
-Keep regression tests with the code they protect. They cover input, credentials,
-installation, files, process ownership and recovery; they are not application
-features or generated build output. Retired one-off inspection scripts are not
-part of the maintained test suite.
+在 Linux/WSL 的 Linux 文件系统执行：
 
-## Linux host tests — the CI entry point
-
-Run from the repository root with Python 3.12 and an ordinary nonroot Linux
-account. Windows contributors can use Python inside WSL.
-
-```sh
-python3 -m venv work/host-venv
-work/host-venv/bin/python -m pip install -r tools/ci/requirements-host.txt
-work/host-venv/bin/python tools/ci/run-host-tests.py
+```bash
+python3 -B tools/ci/check-source-integrity.py
+python3 -B tools/ci/run-host-tests.py
 ```
 
-The runner selects 26 suites, prints the actual collection count for each and
-rejects empty collections. Each suite runs in a fresh process to isolate local
-imports. To run one suite:
+主机测试需要 Python 3.12 及以上、Node.js，输入法测试需要 `websockets`。各套件在独立进程运行，覆盖钥匙串、输入法、折叠屏、安装事务、桌面 ASAR 适配、MCP 配置、Termux 前缀迁移、stdio 中继和 Release 组件/发布保护。部分安装宿主测试还需要 `sudo` 和特定系统工具；跳过项应按实际输出记录。
 
-```sh
-work/host-venv/bin/python tools/ci/run-host-tests.py --suite tests/test_codex_ime.py
+Android 单元测试使用构建指南中的原生输入：
+
+```bash
+gradle -p android -PcodexRuntimeJni=/absolute/native/runtime   -PcodexX11Jni=/absolute/native/x11   -PcodexTermuxAssets=/absolute/termux-assets :app:testDebugUnitTest
 ```
 
-These checks exercise archive integrity, client installation, keyring and IME
-protocols, execution messages, runtime identity and ownership. Filesystem and
-process checks use real local fixtures; the IME transport is offline. Some rootfs
-cases require a separate privileged/static-compiler fixture and report a skip
-when unavailable. A successful host run does not qualify an Android package.
+`TrustedHttpsArtifactTest` 使用 JDK 自带本地 HTTPS 服务和测试证书，在单独的 Linux JVM 执行，不能用 Android 编译 API 代替 JDK。它验证下载缓存与 HTTPS 行为，与已删除的旧执行器无关。
 
-Do not run a recursive discovery over every `test*.py`: specialized integration
-scripts require explicit native binaries, APKs, dedicated UIDs or an Android
-device. Python on Windows also lacks the POSIX descriptors, permissions and
-process behavior required by the complete host selection.
+```bash
+python3 -B tools/install/test-host-https.py --junit /absolute/junit-4.13.2.jar --hamcrest /absolute/hamcrest-core-1.3.jar
+```
 
-## Input and Android
+真机迁移测试应覆盖：冷启动、覆盖升级、账号与旧对话、新任务的中文读写/退出码、PTY 输入与取消、并行任务、切换应用后的恢复、pip/npm/包安装、共享存储项目、Android MCP、输入法、图形和 CC Switch。分别测试“请求批准”“帮我批准”“完全访问”的实际行为，不能用一种模式的成功推断另外两种。
 
-| Check | Command and prerequisites |
-| --- | --- |
-| Offline focus bridge | `python tools/ci/run-host-tests.py --suite tests/test_codex_ime.py`; Python dependencies above. |
-| DOM focus behavior | `node tests/keyboard-focus.test.cjs`; a development installation of Node.js, Playwright and its matching Chromium. This optional test is not installed or run by the Python CI job. |
-| Android unit tests | From `android/`: `gradle --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest`; configure the Android/JDK toolchain and prepare the five native runtime libraries required by `preBuild`. |
-
-The DOM fixture blocks network access and uses a temporary headless browser
-without a personal profile. It covers taps, the Send button, frame/shadow-DOM
-focus and listener replacement. It does not prove Samsung keyboard composition
-or cross-process frame support on a phone.
-
-Android unit tests stay in the standard `android/app/src/test` tree. They cover
-launch/stop generations, recovery, concurrent conversations, callbacks, URLs,
-SMS, accessibility and installation. Tests under `src/androidTest` require a
-separately prepared device. APK packaging additionally requires the reviewed
-executor inputs; see the [build guide](../docs/build.md).
-
-## Native and integration checks
-
-These suites remain next to their runtime or build recipe so their fixtures,
-imports and source snapshots stay together. Select the recipe for the code being
-changed rather than treating every experiment as a release check.
-
-| Area | Entry point | Required environment |
-| --- | --- | --- |
-| PRoot cancellation and strict behavior | [Native regression recipes](../tools/install/native/README.md#host-regression-tests) | Nonroot Linux x86_64, host C toolchain, talloc headers/library, Git, Make, Python and network access to the pinned upstream source. |
-| Native files and processes | `tools/executor/native-host-files-test.sh` / `native-bootstrap-files-test.sh` | Linux toolchain and an explicitly supplied compiled host supervisor. See the [supervisor recipe](../tools/executor/bionic-supervisor/README.md). |
-| Installation transactions | `bash tools/install/transaction/run-jvm-tests.sh` | Linux, JDK, curl; checksum-pinned JVM dependencies are downloaded into ignored project storage. |
-| Integration bundle installation | `bash tools/install/integration-native/run-jvm-tests.sh` | Linux/JDK and the dependencies prepared by the transaction runner. |
-| HTTPS acquisition | [HTTPS test recipe](../tools/install/https-acquisition/README.md) | Linux/JDK, transaction test dependencies and the configured Android SDK jar. Uses a test-only truststore. |
-| Native recovery | `python -B -m tools.executor.test_native_session_recovery` | A dedicated nonroot Linux UID with no other workload; run alone because recovery checks the complete UID process population. |
-| Package and device qualification | Explicit drivers under `tools/executor/runas-runtime/` and `tools/runtime/` | The exact reviewed libraries, APK and/or device requested by each driver. Host tests cannot replace this evidence. |
-
-Keep real qualification results separate from synthetic protocol fixtures.
-Retain source revisions and artifact identities when reporting device behavior.
-The [device compatibility notes](../docs/compatibility.md) describe the scope of
-the current OnePlus 13 tests.
+1.0.0.1 的独立应用 UID 探针已验证 Termux CLI 0.174.0、Python/Node/Git/rg、Java 中继、中文文件读写、PTY 中文输入和退出码。它不等于主桌面连接、模型审批、所有 ROM 或首次整包安装已验收。

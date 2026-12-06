@@ -97,6 +97,15 @@ public class MainActivity extends AppCompatActivity {
     TouchInputHandler mInputHandler;
     private Boolean inputConnected;
     protected ICmdEntryInterface service = null;
+    private IBinder connectionBinder;
+    private IBinder.DeathRecipient connectionDeath;
+
+    private void releaseConnectionDeath() {
+        if (connectionBinder != null && connectionDeath != null) {
+            try { connectionBinder.unlinkToDeath(connectionDeath, 0); } catch (java.util.NoSuchElementException ignored) {}
+        }
+        connectionBinder = null; connectionDeath = null;
+    }
     public TermuxX11ExtraKeys mExtraKeys;
     private Notification mNotification;
     private final int mNotificationId = 7892;
@@ -294,6 +303,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        releaseConnectionDeath();
         handler.removeCallbacks(screenIdleTimeoutCheck);
         if (mInputHandler != null)
             mInputHandler.onDestroy();
@@ -573,15 +583,18 @@ public class MainActivity extends AppCompatActivity {
         if (ibinder == null)
             return;
 
+        if (ibinder.equals(connectionBinder)) { tryConnect(); return; }
+        releaseConnectionDeath();
         service = ICmdEntryInterface.Stub.asInterface(ibinder);
-        try {
-            service.asBinder().linkToDeath(() -> {
-                service = null;
-
-                Log.v("Lorie", "Disconnected");
-                runOnUiThread(() -> { getLorieView().connect(-1); clientConnectedStateChanged();} );
-            }, 0);
-        } catch (RemoteException ignored) {}
+        connectionBinder = ibinder;
+        connectionDeath = () -> runOnUiThread(() -> {
+            if (!ibinder.equals(connectionBinder)) return;
+            releaseConnectionDeath();
+            service = null;
+            getLorieView().connect(-1); clientConnectedStateChanged();
+        });
+        try { ibinder.linkToDeath(connectionDeath, 0); }
+        catch (RemoteException ignored) { releaseConnectionDeath(); service = null; }
 
         try {
             if (service != null && service.asBinder().isBinderAlive()) {

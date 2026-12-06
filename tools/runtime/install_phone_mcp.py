@@ -17,18 +17,15 @@ def server_for(env):
     tools=env.get('CODEX_TOOLS_DIR')
     if not tools: return SERVER
     root=Path(tools)
-    if env.get('CODEX_PHONE_CLIENT_COMPAT') == '1':
-        return {**SERVER, 'args':['-I','-B',RELAY,str(root/'phone-bridge.json')],
-                'cwd':str(root), 'env':{'LD_LIBRARY_PATH':'','LD_PRELOAD':'','PYTHONDONTWRITEBYTECODE':'1'}}
-    installation=json.loads((root/'installation.json').read_text(encoding='utf-8'))
-    if installation.get('schema')!='codex.local-tools.v1' or Path(installation['filesDir'])/'codex-tools' != root:
-        raise ValueError('Unexpected native MCP installation')
-    native=Path(installation['nativeLibraryDir'])
-    if not str(native).startswith('/data/app/') or not (native/'libcodex_python_cli.so').is_file():
-        raise ValueError('Native phone MCP interpreter is missing')
-    return {**SERVER,'command':str(native/'libcodex_python_cli.so'),
-            'args':['-I','-B',str(root/'phone_relay.py'),str(root/'phone-bridge.json')],
-            'cwd':str(root),'env':{'LD_LIBRARY_PATH':str(native),'LD_PRELOAD':'','PYTHONDONTWRITEBYTECODE':'1'}}
+    if env.get('CODEX_TERMUX') == '1':
+        prefix=Path(env['CODEX_TERMUX_PREFIX'])
+        if not prefix.is_absolute() or not (prefix/'bin/python3').is_file():
+            raise ValueError('Embedded Termux Python is unavailable')
+        physical=root.parent/'debian'
+        return {**SERVER, 'command':str(prefix/'bin/python3'),
+                'args':['-I','-B',str(physical/RELAY.lstrip('/')),str(root/'phone-bridge.json')],
+                'cwd':str(root), 'env':{'PYTHONDONTWRITEBYTECODE':'1'}}
+    raise ValueError('Android MCP requires the embedded Termux runtime')
 
 def prepare(env=None):
     env=dict(os.environ if env is None else env)
@@ -55,7 +52,7 @@ def prepare(env=None):
     edits=[{'keyPath':'mcp_servers.'+name,'value':value,'mergeStrategy':'replace'}
            for name,value in expected_servers.items() if servers.get(name) != value]
     if edits:
-        write_official_config(None,env=env,edits=edits)
+        write_official_config(None,executable=env.get('CODEX_CLI_PATH', '/usr/lib/chatgpt/resources/codex'),env=env,edits=edits)
         after=tomllib.loads(path.read_text(encoding='utf-8'))
         expected={**before,'mcp_servers':expected_servers}
         if after != expected: raise RuntimeError('Android MCP config write changed unrelated settings')

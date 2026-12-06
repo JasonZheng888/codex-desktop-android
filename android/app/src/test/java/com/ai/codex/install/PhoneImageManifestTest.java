@@ -18,8 +18,7 @@ public class PhoneImageManifestTest {
         "usr/bin/env", "usr/bin/bash", "usr/bin/python3.13", "usr/bin/dbus-run-session",
         "usr/bin/gnome-keyring-daemon", "usr/bin/xfwm4", "usr/bin/wmctrl",
         "usr/lib/chatgpt/ChatGPT", "usr/lib/chatgpt/resources/app.asar",
-        "usr/local/bin/codex-session", "usr/local/bin/codex-native",
-        "usr/local/libexec/codex/codex-native", "usr/local/libexec/codex/codex-code-mode-host",
+        "usr/local/bin/codex-session", "usr/local/bin/codex-termux",
         "usr/local/lib/codex/codex_keyring.py", "usr/local/lib/codex/codex_ime.py",
         "usr/local/lib/codex/keyboard-focus.js", "usr/local/lib/codex/install-workspace-provider.py",
         "usr/local/lib/codex/install/initialize_keyring.py", "usr/local/lib/codex/install/supervise_keyring.py",
@@ -52,11 +51,11 @@ public class PhoneImageManifestTest {
         Files.writeString(root.resolve("usr/lib/chatgpt/resources/app.asar"), "changed archive"); rejected();
     }
     @Test public void changedExecutableModeRejected() throws Exception {
-        Files.setPosixFilePermissions(root.resolve("usr/local/libexec/codex/codex-native"),
+        Files.setPosixFilePermissions(root.resolve("usr/lib/chatgpt/ChatGPT"),
             PosixFilePermissions.fromString("rwxr-xr-x")); rejected();
     }
-    @Test public void missingEngineRejected() throws Exception {
-        Files.delete(root.resolve("usr/local/libexec/codex/codex-native")); rejected();
+    @Test public void missingDesktopRejected() throws Exception {
+        Files.delete(root.resolve("usr/lib/chatgpt/ChatGPT")); rejected();
     }
     @Test public void linkParentRejectedEvenWithIdenticalFiles() throws Exception {
         Path external = temporary.getRoot().toPath().resolve("external-local");
@@ -70,10 +69,10 @@ public class PhoneImageManifestTest {
     @Test public void duplicateRecordRejected() throws Exception {
         inventory.getJSONArray("files").put(inventory.getJSONArray("files").getJSONObject(0)); rejected();
     }
-    @Test public void descriptorCannotOmitEngine() throws Exception {
+    @Test public void descriptorCannotOmitDesktop() throws Exception {
         JSONArray records = inventory.getJSONArray("files");
         for (int i = records.length() - 1; i >= 0; i--)
-            if (records.getJSONObject(i).getString("path").endsWith("/codex-native")) records.remove(i);
+            if (records.getJSONObject(i).getString("path").equals("usr/lib/chatgpt/ChatGPT")) records.remove(i);
         // Keep the entry count above the minimum; completeness is a named contract.
         Path extra = root.resolve("extra"); Files.writeString(extra, "x");
         records.put(new JSONObject().put("path", "extra").put("kind", "file").put("mode", 0644)
@@ -83,8 +82,9 @@ public class PhoneImageManifestTest {
     @Test public void actualGuestSymlinkVerified() throws Exception {
         Path file = root.resolve("usr/share/X11/xkb/rules/evdev");
         Files.delete(file); Files.createSymbolicLink(file, Path.of("base"));
-        for (Object value : inventory.getJSONArray("files")) {
-            JSONObject record = (JSONObject) value;
+        JSONArray records = inventory.getJSONArray("files");
+        for (int i = 0; i < records.length(); i++) {
+            JSONObject record = records.getJSONObject(i);
             if (record.getString("path").endsWith("/evdev"))
                 record.put("kind", "symlink").put("mode", 0777).put("target", "base");
         }

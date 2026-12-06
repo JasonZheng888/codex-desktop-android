@@ -40,7 +40,8 @@ public final class CodexLogExport {
                 entry(zip, "device.json", device.toString(2));
                 com.termux.x11.InputRecoveryDiagnostics.initialize(context);
                 entry(zip, "desktop-input-events.json", com.termux.x11.InputRecoveryDiagnostics.snapshot());
-                for (String file : new String[]{"runtime.log", "last-startup-error.txt", "native-executor-status.json", "shared-storage-status.json"})
+                for (String file : new String[]{"runtime.log", "last-startup-error.txt", "termux-runtime-installed.json", "shared-storage-status.json",
+                        "session-cleanup-status.json", "upgrade-cleanup-status.json"})
                     collect(zip, context.getFilesDir().toPath().resolve(file), file, notes);
                 try {
                     entry(zip, "phone-visual-events.jsonl", PhoneVisualDiagnostics.snapshot());

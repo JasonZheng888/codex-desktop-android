@@ -13,7 +13,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import time
 
 import guest_bundle
 import official_client_package as client
@@ -88,27 +87,7 @@ def install_guest_sources(root):
     pulse.chmod(0o644)
 
 
-def engine_inputs(args):
-    deadline = time.monotonic() + args.wait_engine_seconds
-    while True:
-        state = json.loads(args.engine_state.read_text())
-        if state.get("buildCompleted") and state.get("packageCompleted"):
-            break
-        if state.get("buildExitCode") not in (None, 0) or time.monotonic() >= deadline:
-            raise ValueError("A successfully built and packaged GNU engine is required")
-        time.sleep(10)
-    engine = Path(state["build"]) / "package"
-    if image.digest(state["package"]) != state["packageSha256"]:
-        raise ValueError("GNU engine release archive differs from its build state")
-    with tarfile.open(state["package"], "r:gz") as archive:
-        manifest = json.load(archive.extractfile("manifest.json"))
-    for expected in manifest["files"]:
-        name = image.path_name(expected["path"])
-        if ("sha256" not in expected or (engine / name).is_symlink()
-                or image.digest(engine / name) != expected["sha256"]
-                or (engine / name).stat().st_size != expected["bytes"]):
-            raise ValueError("GNU engine package changed: " + name)
-    return state, engine
+
 
 
 def assemble(args):
@@ -165,8 +144,6 @@ def assemble(args):
     for item in inspected["files"]:
         if item["kind"] == "file" and image.digest(root / item["path"]) != item["sha256"]:
             raise ValueError("Installed official client differs: " + item["path"])
-    print("Official client installed and revalidated; waiting for the separate GNU engine package", flush=True)
-    state, engine = engine_inputs(args)
     install_guest_sources(root)
     # Check the actual selected client before publishing an installable image.
     # Future versions are selected by metadata, but still need a compatible adapter.
@@ -176,11 +153,12 @@ def assemble(args):
         if any(not x.name.startswith("opt/codex-gpu/mesa-26.2.2-codex5") for x in archive.getmembers()):
             raise ValueError("GPU payload has an unexpected prefix")
         archive.extractall(root, filter="data")
-    destination = root / "usr/local/libexec/codex"
-    destination.mkdir(parents=True, exist_ok=True)
-    for name, target in (("codex", "codex-native"), ("codex-code-mode-host", "codex-code-mode-host")):
-        shutil.copy2(engine / name, destination / target)
-        (destination / target).chmod(0o755)
+    # Generate a standalone desktop update and bind the full image to it. The
+    # full APK includes only its descriptor; the desktop lives once in rootfs.
+    sys.path.insert(0, str(ROOT / "tools/termux"))
+    import desktop_payload
+    desktop = desktop_payload.build(root / "usr/lib/chatgpt", args.output / "assets", descriptor["version"])
+    (root / "usr/local/share/codex/desktop-runtime.json").write_bytes(image.canonical(desktop))
     image.require_pristine_profile(root)
     immutable = image.inventory(root)
     assets = args.output / "assets/phone-runtime"
@@ -203,13 +181,12 @@ def assemble(args):
         "initializerSha256": image.digest(root / "usr/local/lib/codex/install/initialize_keyring.py"),
         "supervisorSha256": image.digest(root / "usr/local/lib/codex/install/supervise_keyring.py"),
         "baseSha256": args.base_sha256, "gpuSha256": args.gpu_sha256,
-        "client": descriptor, "enginePackageSha256": state["packageSha256"],
+        "client": descriptor, "clientPayload": desktop,
         "accountIncluded": False, "keyringIncluded": False, "androidExecuted": False}
     (assets / "release.json").write_bytes(image.canonical(release))
     if getattr(args, "embed_archive", False):
         # Both outputs share a build filesystem. Keep one archive's disk blocks.
         os.link(archive, assets / archive.name)
-    shutil.copy2(args.engine_state, evidence / "engine-build-state.json")
     (evidence / "source-files.json").write_bytes(image.canonical({
         str(p.relative_to(ROOT)): image.digest(p) for p in [Path(__file__), ROOT / "tools/install/phone_image.py",
         *[ROOT / source for source in guest_bundle.SOURCES]]}))
@@ -218,11 +195,10 @@ def assemble(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("base", "gpu", "engine-state", "official-input", "output"):
+    for name in ("base", "gpu", "official-input", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     for name in ("base-sha256", "gpu-sha256"):
         parser.add_argument("--" + name, required=True)
-    parser.add_argument("--wait-engine-seconds", type=int, default=0)
     parser.add_argument("--client-version", help="Version selected from the authenticated ARM64 repository index")
     parser.add_argument("--embed-archive", action="store_true", help="Include the archive in assets/ for a self-contained APK")
     assemble(parser.parse_args())

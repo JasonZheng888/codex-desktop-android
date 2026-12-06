@@ -1,7 +1,7 @@
 """Reject an incomplete public source export without building or contacting a device.
 
 Checks build modules, named APK source inputs, guest integration inputs and
-recovery patch integrity. Generated native libraries, client binaries and device
+Termux runtime integration. Generated native libraries, client binaries and device
 qualification evidence are deliberately separate build inputs, not source.
 """
 import ast
@@ -15,17 +15,20 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = (
     "android/app/build.gradle",
+    "version.properties",
+    "runtime/termux/packages.lock.json",
+    "tools/termux/package_runtime.py",
+    "tools/termux/relocate_packages.py",
+    "tools/termux/cli_bridge.py",
+    "android/app/src/main/java/com/ai/codex/termux/TermuxRuntime.java",
+    "android/app/src/main/java/com/ai/codex/termux/TermuxCliBridge.java",
     "android/app/src/main/AndroidManifest.xml",
     "android/app/src/main/java/com/termux/x11/CodexRuntimeService.java",
     "android/install-native/CMakeLists.txt",
     "android/install-native/install-files.c",
     "android/shell-loader/build.gradle",
     "tools/recovery/android-signing.gradle",
-    "tools/recovery/restore-engine.py",
     "tools/provision-keyring.py",
-    "tools/executor/private_exec_broker.py",
-    "tools/executor/private_exec_fixture.py",
-    "config/agent-context/codex.v1.json",
     "config/pulseaudio/codex-pulse.pa",
     "plugins/codex-android/.codex-plugin/plugin.json",
     "plugins/codex-android/.mcp.json",
@@ -41,13 +44,7 @@ REQUIRED = (
     "plugins/codex-android/skills/android/SKILL.md",
     "vendor/termux-x11/lorie/build.gradle",
     "vendor/proot/src/GNUmakefile",
-    "recovery/engine/manifest.json",
     "tools/gpu/termux-x11-upstream.json",
-)
-BASH_PATCHES = (
-    "config-top.h.patch", "error.c.patch", "lib-readline-complete.c.patch",
-    "lib-readline-rlconf.h.patch", "lib-readline-util.c.patch",
-    "lib-sh-tmpfile.c.patch", "pathnames.h.in.patch", "shell.c.patch",
 )
 
 
@@ -88,23 +85,10 @@ def main():
     for relative in ast.literal_eval(source_map):
         require(relative)
 
-    patch_dir = ROOT / "tools/executor/bionic-runtime/termux-bash"
-    for name in BASH_PATCHES:
-        require(name, patch_dir)
-    actual = {path.name for path in patch_dir.glob("*.patch")}
-    if actual != set(BASH_PATCHES):
-        errors.append("Bash patch set differs; review and update the explicit source inventory")
-
-    records = ROOT / "recovery/engine"
-    manifest = json.loads((records / "manifest.json").read_text(encoding="utf-8"))
-    require(manifest["patch"], records)
-    patch = records / manifest["patch"]
-    if patch.is_file() and hashlib.sha256(patch.read_bytes()).hexdigest() != manifest["sha256"]:
-        errors.append("Engine recovery patch checksum differs from its manifest")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Source integrity verified: {len(checked)} required files, Gradle modules, guest inputs and patch inventories.")
+    print(f"Source integrity verified: {len(checked)} required files, Gradle modules, guest inputs and embedded Termux integration.")
     return 0
 
 

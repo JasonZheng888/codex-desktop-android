@@ -81,22 +81,20 @@ class InactiveBundleTests(unittest.TestCase):
         self.assertEqual(cursor, len(data))
         expected_guest = {
             "usr/local/share/doc/codex/LICENSE",
-            "usr/local/bin/codex-session", "usr/local/bin/codex-native",
+            "usr/local/bin/codex-session", "usr/local/bin/codex-termux",
             "usr/local/bin/xdg-open",
             "usr/local/lib/codex/codex_keyring.py",
             "usr/local/lib/codex/codex_ime.py",
             "usr/local/lib/codex/keyboard-focus.js",
             "usr/local/lib/codex/codex_foldable.py",
             "usr/local/lib/codex/foldable-layout.js",
-            "usr/local/lib/codex/codex_agent_context.py",
-            "usr/local/share/codex/agent-environment.v1.json",
             "usr/local/lib/codex/install/initialize_keyring.py",
             "usr/local/lib/codex/install/supervise_keyring.py",
         }
         self.assertEqual(set(installed), expected_guest | {bundle.CONTRACT_PATH}
                          | {bundle.GPU_PREFIX + "/" + name for name in bundle.GPU_FILES})
-        for path in (bundle.CONTEXT_HELPER, bundle.CONTEXT_MANIFEST):
-            self.assertEqual(installed[path], ("0644", sources["payload/" + path]))
+        self.assertNotIn(bundle.CONTEXT_HELPER, installed)
+        self.assertNotIn(bundle.CONTEXT_MANIFEST, installed)
         self.assertEqual(installed[bundle.CONTRACT_PATH], ("0644", bundle.CONTRACT))
         self.assertTrue(installed[bundle.CONTRACT_PATH][1].startswith(b"codex.launch-contract.v2\n"))
         self.assertIn(b"agent-context-delivery=separate-runtime-observation-required\n", installed[bundle.CONTRACT_PATH][1])

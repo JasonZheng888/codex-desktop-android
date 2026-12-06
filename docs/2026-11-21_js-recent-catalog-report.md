@@ -33,7 +33,7 @@
 
 ## 构建结果与复现
 
-[构建验证结果](../../builds/codex-v79/validation.json)记录 APK 为 `Codex-Android-v79-recent-catalog-fix.apk`，973,970,446 字节；SHA-256 为 `4499d92e07cb122a28a004e9bbaf15aa65edc6aecd1b56181c0d715b5eceb99a`。前端 `26.1117.31558`、后端 `0.171.0` 保留；1398 项 phone 测试、11 项日志测试、签名及 zipalign 验证通过。与 v78 的 2742 个 `assets/`、`lib/` 文件比较，仅 `assets/codex-tools/install-workspace-provider.py` 变化；既有全屏、启动页和 openat native 资源保持。
+本地构建验证记录（原路径 builds/codex-v79/validation.json，未随源码发布）记录 APK 为 `Codex-Android-v79-recent-catalog-fix.apk`，973,970,446 字节；SHA-256 为 `4499d92e07cb122a28a004e9bbaf15aa65edc6aecd1b56181c0d715b5eceb99a`。前端 `26.1117.31558`、后端 `0.171.0` 保留；1398 项 phone 测试、11 项日志测试、签名及 zipalign 验证通过。与 v78 的 2742 个 `assets/`、`lib/` 文件比较，仅 `assets/codex-tools/install-workspace-provider.py` 变化；既有全屏、启动页和 openat native 资源保持。
 
 在工作区根目录以 Node.js 24.20.0 复现真实组件回归：
 

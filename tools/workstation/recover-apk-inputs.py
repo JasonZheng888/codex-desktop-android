@@ -33,9 +33,6 @@ def recover(args):
         names = archive.namelist()
         if len(names) != len(set(names)):
             raise ValueError('Duplicate APK entries')
-        deployment = json.loads(archive.read('assets/codex-executor-deployment.json'))
-        native = deployment['nativeLibraries']
-        transport = {'libcodex_shizuku_transport.so', 'libcodex_bionic_cwd.so'}
         runtime = {'libproot.so', 'libproot-loader.so', 'libproot-loader32.so', 'libtalloc.so', 'libandroid-shmem.so'}
         records = {}
 
@@ -52,31 +49,13 @@ def recover(args):
                 raise ValueError('Installed native input differs from its deployment: ' + member)
             records[relative] = {'apkEntry': member, 'bytes': destination.stat().st_size, 'sha256': digest}
 
-        for name, digest in native.items():
-            if Path(name).name != name:
-                raise ValueError('Invalid native inventory name')
-            category = 'transport' if name in transport else 'executor/jniLibs'
-            copy('lib/arm64-v8a/' + name, category + '/arm64-v8a/' + name, digest)
-            if name.startswith(('libcodex_py_', 'libpython')) or name in {
-                    'libcodex_python_cli.so', 'libcrypto_python.so', 'libssl_python.so', 'libsqlite3_python.so'}:
-                copy('lib/arm64-v8a/' + name, 'debug-jni/arm64-v8a/' + name, digest)
         for name in runtime:
             copy('lib/arm64-v8a/' + name, 'runtime/arm64-v8a/' + name)
         copy('lib/arm64-v8a/libXlorie.so', 'x11/arm64-v8a/libXlorie.so')
-        metadata = {'codex-executor-deployment.json', 'codex-executor-evidence.json',
-                    'codex-executor-manifest.json', 'codex-executor-qualification.json', 'codex-app-launch-build.json'}
-        for name in names:
-            if not name.startswith('assets/') or name.endswith('/'):
-                continue
-            relative = name.removeprefix('assets/')
-            if relative in metadata or relative.startswith('codex-executor/'):
-                copy(name, 'executor/assets/' + relative)
-            elif relative == 'codex-python-runtime.json' or relative.startswith(('bionic-python/', 'phone-runtime/')):
-                copy(name, 'debug-assets/' + relative)
     (args.output / 'recovered-inputs.json').write_text(json.dumps({
         'schema': 'codex.installed-apk-inputs.v1', 'apkSha256': args.apk_sha256,
         'certificateSha256': args.cert_sha256, 'nativeRebuilt': False, 'newDeviceQualification': False,
-        'scope': 'Unchanged native and Python inputs from the pinned installed APK', 'files': records}, indent=2) + '\n')
+        'scope': 'Five Debian runtime libraries and X11 from the pinned signed APK', 'files': records}, indent=2) + '\n')
     print(json.dumps({'output': str(args.output), 'files': len(records), 'nativeRebuilt': False}))
 
 

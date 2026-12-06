@@ -33,10 +33,6 @@
         <provider android:name=".CodexApkProvider" android:authorities="${applicationId}.apk"
             android:exported="false" android:grantUriPermissions="true" />
         <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
-        <!-- Binder provider stays in the main app process. :runtime explicitly
-             requests its Binder through the official multi-process SDK API. -->
-        <provider android:name="com.ai.codex.shizukuexec.ExecutorProvider"
-            android:process="${applicationId}" tools:node="merge" />
         <activity android:name="com.termux.x11.MainActivity" tools:node="remove" />
         <activity android:name="com.ai.codex.phone.PhoneSettingsActivity" android:exported="false" android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
         <receiver android:name="com.ai.codex.phone.PhoneStopReceiver" android:exported="false" />

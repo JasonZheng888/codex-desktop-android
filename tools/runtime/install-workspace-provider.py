@@ -17,38 +17,35 @@ import struct
 import tempfile
 
 KNOWN = {'d6511a6999ba4a6e3579001274fc79addae3b2604503af52600523b4ccf3c9d3': {'module': '.vite/build/early-bootstrap-824-71d2a741f6138352.js',
- 'sha256': 'be1ce76c13ab45bd2df4575e566a3cd8e8ff2315431a1e55d1ca398058d3b147',
- 'insertions': [{'at': 244835,
-                 'code': '\n'
-                         ';/* Codex workspace provider v1 */\n'
-                         "({resolveManifest:et,validatePaths:ew,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ew,diagnose:X}));\n",
-                 'role': 'workspaceProvider'},
-                {'at': 163739,
-                 'code': '\n'
-                         ';/* Codex startup configuration probe */\n'
-                         "G=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(G);\n",
-                 'role': 'startupProbeResolver'},
-                {'at': 227292,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
-                 'role': 'wrap-instructions-start'},
-                {'at': 227894,
-                 'code': '}).instructions',
-                 'role': 'wrap-instructions-end'},
-                {'at': 232768,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
-                 'role': 'wrap-downloadFile-start'},
-                {'at': 233509,
-                 'code': '}).downloadFile',
-                 'role': 'wrap-downloadFile-end'}]},
+                                                                      'sha256': 'be1ce76c13ab45bd2df4575e566a3cd8e8ff2315431a1e55d1ca398058d3b147',
+                                                                      'insertions': [{'at': 244835,
+                                                                                      'code': '\n'
+                                                                                              ';/* Codex '
+                                                                                              'workspace '
+                                                                                              'provider v1 '
+                                                                                              '*/\n'
+                                                                                              "({resolveManifest:et,validatePaths:ew,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ew,diagnose:X}));\n",
+                                                                                      'role': 'workspaceProvider'},
+                                                                                     {'at': 227292,
+                                                                                      'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
+                                                                                      'role': 'wrap-instructions-start'},
+                                                                                     {'at': 227894,
+                                                                                      'code': '}).instructions',
+                                                                                      'role': 'wrap-instructions-end'},
+                                                                                     {'at': 232768,
+                                                                                      'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
+                                                                                      'role': 'wrap-downloadFile-start'},
+                                                                                     {'at': 233509,
+                                                                                      'code': '}).downloadFile',
+                                                                                      'role': 'wrap-downloadFile-end'}]},
  'ff2f15086473082610eb5756177a4a7f926a05d715437070b84c4fca9b94dd85': {'module': '.vite/build/early-bootstrap-824-8c6252e0131a7fe3.js',
                                                                       'sha256': '135ba428856dcfa52b53be2cc714bef8ed4fe8cefdad6011e61c89f27069b36b',
                                                                       'insertions': [{'at': 244092,
                                                                                       'code': '\n'
-                                                                                              ';/* '
-                                                                                              'Codex '
+                                                                                              ';/* Codex '
                                                                                               'workspace '
-                                                                                              'provider '
-                                                                                              'v1 */\n'
+                                                                                              'provider v1 '
+                                                                                              '*/\n'
                                                                                               "({resolveManifest:et,validatePaths:ew,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ew,diagnose:X}));\n",
                                                                                       'role': 'workspaceProvider'},
                                                                                      {'at': 226576,
@@ -62,33 +59,21 @@ KNOWN = {'d6511a6999ba4a6e3579001274fc79addae3b2604503af52600523b4ccf3c9d3': {'m
                                                                                       'role': 'wrap-downloadFile-start'},
                                                                                      {'at': 232752,
                                                                                       'code': '}).downloadFile',
-                                                                                      'role': 'wrap-downloadFile-end'},
-                                                                                     {'at': 167697,
-                                                                                      'code': '\n'
-                                                                                              ';/* '
-                                                                                              'Codex '
-                                                                                              'startup '
-                                                                                              'configuration '
-                                                                                              'probe '
-                                                                                              '*/\n'
-                                                                                              "G=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(G);\n",
-                                                                                      'role': 'startupProbeResolver'}]},
+                                                                                      'role': 'wrap-downloadFile-end'}]},
  '7dede49e4423c003f2133a89dd5de99e2ae03a4b0507f94c6a35c999f80e7c74': {'module': '.vite/build/application-network-startup-Bu9OoKJq.js',
                                                                       'sha256': 'cb1550aa4ea151512454654511f42844779cf53ef0300068034bec744cf91487',
                                                                       'names': ['Xr',
                                                                                 'li',
                                                                                 'Ei',
                                                                                 'Hr',
-                                                                                'zr'],
-                                                                      'networkProbe': 'xl'},
+                                                                                'zr']},
  'a39fb89a6a676d2ad0b47ce5b50d513a8024993403f5d2f5f99355d9c1b07179': {'module': '.vite/build/application-network-startup-BG13czUt.js',
                                                                       'sha256': '90db83017c05bf247b53a09bb04a3312e0003259c56144535b09805085b16a6c',
                                                                       'names': ['ea',
                                                                                 'pa',
                                                                                 'Aa',
                                                                                 'Ki',
-                                                                                'Ui'],
-                                                                      'networkProbe': 'Qc'},
+                                                                                'Ui']},
  '1306be560e77fbfb68dd8b0bccac58d52396a3d445f12810a50438fb05f2e61d': {'module': '.vite/build/src-VqXTPopo.js',
                                                                       'sha256': '8d056524ea3f5714e5e0a254afd88f018d58465bc6ea026adee3c80ff7799e29',
                                                                       'names': ['xB',
@@ -98,37 +83,31 @@ KNOWN = {'d6511a6999ba4a6e3579001274fc79addae3b2604503af52600523b4ccf3c9d3': {'m
                                                                                 'fB']}}
 
 
-KNOWN['f0752b2e81b94fdfdd986091c80466a05cb2f848289fd4c20887cd411a577670'] = {
-    'module': '.vite/build/early-bootstrap-824-fc5a1a4b8b4c6ac3.js',
-    'sha256': 'c8aefdffe99868691304d228a789fccc836699784987fc8bcf95bd96ea6fba20',
-    'bootstrap': {
-        'module': '.vite/build/early-bootstrap.js',
-        'sha256': '6a19597cbc17c1c237e3c524e1a4585970f4395bd73c1383ae5bc99090f547dc',
-    },
-    'windowMode': {
-        'module': '.vite/build/early-bootstrap-916-34c79998699157a6.js',
-        'sha256': '943136e6b9f72336df43638a5b9ee6516c351ed1b9be734bd08bdc7452895a25',
-        'at': 3213165,
-    },
-    'catalogSync': {
-        'module': 'webview/assets/async/191628.72f208c924.js',
-        'sha256': '775f0ef59fb0b9866f98ad6148c731548f9c5cd8c7ad2d6c60b40ef83d03639f',
-        'at': 132147,
-        'before': ',(0,u.useEffect)(()=>{r?.then(()=>f.reconcileHosts()).catch(()=>{})},[r,f])',
-        'code': ',(0,u.useEffect)(()=>{f.updateStatus(n)},[f,n])',
-    },
-    'insertions': [
-        {'at': 190165, 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(", 'role': 'startup-config-start'},
-        {'at': 190173, 'code': ')', 'role': 'startup-config-end'},
-        {'at': 190206, 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(", 'role': 'startup-signOut-start'},
-        {'at': 190214, 'code': ')', 'role': 'startup-signOut-end'},
-        {'at': 241217, 'code': "\n;/* Codex workspace provider v1 */\n({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n", 'role': 'workspaceProvider'},
-        {'at': 222741, 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:", 'role': 'wrap-instructions-start'},
-        {'at': 223343, 'code': '}).instructions', 'role': 'wrap-instructions-end'},
-        {'at': 228232, 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:", 'role': 'wrap-downloadFile-start'},
-        {'at': 228973, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'},
-    ],
-}
+KNOWN['f0752b2e81b94fdfdd986091c80466a05cb2f848289fd4c20887cd411a577670'] = {'module': '.vite/build/early-bootstrap-824-fc5a1a4b8b4c6ac3.js',
+ 'sha256': 'c8aefdffe99868691304d228a789fccc836699784987fc8bcf95bd96ea6fba20',
+ 'bootstrap': {'module': '.vite/build/early-bootstrap.js',
+               'sha256': '6a19597cbc17c1c237e3c524e1a4585970f4395bd73c1383ae5bc99090f547dc'},
+ 'windowMode': {'module': '.vite/build/early-bootstrap-916-34c79998699157a6.js',
+                'sha256': '943136e6b9f72336df43638a5b9ee6516c351ed1b9be734bd08bdc7452895a25',
+                'at': 3213165},
+ 'catalogSync': {'module': 'webview/assets/async/191628.72f208c924.js',
+                 'sha256': '775f0ef59fb0b9866f98ad6148c731548f9c5cd8c7ad2d6c60b40ef83d03639f',
+                 'at': 132147,
+                 'before': ',(0,u.useEffect)(()=>{r?.then(()=>f.reconcileHosts()).catch(()=>{})},[r,f])',
+                 'code': ',(0,u.useEffect)(()=>{f.updateStatus(n)},[f,n])'},
+ 'insertions': [{'at': 241217,
+                 'code': '\n'
+                         ';/* Codex workspace provider v1 */\n'
+                         "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
+                 'role': 'workspaceProvider'},
+                {'at': 222741,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
+                 'role': 'wrap-instructions-start'},
+                {'at': 223343, 'code': '}).instructions', 'role': 'wrap-instructions-end'},
+                {'at': 228232,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
+                 'role': 'wrap-downloadFile-start'},
+                {'at': 228973, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'}]}
 
 # Official Linux ARM64 desktop 26.1120.41243; same reviewed hook roles as 26.1117.31558.
 KNOWN['d30bfa984959784848c051d443eae8b986ea2b7f46ec50bfbcdf5b6267fc36de'] = {'module': '.vite/build/early-bootstrap-824-2ecd0bf923d56c72.js',
@@ -143,15 +122,7 @@ KNOWN['d30bfa984959784848c051d443eae8b986ea2b7f46ec50bfbcdf5b6267fc36de'] = {'mo
                  'at': 132347,
                  'before': ',(0,h.useEffect)(()=>{a?.then(()=>g.reconcileHosts()).catch(()=>{})},[a,g])',
                  'code': ',(0,h.useEffect)(()=>{g.updateStatus(n)},[g,n])'},
- 'insertions': [{'at': 190165,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-config-start'},
-                {'at': 190173, 'code': ')', 'role': 'startup-config-end'},
-                {'at': 190206,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-signOut-start'},
-                {'at': 190214, 'code': ')', 'role': 'startup-signOut-end'},
-                {'at': 241507,
+ 'insertions': [{'at': 241507,
                  'code': '\n'
                          ';/* Codex workspace provider v1 */\n'
                          "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
@@ -175,15 +146,7 @@ KNOWN['3f48f9577d715b25a6ee1d08ef67774c97df544fb8e210ef79f5b576bf165696'] = {'mo
                 'at': 2587607,
                 'sha256': '6d8bbb2c3483656af77275de2db3bec47fad93ee4345545ac3ad85379b03ddc7'},
  'webview': {'sha256': '41f70f3d7082af358ec341f0357409459db04402c052bed7b0a0bcb9345d579b'},
- 'insertions': [{'at': 190227,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-config-start'},
-                {'at': 190235, 'code': ')', 'role': 'startup-config-end'},
-                {'at': 190268,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-signOut-start'},
-                {'at': 190276, 'code': ')', 'role': 'startup-signOut-end'},
-                {'at': 241569,
+ 'insertions': [{'at': 241569,
                  'code': '\n'
                          ';/* Codex workspace provider v1 */\n'
                          "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
@@ -216,15 +179,7 @@ KNOWN['38150d8f707116dbdd193e0235d468d8c42b566931be32cd4d6770308904bf16'] = {'mo
                 'sha256': '8cf69aecc1b09a8796ae3608ae5843594b2cce7bf2e3a9682527273f20774520',
                 'at': 2587861},
  'webview': {'sha256': '7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60'},
- 'insertions': [{'at': 190227,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-config-start'},
-                {'at': 190235, 'code': ')', 'role': 'startup-config-end'},
-                {'at': 190268,
-                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateStartupTransportResolver(",
-                 'role': 'startup-signOut-start'},
-                {'at': 190276, 'code': ')', 'role': 'startup-signOut-end'},
-                {'at': 241569,
+ 'insertions': [{'at': 241569,
                  'code': '\n'
                          ';/* Codex workspace provider v1 */\n'
                          "({resolveManifest:et,validatePaths:ev,diagnose:X}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:et,validatePaths:ev,diagnose:X}));\n",
@@ -249,6 +204,10 @@ KNOWN['7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60'] = {'mo
 
 
 
+# Reviewed running-summary schema compatibility for the current desktop pair.
+KNOWN['7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60']['runningSummary'] = [{'module': 'webview/assets/async/400187.31a2f0e760.js', 'sha256': 'cac4d17d9a96867fde10e0ef33410ff98d71c468bbef6c9efce26683d5df80a9', 'replacements': [{'before': 'past:null==n?t:`${t} ${n}`})).pipe(s),l=r.KCZ([o,s])', 'after': 'past:null==n?t:`${t} ${n}`})).pipe(s),l=r.KCZ([o,s,r.Ikc({labels:r.PVZ([a])}).transform(({labels:[e]})=>({summary:e,past:e})).pipe(s),i.T2.transform(({summary:e})=>({summary:e,past:e}))])'}, {'before': 'minItems:2,maxItems:3}},required:["labels"]', 'after': 'minItems:1,maxItems:3}},required:["labels"]'}, {'before': 'Use labels like ["Checking","Checked","checkout totals"], or two complete headings when they share no subject.', 'after': 'Use one short heading, or labels like ["Checking","Checked","checkout totals"] for paired active and completed headings.'}]}, {'module': 'webview/assets/async/337991.769b9ee7ca.js', 'sha256': '7bfeec515fbe39fab6b31f9b5fe054c9df6a2b598a034bfd0a0d1fd93ac1d5be', 'replacements': [{'before': 'r&&d.U.safeParse(tB.arguments).success||t&&v.T2.safeParse(tB.arguments).success', 'after': 'd.U.safeParse(tB.arguments).success||v.T2.safeParse(tB.arguments).success'}]}]
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -260,7 +219,7 @@ def adapt(source):
     return b''.join(plan_chunks(stream, plan)), descriptor
 
 
-def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True):
+def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True, running_summary=True):
     descriptor = KNOWN.get(source_sha256)
     if descriptor is None:
         raise ValueError('Client revision not reviewed for the Codex workspace provider')
@@ -276,6 +235,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
     bootstrap_module = descriptor.get('bootstrap') if bootstrap else None
     window_mode = descriptor.get('windowMode') if bootstrap else None
     catalog_module = descriptor.get('catalogSync') if catalog_sync else None
+    summary_modules = {item['module']: item for item in descriptor.get('runningSummary', ())} if running_summary else {}
 
     def visit(directory, prefix=''):
         nonlocal offset
@@ -306,10 +266,6 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
                         entries = ','.join(key + ':' + value for key, value in zip(properties, names))
                         hook = ("\n;/* Codex workspace provider v1 */\n"
                                 f"({{{entries}}}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({{{entries}}}));\n")
-                        if descriptor.get('networkProbe'):
-                            probe = descriptor['networkProbe']
-                            hook += ("/* Codex startup configuration probe */\n"
-                                     f"{probe}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrateNetworkProbe({probe});\n")
                         data += hook.encode()
                     segment = data
                     size = len(data)
@@ -371,6 +327,23 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
                         block_size = member['integrity']['blockSize']
                         member['integrity'].update(hash=digest(data),
                             blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
+                elif location in summary_modules:
+                    stream.seek(start)
+                    data = stream.read(size)
+                    summary = summary_modules[location]
+                    if digest(data) != summary['sha256']:
+                        raise ValueError('The running summary module differs from the reviewed bytes')
+                    for replacement in summary['replacements']:
+                        before = replacement['before'].encode('utf-8')
+                        if data.count(before) != 1:
+                            raise ValueError('The reviewed running summary anchor differs')
+                        data = data.replace(before, replacement['after'].encode('utf-8'), 1)
+                    segment, size = data, len(data)
+                    changed.append(location)
+                    if 'integrity' in member:
+                        block_size = member['integrity']['blockSize']
+                        member['integrity'].update(hash=digest(data),
+                            blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
                 member['offset'] = str(offset)
                 member['size'] = size
                 blocks.append(segment)
@@ -383,6 +356,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True)
         expected_modules.append(window_mode['module'])
     if catalog_module:
         expected_modules.append(catalog_module['module'])
+    expected_modules.extend(summary_modules)
     if sorted(changed) != sorted(expected_modules):
         raise ValueError('Expected exactly the reviewed adaptation modules')
     raw = json.dumps(header, ensure_ascii=False, separators=(',', ':')).encode()
@@ -464,6 +438,8 @@ def adaptation_variants(descriptor):
     # Latest first, followed only by previously shipped adaptation plans.
     # Independently recompute every accepted archive and receipt from backup.
     yield {'bootstrap': True, 'catalog_sync': True}
+    if descriptor.get('runningSummary'):
+        yield {'bootstrap': True, 'catalog_sync': True, 'running_summary': False}
     if descriptor.get('catalogOnly'):
         return
     if descriptor.get('catalogSync'):
@@ -524,6 +500,9 @@ def inspect_client(asar, state):
             if variant['catalog_sync'] and descriptor.get('catalogSync'):
                 modules = [] if descriptor.get('catalogOnly') else [descriptor['module']]
                 record.setdefault('modifiedModules', modules).append(descriptor['catalogSync']['module'])
+            if variant.get('running_summary', True) and descriptor.get('runningSummary'):
+                modules = [] if descriptor.get('catalogOnly') else [descriptor['module']]
+                record.setdefault('modifiedModules', modules).extend(item['module'] for item in descriptor['runningSummary'])
             records.append(record)
     record = records[0]
     record_path = state / 'client-adapter.json'

@@ -1,7 +1,7 @@
 """Manual hosted release stages; never read a phone or a maintainer's profile.
 
 All selected versions and input hashes are frozen before packaging. The native
-baseline is binary reuse, while the GNU backend and Linux image are new builds.
+baseline is binary reuse. The backend uses pinned Termux packages; Debian hosts the desktop.
 """
 from __future__ import annotations
 
@@ -101,86 +101,46 @@ def fetch(url, destination, *, expected=None, limit=2 * 1024**3):
     return {"sha256": sha.hexdigest(), "bytes": count}
 
 
-def engine_selection(requested, manifest, resolve):
-    """A selector is not an implicit compatibility approval for a new release."""
-    if requested in ("", "supported"):
-        return dict(manifest)
-    if requested == "latest":
-        requested = resolve("latest")
-    if re.fullmatch(r"(?:rust-v)?\d+\.\d+\.\d+(?:[-.][A-Za-z0-9.]+)?", requested) is None:
-        raise ValueError("Codex selector must be supported, latest, or an upstream version/tag")
-    tag = requested if requested.startswith("rust-v") else "rust-v" + requested
-    result = dict(manifest)
-    result.update(tag=tag, base=resolve(tag))
-    if re.fullmatch(r"[0-9a-f]{40}", result["base"]) is None:
-        raise ValueError("Selected Codex tag did not resolve to one commit")
-    return result
+
 
 
 def prepare_workspace():
-    # Base-image and Mesa recipes use sudo. Create their shared parent as the
-    # runner first, so later unprivileged engine evidence/V8 caches stay writable.
-    for path in (WORK, ROOT / "downloads", ROOT / "downloads/engine-gnu-arm64", ROOT / "downloads/engine-v8"):
+    for path in (WORK, ROOT / "downloads"):
         path.mkdir(parents=True, exist_ok=True)
         if not os.access(path, os.W_OK | os.X_OK):
-            raise RuntimeError("Build output is not writable by the runner: " + str(path))
+            raise RuntimeError("Build output is not writable: " + str(path))
 
 
 def plan():
     if (WORK / "plan.json").exists():
-        raise FileExistsError("Retain previous attempts; use a fresh checkout for another manual build")
+        raise FileExistsError("Use a fresh checkout for another release attempt")
     prepare_workspace()
-    manifest_path = ROOT / "recovery/engine/manifest.json"
-    manifest = json.loads(manifest_path.read_text())
-
-    def resolve(value):
-        if value == "latest":
-            output = run(["git", "ls-remote", "--tags", manifest["upstream"], "refs/tags/rust-v*"])
-            tags = {line.split()[1].removeprefix("refs/tags/") for line in output.splitlines()
-                    if re.fullmatch(r"[0-9a-f]{40}\s+refs/tags/rust-v\d+\.\d+\.\d+", line)}
-            if not tags:
-                raise ValueError("Upstream has no stable Codex release tags")
-            return max(tags, key=lambda tag: tuple(map(int, tag.removeprefix("rust-v").split("."))))
-        output = run(["git", "ls-remote", "--tags", manifest["upstream"],
-                      "refs/tags/" + value, "refs/tags/" + value + "^{}"])
-        rows = dict(line.split()[::-1] for line in output.splitlines())
-        return rows.get("refs/tags/" + value + "^{}", rows.get("refs/tags/" + value, ""))
-
-    selected = engine_selection(os.environ.get("INPUT_ENGINE_REF", "supported").strip(), manifest, resolve)
-    patch = manifest_path.parent / manifest["patch"]
-    if digest(patch) != manifest["sha256"]:
-        raise ValueError("Integration patch differs from the source manifest")
-    destination = WORK / "engine-selection"
-    destination.mkdir(parents=True)
-    shutil.copyfile(patch, destination / patch.name)
-    save(destination / "manifest.json", selected)
+    version = module("release_version", "tools/termux/version.py").read(ROOT / "version.properties")
+    supplied = os.environ.get("INPUT_VERSION_CODE", "").strip()
+    code = int(supplied or version["versionCode"])
+    if not version["versionCode"] <= code <= 2100000000:
+        raise ValueError("versionCode must be at least the source versionCode")
     desktop = os.environ.get("INPUT_DESKTOP_VERSION", "latest").strip() or "latest"
     if desktop != "latest" and not re.fullmatch(r"[0-9][A-Za-z0-9.+:~\-]*", desktop):
         raise ValueError("Invalid desktop version")
-    rust = os.environ.get("INPUT_RUST_TOOLCHAIN", "stable").strip() or "stable"
-    if rust != "stable" and not re.fullmatch(r"\d+\.\d+\.\d+", rust):
-        raise ValueError("Rust toolchain must be stable or an exact version")
-    app = (ROOT / "android/app/build.gradle").read_text(encoding="utf-8")
-    source_code = int(re.search(r"codexVersionCode.*getOrElse\((\d+)\)", app)[1])
-    supplied_code = os.environ.get("INPUT_VERSION_CODE", "").strip()
-    code = int(supplied_code or source_code + int(os.environ.get("GITHUB_RUN_NUMBER", "1")))
-    if not source_code < code <= 2100000000:
-        raise ValueError("Use a versionCode larger than the current source version")
-    tag = os.environ.get("INPUT_RELEASE_TAG", "").strip() or f"v{code}"
+    name = version["versionName"]
+    tag = os.environ.get("INPUT_RELEASE_TAG", "").strip() or "v" + name
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._\-]{0,99}", tag):
         raise ValueError("Invalid release tag")
+    lock = ROOT / "runtime/termux/packages.lock.json"
+    packages = json.loads(lock.read_text())["packages"]
+    backend = next(p["Version"] for p in packages if p["Package"] == "codex")
     baseline = json.loads((ROOT / "config/android/native-baseline.json").read_text())
     if (baseline.get("schema") != "codex.ci-native-baseline.v1"
             or not re.fullmatch(r"[0-9a-f]{64}", baseline.get("sha256", ""))
             or not re.fullmatch(r"[0-9a-f]{64}", baseline.get("certificateSha256", ""))):
         raise ValueError("Invalid native baseline descriptor")
-    save(WORK / "plan.json", {"engine": selected, "desktopSelector": desktop, "rustToolchain": rust, "versionCode": code,
-        "versionName": f"0.2.0-ci.{code}", "releaseTag": tag, "nativeBaseline": baseline,
-        "nativeRebuilt": False, "deviceQualified": False,
+    save(WORK / "plan.json", {"termux": {"version": backend, "packageLockSha256": digest(lock)},
+        "desktopSelector": desktop, "versionCode": code, "versionName": name, "releaseTag": tag,
+        "nativeBaseline": baseline, "nativeRebuilt": False, "deviceQualified": False,
         "sourceCommit": os.environ.get("GITHUB_SHA") or run(["git", "rev-parse", "HEAD"])})
-    outputs = os.environ.get("GITHUB_OUTPUT")
-    if outputs:
-        with Path(outputs).open("a") as stream:
+    if os.environ.get("GITHUB_OUTPUT"):
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
             stream.write(f"release_tag={tag}\nversion_code={code}\n")
     print(json.dumps(state(), indent=2))
 
@@ -274,7 +234,7 @@ def acquire_client():
         raise ValueError("Official desktop package size differs")
     value["desktopVersion"] = selected["version"]
     save(WORK / "plan.json", value)
-    # Reject an unsupported ASAR before the expensive Rust/Mesa builds.
+    # Reject an unsupported ASAR before the expensive Debian/Mesa builds.
     command("client-extract", ["dpkg-deb", "--extract", package, WORK / "client-check"])
     command("client-adapter", [sys.executable, "-B", ROOT / "tools/runtime/install-workspace-provider.py",
         "--asar", WORK / "client-check/usr/lib/chatgpt/resources/app.asar", "--state", WORK / "client-adapter", "--check"])
@@ -302,97 +262,24 @@ def gpu():
     save(WORK / "plan.json", value)
 
 
-def rust_environment(toolchain):
-    # A cache miss is normal on the first hosted build. rustup creates its own
-    # home but does not necessarily create CARGO_HOME before Cargo first runs.
-    for key in ("CARGO_HOME", "RUSTUP_HOME"):
-        Path(os.environ[key]).expanduser().mkdir(parents=True, exist_ok=True)
-    return dict(os.environ, RUSTUP_TOOLCHAIN=toolchain)
 
 
-def engine():
-    selected = WORK / "engine-selection/manifest.json"
-    command("restore-engine", [sys.executable, "-B", ROOT / "tools/recovery/restore-engine.py",
-        "--manifest", selected, "--destination", WORK / "engine"])
-    # Some upstream release tags retain an older rust-toolchain.toml than the
-    # MSRV of their locked dependencies. Select this explicitly at dispatch.
-    toolchain = state()["rustToolchain"]
-    env = rust_environment(toolchain)
-    command("rust-toolchain", ["rustup", "toolchain", "install", toolchain, "--profile", "minimal", "--target", TARGET], env=env)
-    builder = module("manual_gnu_builder", "tools/executor/build-gnu-engine.py")
-    deps = WORK / "engine-deps"
-    archive = WORK / "openssl.tar.gz"
-    fetch(builder.OPENSSL_SOURCE_URL, archive, expected=builder.OPENSSL_SOURCE_SHA256)
-    source = WORK / "openssl-source"
-    source.mkdir()
-    with tarfile.open(archive) as package:
-        package.extractall(source, filter="data")
-    source = next(source.iterdir())
-    prefix = deps / "openssl"
-    command("openssl-configure", ["perl", "./Configure", "linux-aarch64", "no-shared", "no-tests",
-        "--cross-compile-prefix=aarch64-linux-gnu-", f"--prefix={prefix}", "--libdir=lib"], cwd=source)
-    command("openssl-build", ["make", "-j2"], cwd=source)
-    command("openssl-install", ["make", "install_sw"], cwd=source)
-    save(deps / "dependencies.json", {"schema": "codex.gnu-engine-dependencies.v1", "target": TARGET,
-        "openssl": {"version": builder.OPENSSL_VERSION, "source": {"url": builder.OPENSSL_SOURCE_URL,
-            "sha256": digest(archive), "archive": str(archive)}, "configureTarget": "linux-aarch64",
-            "compilerTarget": "aarch64-linux-gnu", "archives": {name: digest(prefix / "lib" / name)
-                for name in builder.OPENSSL_ARCHIVES}}})
-    output = command("engine-prepare", [sys.executable, "-B", ROOT / "tools/executor/build-gnu-engine.py", "prepare",
-        "--engine", WORK / "engine", "--recovery-manifest", selected, "--build-root", WORK / "engine-builds",
-        "--target-dir", WORK / "engine-target", "--dependencies", deps, "--dependency-manifest", deps / "dependencies.json",
-        "--cargo-home", os.environ["CARGO_HOME"], "--rustup-home", os.environ["RUSTUP_HOME"]], env=env)
-    build_state = Path(output.splitlines()[-1])
-    command("engine-build", [sys.executable, "-B", ROOT / "tools/executor/build-gnu-engine.py", "build",
-        "--state", build_state, "--jobs", "2"], env=env)
-    built = json.loads(build_state.read_text())
-    value = state()
-    libraries = WORK / "gnu-libraries"
-    command("gnu-libraries", [sys.executable, "-B", ROOT / "tools/executor/collect-gnu-rootfs-libraries.py",
-        "--rootfs-archive", value["baseArchive"], "--rootfs-sha256", value["baseSha256"],
-        "--binaries", Path(built["build"]) / "unstripped", "--output", libraries])
-    command("engine-package", [sys.executable, "-B", ROOT / "tools/executor/build-gnu-engine.py", "package",
-        "--state", build_state, "--libraries", libraries], env=env)
-    command("engine-assets", [sys.executable, "-B", ROOT / "tools/executor/stage-gnu-engine-assets.py",
-        "--state", build_state, "--output", WORK / "gnu-assets"])
-    version = engine_probe(libraries, Path(built["build"]) / "package/codex", value, env=env)
-    value["engineBuildState"] = str(build_state)
-    value["engineVersionOutput"] = version
-    value["rustCompiler"] = run(["rustc", "-vV"], env=env)
-    save(WORK / "plan.json", value)
 
 
-def engine_probe(libraries, binary, value, env=None):
-    # Invoke the guest loader with the exact authenticated dependency closure.
-    # This works across jobs without retaining a root-owned bootstrap tree.
-    version = run(["qemu-aarch64", libraries / "ld-linux-aarch64.so.1", "--library-path", libraries,
-                   binary, "--version"], env=env)
-    if value["engine"]["tag"].removeprefix("rust-v") not in version:
-        raise ValueError("Built backend reports a different version")
-    return version
 
 
-def check_imported_engine():
-    value = state()
-    built = json.loads(Path(value["engineBuildState"]).read_text())
-    binaries = Path(built["build"]) / "package"
-    libraries = WORK / "assembly-gnu-libraries"
-    command("assembly-gnu-libraries", [sys.executable, "-B", ROOT / "tools/executor/collect-gnu-rootfs-libraries.py",
-        "--rootfs-archive", value["baseArchive"], "--rootfs-sha256", value["baseSha256"],
-        "--binaries", binaries, "--output", libraries])
-    command("assembly-engine-elf", [sys.executable, "-B", ROOT / "tools/executor/check-gnu-engine-elf.py",
-        "--binaries", binaries, "--libraries", libraries, "--output", WORK / "assembly-engine-compatibility.json"])
-    value["engineVersionOutput"] = engine_probe(libraries, binaries / "codex", value)
-    save(WORK / "plan.json", value)
+
+
+
+
 
 
 def image():
     value = state()
     command("phone-image", ["sudo", sys.executable, "-B", ROOT / "tools/install/build-phone-image.py",
         "--base", value["baseArchive"], "--base-sha256", value["baseSha256"], "--gpu", value["gpuArchive"],
-        "--gpu-sha256", value["gpuSha256"], "--engine-state", value["engineBuildState"],
-        "--official-input", WORK / "official-client", "--client-version", value["desktopVersion"],
-        "--output", WORK / "phone-image", "--embed-archive"])
+        "--gpu-sha256", value["gpuSha256"], "--official-input", WORK / "official-client",
+        "--client-version", value["desktopVersion"], "--output", WORK / "phone-image", "--embed-archive"])
     command("image-owner", ["sudo", "chown", "-R", f"{os.getuid()}:{os.getgid()}", WORK / "phone-image"])
 
 
@@ -417,25 +304,13 @@ def recover_native():
         "--apk", apk, "--apk-sha256", baseline["sha256"], "--cert-sha256", baseline["certificateSha256"],
         "--java", Path(os.environ["JAVA_HOME"]) / "bin/java", "--apksigner-jar", sdk / "build-tools/36.0.0/lib/apksigner.jar",
         "--output", WORK / "native"])
-    # The new image owns these descriptors. Do not merge a baseline's old image
-    # metadata over the selected desktop/backend or package its old fingerprint.
-    old = WORK / "native/debug-assets/phone-runtime"
-    if old.is_dir() and not old.is_symlink():
-        shutil.rmtree(old)
 
 
 def apk():
     value = state()
     native = WORK / "native"
-    builder = ROOT / "tools/runtime/build-production-candidate.py"
-    inputs = WORK / "apk-inputs.json"
+    builder = ROOT / "tools/termux/build_apk.py"
     sdk = Path(os.environ["ANDROID_HOME"])
-    platform = "android-37" if (sdk / "platforms/android-37").exists() else "android-37.0"
-    command("apk-inputs", [sys.executable, "-B", builder, "record-inputs", "--package", native / "executor",
-        "--runtime-jni", native / "runtime", "--x11-jni", native / "x11", "--transport-jni", native / "transport",
-        "--debug-jni", native / "debug-jni", "--debug-assets", native / "debug-assets", "--sdk", sdk,
-        "--jdk", os.environ["JAVA_HOME"], "--gradle", shutil.which("gradle"), "--build-tools", "36.0.0",
-        "--sdk-platform", platform, "--output", inputs])
     # Only this signing stage sees the encrypted repository secret. Do not use
     # set -x, put passwords in argv, or include the key in any upload directory.
     encoded = os.environ.get("CODEX_KEYSTORE_BASE64", "")
@@ -446,17 +321,15 @@ def apk():
     with key.open("xb") as stream:
         os.chmod(key, 0o600)
         stream.write(base64.b64decode(encoded, validate=True))
-    env = dict(os.environ, CODEX_BASELINE_APK=str(WORK / "native-baseline.apk"),
-        CODEX_BASELINE_APK_SHA256=value["nativeBaseline"]["sha256"])
+    env = dict(os.environ, CODEX_SIGNING_KEYSTORE=str(key))
     try:
-        command("apk-build", [sys.executable, "-B", builder, "build", "--inputs", inputs,
-            "--inputs-sha256", digest(inputs), "--candidate", "ci" + str(value["versionCode"]),
-            "--output", WORK / "candidate", "--native-update", "--gnu-engine-assets", WORK / "gnu-assets",
-            "--engine-manifest", WORK / "engine-selection/manifest.json", "--phone-image-assets", WORK / "phone-image/assets",
-            "--signing-keystore", key, "--signing-cert-sha256", value["nativeBaseline"]["certificateSha256"],
-            "--reuse-native-apk", WORK / "native-baseline.apk", "--reuse-native-apk-sha256", value["nativeBaseline"]["sha256"],
-            "--version-code", str(value["versionCode"]), "--version-name", value["versionName"],
-            "--gradle-init-script", ROOT / "tools/ci/reuse-native-baseline.gradle"], env=env)
+        command("apk-build", [sys.executable, "-B", builder,
+            "--runtime-jni", native / "runtime", "--x11-jni", native / "x11",
+            "--termux-assets", WORK / "termux-assets", "--desktop-assets", WORK / "phone-image/assets",
+            "--phone-image-assets", WORK / "phone-image/assets", "--full",
+            "--sdk", sdk, "--gradle", shutil.which("gradle"), "--output", WORK / "candidate",
+            "--certificate-sha256", value["nativeBaseline"]["certificateSha256"],
+            "--version-code", str(value["versionCode"]), "--version-name", value["versionName"]], env=env)
     finally:
         key.unlink(missing_ok=True)
     report = json.loads((WORK / "candidate/build-report.json").read_text())
@@ -497,7 +370,7 @@ def publication_summary(result, value):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as stream:
             tag = value["releaseTag"]
             stream.write(f"[Download {tag}]({result['html_url']})\n\n"
-                f"Desktop: {value['desktopVersion']}; backend: {value['engine']['tag']}.\n\n"
+                f"Desktop: {value['desktopVersion']}; backend: {value['termux']['version']}.\n\n"
                 "Native libraries reused from the verified baseline; fresh-device installation still requires validation.\n")
 
 
@@ -578,9 +451,19 @@ def publish():
     publication_summary(result, value)
 
 
+def termux():
+    lock = ROOT / "runtime/termux/packages.lock.json"
+    if digest(lock) != state()["termux"]["packageLockSha256"]:
+        raise ValueError("Termux package lock changed after planning")
+    command("termux-download", [sys.executable, "-B", ROOT / "tools/termux/download_runtime.py",
+        "--lock", lock, "--cache", WORK / "termux-debs"])
+    command("termux-package", [sys.executable, "-B", ROOT / "tools/termux/package_runtime.py",
+        "--lock", lock, "--cache", WORK / "termux-debs", "--output", WORK / "termux-assets"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("plan", "client", "baseline", "base", "gpu", "engine", "engine-check", "image", "native", "apk", "publish"))
-    stage = parser.parse_args().stage
-    {"plan": plan, "client": acquire_client, "baseline": acquire_native_baseline, "base": base, "gpu": gpu, "engine": engine,
-     "engine-check": check_imported_engine, "image": image, "native": recover_native, "apk": apk, "publish": publish}[stage]()
+    stages = {"plan": plan, "client": acquire_client, "baseline": acquire_native_baseline, "base": base,
+        "gpu": gpu, "termux": termux, "image": image, "native": recover_native, "apk": apk, "publish": publish}
+    parser.add_argument("stage", choices=stages)
+    stages[parser.parse_args().stage]()
