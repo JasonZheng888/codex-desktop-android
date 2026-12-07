@@ -11,6 +11,8 @@
 - Adapt native file pickers to current display dimensions and safe edges, enable the keyboard resize default once on detected folding devices, and remember sidebar choices for compact and expanded windows.
 - Incorporate the file-picker contribution from JasonZheng888 in PR #12 into the application launch path. Layout selection follows device capabilities across app versions.
 - Declare Android 17 local network access and expose its system permission request in Android tools.
+- Use 22 CSS px for conversation and Dot messages on the Xiaomi 18 Fold inner display, and 18 CSS px for menus, project and conversation lists, titles, and composers. The outer display uses the default text size.
+- Let Xiaomi 18 Fold users tap an existing gray suggestion to fill an editable draft on either display. The user reviews or edits the draft and presses Send.
 
 ## 2026-11-27 — Probe PRoot seccomp acceleration before use
 

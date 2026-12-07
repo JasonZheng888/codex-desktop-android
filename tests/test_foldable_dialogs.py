@@ -43,6 +43,16 @@ class DisplayMetadataTests(unittest.TestCase):
         self.write(value)
         self.assertEqual(codex_foldable.read_layout(), layout(left=142, bottom=64))
 
+    def test_device_specific_profile_requires_an_explicit_boolean(self):
+        baseline = layout(left=142)
+        xiaomi = baseline | {"xiaomi18Fold": True}
+        self.write(xiaomi)
+        self.assertEqual(codex_foldable.read_layout(), xiaomi)
+        for value in (False, None, "true", 1, []):
+            with self.subTest(value=value):
+                self.write(baseline | {"xiaomi18Fold": value})
+                self.assertEqual(codex_foldable.read_layout(), baseline)
+
     def test_false_unknown_or_malformed_profiles_are_inactive(self):
         for value in [None, [], {}, layout() | {"foldable": False},
                       layout() | {"foldable": 1}, layout() | {"schema": "unknown"}]:

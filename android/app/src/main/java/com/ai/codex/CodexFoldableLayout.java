@@ -119,9 +119,10 @@ public final class CodexFoldableLayout {
             JSONObject insets = new JSONObject();
             String[] names = {"left", "top", "right", "bottom"};
             for (int index = 0; index < names.length; index++) insets.put(names[index], Math.max(0, edges[index]));
-            bytes = (new JSONObject().put("schema", "codex.foldable-layout.v1")
-                    .put("foldable", foldable).put("insets", insets).toString() + "\n")
-                    .getBytes(StandardCharsets.UTF_8);
+            JSONObject layout = new JSONObject().put("schema", "codex.foldable-layout.v1")
+                    .put("foldable", foldable).put("insets", insets);
+            if (foldable && "2608BPX34C".equals(Build.MODEL)) layout.put("xiaomi18Fold", true);
+            bytes = (layout.toString() + "\n").getBytes(StandardCharsets.UTF_8);
         } catch (JSONException error) { throw new IOException("Cannot encode display layout", error); }
         try {
             StructStat state = Os.lstat(target.getPath());
