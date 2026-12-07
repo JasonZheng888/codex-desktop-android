@@ -816,6 +816,10 @@ public final class CodexRuntimeService extends Service {
             args.add("CODEX_TERMUX_TOKEN=" + backend.token());
             args.add("CODEX_TERMUX_PREFIX=" + backend.prefix());
             args.add("CODEX_TERMUX_WORKSPACE=" + backend.workspace());
+            args.add("CODEX_TERMUX_GUEST_ROOT=" + root.getCanonicalPath());
+            args.add("CODEX_TERMUX_GUEST_TMP=" + temp.getAbsolutePath());
+            if (android.os.Environment.isExternalStorageManager())
+                args.add("CODEX_TERMUX_SHARED_STORAGE=" + android.os.Environment.getExternalStorageDirectory().getCanonicalPath());
             args.addAll(Arrays.asList("/bin/bash", "/usr/local/bin/codex-session"));
             ProcessBuilder builder = new ProcessBuilder(args);
             builder.environment().put("LD_LIBRARY_PATH", aliases + ":" + getApplicationInfo().nativeLibraryDir);

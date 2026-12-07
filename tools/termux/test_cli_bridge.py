@@ -12,6 +12,18 @@ import uuid
 import cli_bridge
 
 
+class DesktopPathsTest(unittest.TestCase):
+    def test_desktop_worker_cwd_and_bound_tmp_are_physical_but_projects_are_unchanged(self):
+        env = {'CODEX_TERMUX_GUEST_ROOT': '/data/app/files/debian',
+               'CODEX_TERMUX_GUEST_TMP': '/data/app/cache/x11'}
+        for before, after in (('/home/codex', '/data/app/files/debian/home/codex'),
+                              ('/tmp/job', '/data/app/cache/x11/job'),
+                              ('/sdcard/中文 空格', '/sdcard/中文 空格'),
+                              ('/data/data/com.ai.codex/files/projects', '/data/data/com.ai.codex/files/projects')):
+            self.assertEqual(after, cli_bridge.physical_cwd(before, env))
+        self.assertEqual('/home/codex', cli_bridge.physical_cwd('/home/codex', {}))
+
+
 @unittest.skipUnless(sys.platform == 'linux', 'Android/Linux abstract Unix socket transport')
 class TransportTest(unittest.TestCase):
     def test_binary_streams_stdin_eof_arguments_and_exit_status(self):

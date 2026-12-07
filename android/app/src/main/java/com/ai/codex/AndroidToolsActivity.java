@@ -68,7 +68,10 @@ public final class AndroidToolsActivity extends androidx.appcompat.app.AppCompat
         button("其他设备能力 / 文件与传感器", () -> startActivity(new Intent(this, DeviceCapabilitiesActivity.class)));
         boolean storage = android.os.Environment.isExternalStorageManager();
         text("共享存储：" + (storage ? "已允许访问所有文件" : "未授权"), 18);
-        text("共享项目目录：/sdcard/codex/Projects。授权后重新打开桌面以连接共享存储。", 16);
+        String projectDirectory;
+        try { projectDirectory = SharedProjectStorage.root().getPath(); }
+        catch (Exception unavailable) { projectDirectory = "主存储/codex/Projects"; }
+        text("共享项目目录：" + projectDirectory + "。授权后重新打开桌面以连接共享存储。", 16);
         button(storage ? "管理所有文件访问" : "允许所有文件访问", () -> {
             try {
                 startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)

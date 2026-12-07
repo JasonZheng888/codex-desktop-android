@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SUITES = (
     "tools/termux/test_packages.py",
     "tools/termux/test_cli_bridge.py",
+    "tools/termux/test_linker_compat.py",
     "tools/ci/test_manual_release.py",
     "tools/ci/test_release_components.py",
     "tools/install/test_build_phone_image.py",

@@ -208,6 +208,26 @@ KNOWN['7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60'] = {'mo
 KNOWN['7ac4b2140b75b73e8cd573bd058e244098099cf3c1e78d1a534dcf00ae8a4b60']['runningSummary'] = [{'module': 'webview/assets/async/400187.31a2f0e760.js', 'sha256': 'cac4d17d9a96867fde10e0ef33410ff98d71c468bbef6c9efce26683d5df80a9', 'replacements': [{'before': 'past:null==n?t:`${t} ${n}`})).pipe(s),l=r.KCZ([o,s])', 'after': 'past:null==n?t:`${t} ${n}`})).pipe(s),l=r.KCZ([o,s,r.Ikc({labels:r.PVZ([a])}).transform(({labels:[e]})=>({summary:e,past:e})).pipe(s),i.T2.transform(({summary:e})=>({summary:e,past:e}))])'}, {'before': 'minItems:2,maxItems:3}},required:["labels"]', 'after': 'minItems:1,maxItems:3}},required:["labels"]'}, {'before': 'Use labels like ["Checking","Checked","checkout totals"], or two complete headings when they share no subject.', 'after': 'Use one short heading, or labels like ["Checking","Checked","checkout totals"] for paired active and completed headings.'}]}, {'module': 'webview/assets/async/337991.769b9ee7ca.js', 'sha256': '7bfeec515fbe39fab6b31f9b5fe054c9df6a2b598a034bfd0a0d1fd93ac1d5be', 'replacements': [{'before': 'r&&d.U.safeParse(tB.arguments).success||t&&v.T2.safeParse(tB.arguments).success', 'after': 'd.U.safeParse(tB.arguments).success||v.T2.safeParse(tB.arguments).success'}]}]
 
 
+KNOWN['38150d8f707116dbdd193e0235d468d8c42b566931be32cd4d6770308904bf16']['termuxRuntime'] = [
+    {'module': '.vite/build/early-bootstrap-916-a10132c76362bf99.js',
+     'sha256': '8cf69aecc1b09a8796ae3608ae5843594b2cce7bf2e3a9682527273f20774520',
+     'before': 'return{codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,ty.aGC)(c),nodePath:p.path,nodePathSource:p.source,nodeReplPath:m.path,nodeReplPathSource:m.source,platform:r}',
+     'after': "return require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxRuntimePaths({codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,ty.aGC)(c),nodePath:p.path,nodePathSource:p.source,nodeReplPath:m.path,nodeReplPathSource:m.source,platform:r},e)"},
+    {'module': '.vite/build/app-server-host.js',
+     'sha256': 'f345c5b24bf9dc71d5ea9b2a0a515c2dc8ba19133e4bb76e2a8f2618dfdfe691',
+     'before': 'return{codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,SE.aG)(u),nodePath:p.path,nodePathSource:p.source,nodeReplPath:f.path,nodeReplPathSource:f.source,platform:r}',
+     'after': "return require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxRuntimePaths({codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,SE.aG)(u),nodePath:p.path,nodePathSource:p.source,nodeReplPath:f.path,nodeReplPathSource:f.source,platform:r},e)"}
+]
+
+# Local frontend request preparation, before the byte-stream CLI transport.
+KNOWN['38150d8f707116dbdd193e0235d468d8c42b566931be32cd4d6770308904bf16']['termuxProjectPaths'] = [{
+    'module': '.vite/build/app-server-host.js',
+    'sha256': 'f345c5b24bf9dc71d5ea9b2a0a515c2dc8ba19133e4bb76e2a8f2618dfdfe691',
+    'before': 'Promise.resolve(i.prepareRequest(e,t)).then(t=>({...e,params:t}))',
+    'after': "Promise.resolve(i.prepareRequest(e,t)).then(t=>({...e,params:require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxProjectParams(e.method,t,n.hostConfig)}))"
+}]
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -219,7 +239,7 @@ def adapt(source):
     return b''.join(plan_chunks(stream, plan)), descriptor
 
 
-def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True, running_summary=True):
+def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True, running_summary=True, termux_runtime=True, project_paths=True):
     descriptor = KNOWN.get(source_sha256)
     if descriptor is None:
         raise ValueError('Client revision not reviewed for the Codex workspace provider')
@@ -236,6 +256,8 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
     window_mode = descriptor.get('windowMode') if bootstrap else None
     catalog_module = descriptor.get('catalogSync') if catalog_sync else None
     summary_modules = {item['module']: item for item in descriptor.get('runningSummary', ())} if running_summary else {}
+    runtime_modules = {item['module']: item for item in descriptor.get('termuxRuntime', ())} if termux_runtime else {}
+    project_modules = {item['module']: item for item in descriptor.get('termuxProjectPaths', ())} if project_paths else {}
 
     def visit(directory, prefix=''):
         nonlocal offset
@@ -344,6 +366,42 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
                         block_size = member['integrity']['blockSize']
                         member['integrity'].update(hash=digest(data),
                             blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
+                if location in runtime_modules:
+                    runtime = runtime_modules[location]
+                    stream.seek(start)
+                    original = stream.read(member['size'])
+                    if digest(original) != runtime['sha256']:
+                        raise ValueError('The Termux runtime paths module differs from the reviewed bytes')
+                    data = segment if isinstance(segment, bytes) else original
+                    before = runtime['before'].encode()
+                    if data.count(before) != 1:
+                        raise ValueError('The reviewed Termux runtime paths anchor differs')
+                    data = data.replace(before, runtime['after'].encode(), 1)
+                    segment, size = data, len(data)
+                    if location not in changed:
+                        changed.append(location)
+                    if 'integrity' in member:
+                        block_size = member['integrity']['blockSize']
+                        member['integrity'].update(hash=digest(data),
+                            blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
+                if location in project_modules:
+                    project = project_modules[location]
+                    stream.seek(start)
+                    original = stream.read(member['size'])
+                    if digest(original) != project['sha256']:
+                        raise ValueError('The Termux project paths module differs from the reviewed bytes')
+                    data = segment if isinstance(segment, bytes) else original
+                    before = project['before'].encode()
+                    if data.count(before) != 1:
+                        raise ValueError('The reviewed Termux project paths anchor differs')
+                    data = data.replace(before, project['after'].encode(), 1)
+                    segment, size = data, len(data)
+                    if location not in changed:
+                        changed.append(location)
+                    if 'integrity' in member:
+                        block_size = member['integrity']['blockSize']
+                        member['integrity'].update(hash=digest(data),
+                            blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
                 member['offset'] = str(offset)
                 member['size'] = size
                 blocks.append(segment)
@@ -357,6 +415,8 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
     if catalog_module:
         expected_modules.append(catalog_module['module'])
     expected_modules.extend(summary_modules)
+    expected_modules.extend(location for location in runtime_modules if location not in expected_modules)
+    expected_modules.extend(location for location in project_modules if location not in expected_modules)
     if sorted(changed) != sorted(expected_modules):
         raise ValueError('Expected exactly the reviewed adaptation modules')
     raw = json.dumps(header, ensure_ascii=False, separators=(',', ':')).encode()
@@ -438,14 +498,18 @@ def adaptation_variants(descriptor):
     # Latest first, followed only by previously shipped adaptation plans.
     # Independently recompute every accepted archive and receipt from backup.
     yield {'bootstrap': True, 'catalog_sync': True}
+    if descriptor.get('termuxProjectPaths'):
+        yield {'bootstrap': True, 'catalog_sync': True, 'project_paths': False}
+    if descriptor.get('termuxRuntime'):
+        yield {'bootstrap': True, 'catalog_sync': True, 'termux_runtime': False, 'project_paths': False}
     if descriptor.get('runningSummary'):
-        yield {'bootstrap': True, 'catalog_sync': True, 'running_summary': False}
+        yield {'bootstrap': True, 'catalog_sync': True, 'running_summary': False, 'termux_runtime': False, 'project_paths': False}
     if descriptor.get('catalogOnly'):
         return
     if descriptor.get('catalogSync'):
-        yield {'bootstrap': True, 'catalog_sync': False}
+        yield {'bootstrap': True, 'catalog_sync': False, 'termux_runtime': False, 'project_paths': False}
     if descriptor.get('bootstrap'):
-        yield {'bootstrap': False, 'catalog_sync': False}
+        yield {'bootstrap': False, 'catalog_sync': False, 'termux_runtime': False, 'project_paths': False}
 
 
 def inspect_client(asar, state):
@@ -503,6 +567,12 @@ def inspect_client(asar, state):
             if variant.get('running_summary', True) and descriptor.get('runningSummary'):
                 modules = [] if descriptor.get('catalogOnly') else [descriptor['module']]
                 record.setdefault('modifiedModules', modules).extend(item['module'] for item in descriptor['runningSummary'])
+            if variant.get('termux_runtime', True) and descriptor.get('termuxRuntime'):
+                modules = record.setdefault('modifiedModules', [descriptor['module']])
+                modules.extend(item['module'] for item in descriptor['termuxRuntime'] if item['module'] not in modules)
+            if variant.get('project_paths', True) and descriptor.get('termuxProjectPaths'):
+                modules = record.setdefault('modifiedModules', [descriptor['module']])
+                modules.extend(item['module'] for item in descriptor['termuxProjectPaths'] if item['module'] not in modules)
             records.append(record)
     record = records[0]
     record_path = state / 'client-adapter.json'

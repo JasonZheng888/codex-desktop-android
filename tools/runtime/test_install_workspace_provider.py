@@ -22,7 +22,7 @@ if os.name == 'posix':
     SPEC.loader.exec_module(ADAPTER)
 
 
-def fixture(bootstrap=False, catalog_sync=False):
+def fixture(bootstrap=False, catalog_sync=False, termux_runtime=False):
     module = b'let xB,PB,QB,hB,fB; // independently generated test module\n'
     other = b'Unchanged fixture member\n' * 100001
     header = {'files': {
@@ -56,6 +56,14 @@ def fixture(bootstrap=False, catalog_sync=False):
         padded = raw + b'\0' * (-len(raw) % 4)
         pickle = struct.pack('<II', len(padded) + 4, len(raw)) + padded
         source = struct.pack('<II', 4, len(pickle)) + pickle + payload + catalog_data
+    runtime_data = b'function runtimePaths(){return{nodeReplPath:desktop}}'
+    if termux_runtime:
+        payload = module + other + (bootstrap_data if bootstrap else b'') + (catalog_data if catalog_sync else b'')
+        header['files']['runtime.js'] = {'size': len(runtime_data), 'offset': str(len(payload))}
+        raw = json.dumps(header, separators=(',', ':')).encode()
+        padded = raw + b'\0' * (-len(raw) % 4)
+        pickle = struct.pack('<II', len(padded) + 4, len(raw)) + padded
+        source = struct.pack('<II', 4, len(pickle)) + pickle + payload + runtime_data
     known = {hashlib.sha256(source).hexdigest(): {
         'module': 'module.js', 'sha256': hashlib.sha256(module).hexdigest(),
         'names': ['xB', 'PB', 'QB', 'hB', 'fB']}}
@@ -67,6 +75,10 @@ def fixture(bootstrap=False, catalog_sync=False):
             'module': 'catalog.js', 'sha256': hashlib.sha256(catalog_data).hexdigest(),
             'at': catalog_data.index(b',foregroundSync()'), 'before': ',foregroundSync()',
             'code': ',syncStatus(status)'}
+    if termux_runtime:
+        known[hashlib.sha256(source).hexdigest()]['termuxRuntime'] = [{
+            'module': 'runtime.js', 'sha256': hashlib.sha256(runtime_data).hexdigest(),
+            'before': 'return{nodeReplPath:desktop}', 'after': 'return{nodeReplPath:null}'}]
     return source, known
 
 
@@ -232,6 +244,60 @@ class WorkspaceAdapterTest(unittest.TestCase):
         entry = content[start:start + member['size']]
         self.assertLess(entry.index(b'installPhoneFullscreen'), entry.index(b'fixtureStarted'))
         self.assertEqual('current', ADAPTER.install(self.asar, self.state)['status'])
+
+    def test_termux_paths_upgrade_preserves_original_and_records_new_module(self):
+        source, known = fixture(bootstrap=True, termux_runtime=True)
+        ADAPTER.KNOWN.update(known)
+        official = next(iter(known))
+        self.asar.write_bytes(source)
+        descriptor = known[official]
+        # Reproduce a shipped adapter with its old receipt before adding the
+        # runtime path hook. The original archive remains the upgrade authority.
+        runtime = descriptor.pop('termuxRuntime')
+        previous = ADAPTER.install(self.asar, self.state)
+        descriptor['termuxRuntime'] = runtime
+        self.assertEqual('upgrade-required', ADAPTER.install(self.asar, self.state, True)['clientState'])
+        current = ADAPTER.install(self.asar, self.state)
+        self.assertEqual('upgraded', current['status'])
+        self.assertEqual(['module.js', 'bootstrap.js', 'runtime.js'], current['modifiedModules'])
+        self.assertEqual(source, (self.state / (official + '.official.asar')).read_bytes())
+        self.assertNotEqual(previous['adaptedSha256'], current['adaptedSha256'])
+        self.assertEqual('current', ADAPTER.install(self.asar, self.state)['status'])
+
+    def test_project_paths_upgrade_composes_with_runtime_hook_in_same_module(self):
+        source, known = fixture(bootstrap=True, termux_runtime=True)
+        ADAPTER.KNOWN.update(known)
+        official = next(iter(known))
+        descriptor = known[official]
+        self.asar.write_bytes(source)
+        previous = ADAPTER.install(self.asar, self.state)
+        descriptor['termuxProjectPaths'] = [{
+            'module': 'runtime.js', 'sha256': descriptor['termuxRuntime'][0]['sha256'],
+            'before': 'function runtimePaths(){',
+            'after': 'function runtimePaths(){/* project paths */'}]
+        self.assertEqual('upgrade-required', ADAPTER.install(self.asar, self.state, True)['clientState'])
+        current = ADAPTER.install(self.asar, self.state)
+        self.assertEqual('upgraded', current['status'])
+        self.assertNotEqual(previous['adaptedSha256'], current['adaptedSha256'])
+        self.assertEqual(['module.js', 'bootstrap.js', 'runtime.js'], current['modifiedModules'])
+        self.assertEqual(source, (self.state / (official + '.official.asar')).read_bytes())
+        actual = self.asar.read_bytes()
+        self.assertIn(b'function runtimePaths(){/* project paths */return{nodeReplPath:null}', actual)
+        self.assertEqual('current', ADAPTER.install(self.asar, self.state)['status'])
+
+    def test_project_path_anchor_drift_refuses_before_mutation(self):
+        source, known = fixture(bootstrap=True, termux_runtime=True)
+        ADAPTER.KNOWN.update(known)
+        official = next(iter(known))
+        descriptor = known[official]
+        descriptor['termuxProjectPaths'] = [{
+            'module': 'runtime.js', 'sha256': descriptor['termuxRuntime'][0]['sha256'],
+            'before': 'missing project anchor', 'after': 'changed'}]
+        self.asar.write_bytes(source)
+        before = tree(self.root)
+        with self.assertRaisesRegex(ValueError, 'project paths anchor differs'):
+            ADAPTER.install(self.asar, self.state)
+        self.assertEqual(before, tree(self.root))
 
     def test_existing_client_hook_can_upgrade_without_replacing_its_official_backup(self):
         self.bootstrap_fixture()

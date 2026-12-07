@@ -177,11 +177,28 @@ public final class TermuxRuntime {
         env.put("LANG", "C.UTF-8");
         env.put("TZ", java.util.TimeZone.getDefault().getID());
         env.put("LD_LIBRARY_PATH", prefix + "/lib");
-        env.put("LD_PRELOAD", prefix + "/lib/libtermux-exec-linker-ld-preload.so");
+        String preload = context.getApplicationInfo().nativeLibraryDir + "/libcodex-termux.so:"
+                + prefix + "/lib/libtermux-exec-linker-ld-preload.so";
+        env.put("LD_PRELOAD", preload);
+        env.put("CODEX_TERMUX_PREFIX", prefix.getPath());
+        env.put("CODEX_TERMUX_PRELOAD", preload);
         env.put("TERMUX_EXEC__SYSTEM_LINKER_EXEC__MODE", "force");
         env.put("TERMUX_EXEC__PROC_SELF_EXE", prefix + "/bin/codex");
         env.put("CODEX_CLI_PATH", prefix + "/bin/codex");
+        env.put("CODEX_MCP_NODE_PATH", prefix + "/bin/node");
+        env.put("CODEX_BROWSER_USE_NODE_PATH", prefix + "/bin/node");
+        if (android.os.Environment.isExternalStorageManager()) {
+            try { SharedGitEnvironment.addProjectTree(env, com.ai.codex.SharedProjectStorage.root().getPath()); }
+            catch (Exception invalid) { throw new IllegalStateException("Shared Git project root is unavailable", invalid); }
+        }
         return env;
+    }
+
+    public String desktopPath(String value) {
+        if (value.startsWith("/tmp/")) return new File(context.getCacheDir(), "x11/" + value.substring(5)).getPath();
+        if (value.startsWith("/usr/") || value.startsWith("/home/"))
+            return new File(new File(context.getFilesDir(), "debian"), value.substring(1)).getPath();
+        return value;
     }
 
     private void requirePrograms() throws Exception {

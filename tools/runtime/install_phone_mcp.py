@@ -43,14 +43,20 @@ def prepare(env=None):
                             str(device_share/'android-bridge.json')], 'tool_timeout_sec':165}
     servers=before.get('mcp_servers',{})
     expected_servers={**servers, 'phone':phone}
+    # Retire only the desktop's automatically injected GNU REPL, preserving a
+    # custom user MCP with the same name.
+    repl = servers.get('node_repl', {})
+    if env.get('CODEX_TERMUX') == '1' and repl.get('command', '').endswith('/resources/cua_node/bin/node_repl'):
+        expected_servers.pop('node_repl', None)
     existing=servers.get('codex_android')
     managed_scripts={str(share/DEVICE_SCRIPT) for share in (SHARE,native_share)}
     if existing is None or any(path in managed_scripts for path in existing.get('args', [])):
         if existing is not None and existing.get('enabled') is False:
             device['enabled']=False
         expected_servers['codex_android']=device
-    edits=[{'keyPath':'mcp_servers.'+name,'value':value,'mergeStrategy':'replace'}
-           for name,value in expected_servers.items() if servers.get(name) != value]
+    edits=[{'keyPath':'mcp_servers.'+name,'value':expected_servers.get(name),'mergeStrategy':'replace'}
+           for name in sorted(servers.keys() | expected_servers.keys())
+           if servers.get(name) != expected_servers.get(name)]
     if edits:
         write_official_config(None,executable=env.get('CODEX_CLI_PATH', '/usr/lib/chatgpt/resources/codex'),env=env,edits=edits)
         after=tomllib.loads(path.read_text(encoding='utf-8'))

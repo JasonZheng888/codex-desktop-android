@@ -19,6 +19,10 @@ Termux 后端是 Termux 社区发行版，并非未经修改的 OpenAI 官方二
 
 桌面仍使用指纹限定的 ASAR 适配，包括 Android 窗口、输入和已知客户端兼容修复。原始 ASAR 保留，未知版本会拒绝自动套用；不能把适配后的前端称为“完全原版”。
 
+1.0.0.3 增加小型动态链接兼容库 `libcodex-termux.so`。Android linker 启动私有 ELF 时，真实 `/proc/self/exe` 指向 linker；兼容库只在该情形返回当前 Termux 程序路径，使上游 CLI 能找到同目录 helper。它为 `posix_spawn` 和 `exec` 补齐私有 ELF 与脚本解释器的 linker 启动，保留原始文件动作、进程属性及退出码。Rust 启动 MCP 前会清空环境；兼容库在加载时保存本进程的运行时 loader 路径，供该情形使用，并只向对应子进程补回必要变量。它不解析工具协议或审批。源码见 [linker_compat.c](../tools/termux/linker_compat.c)。
+
+Termux 模式不再自动注册桌面附带的 GNU `node_repl` MCP。迁移只清理指向该内置二进制的旧注册，保留用户自定义的同名 MCP；CLI 自身能力仍由所安装的 Termux 版本决定。
+
 ## 目录和升级
 
 主用户的 Termux 根为应用私有目录 `/data/data/com.ai.codex/env`，程序位于 `env/usr`。原包前缀 `/data/data/com.termux/files` 与目标前缀长度一致，因此替换不会移动 ELF 内部偏移。多用户安装按实际应用目录计算前缀；这些路径不是对其他应用开放的共享目录。
@@ -32,6 +36,8 @@ Termux 后端是 Termux 社区发行版，并非未经修改的 OpenAI 官方二
 [cli_bridge.py](../tools/termux/cli_bridge.py) 在 Debian 内提供 `codex-termux` 入口。它通过抽象 Unix socket 连接 Android 宿主。宿主验证同 UID 对端及本次启动 token，只启动内嵌 CLI，以有界二进制帧转发标准输入、输出、错误和退出码。它不解析或修改 Codex 工具请求，也不替换审批结果。
 
 Root/Shizuku/ADB 是另行授权的 Android 设备能力，不是项目命令运行时的 UID。Termux CLI 按其 Android 发行版能力处理沙箱；不能把 Android 应用 UID 隔离等同于 Linux Landlock。
+
+桌面的工作目录、临时目录 socket 和资源路径在跨越中继时转换为 Android 可见的物理路径。已授予所有文件访问权限时，Git 仅通过该运行时进程的环境配置，信任规范化后的 `codex/Projects` 根及其子目录；不会写入用户全局 Git 配置，也不使用全盘通配信任。
 
 清理删除了旧 Python 执行器、Rust 补丁、专用执行 JNI、相关探针和构建入口。PRoot、X11、安装恢复、手机操控、图形和输入法仍有实际用途。
 

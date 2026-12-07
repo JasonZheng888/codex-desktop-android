@@ -23,7 +23,9 @@ python3 -B tools/termux/package_runtime.py --lock runtime/termux/packages.lock.j
 
 ## 编译与签名
 
-`version.properties` 是版本的唯一来源。`major.minor.patch.build` 对应主版本、次版本、修订、构建，例如 `1.0.0.1`；Android `versionCode` 独立递增，这次为 99。增加构建号时也必须增加 versionCode，不能重置为 1。
+`version.properties` 是版本的唯一来源。`major.minor.patch.build` 对应主版本、次版本、修订、构建，例如 `1.0.0.4`；Android `versionCode` 独立递增，本次为 102。增加构建号时也必须增加 versionCode，不能重置为 1。
+
+当前 `tools/termux/build_apk.py` 使用 `assembleDebug`，生成的 APK 启用了调试。该流程产物用于测试，不应直接认定为正式 Release 构建。正式发布前需补齐关闭调试的构建及验收；覆盖升级须保持现有签名身份。详见 [当前验证范围](termux-1.0.0.4-validation.md)。
 
 ```bash
 export ANDROID_HOME=/absolute/path/android-sdk

@@ -116,6 +116,8 @@ public final class TermuxCliBridge implements AutoCloseable {
                             || name.startsWith("OPENAI_") || name.matches("(?i)(https?|all|no)_proxy")) {
                         String value = environment.getString(name);
                         if (value.indexOf('\0') >= 0) throw new IOException("Invalid CLI environment");
+                        if (name.equals("CODEX_APP_TOOLS_PIPE_PATH") || name.equals("CODEX_ELECTRON_RESOURCES_PATH"))
+                            value = runtime.desktopPath(value);
                         builder.environment().put(name, value);
                     }
                 }

@@ -145,6 +145,45 @@ function nativeInstructions(paths, options, original) {
   return original(paths, options);
 }
 
+function termuxRuntimePaths(paths, env = process.env) {
+  if (env.CODEX_TERMUX !== '1') return paths;
+  return { ...paths, nodeReplPath: null, nodeReplPathSource: 'termux-native' };
+}
+
+// Translate only Android's primary-storage aliases at the local desktop
+// request-preparation boundary. Do not resolve user-created symlinks or alter
+// tool input, approval decisions, saved chats, or remote-host requests.
+function termuxProjectParams(method, params, hostConfig, env = process.env) {
+  if (env.CODEX_TERMUX !== '1' || hostConfig?.kind !== 'local' || !params ||
+      !['thread/start', 'thread/resume', 'thread/fork', 'turn/start', 'turn/steer'].includes(method)) return params;
+  const storage = env.CODEX_TERMUX_SHARED_STORAGE;
+  if (typeof storage !== 'string' || !/^\/storage\/emulated\/\d+$/.test(storage)) return params;
+  const physical = value => {
+    if (typeof value !== 'string') return value;
+    for (const alias of ['/sdcard', '/storage/self/primary']) {
+      if (value === alias || value.startsWith(alias + '/')) return storage + value.slice(alias.length);
+    }
+    return value;
+  };
+  const roots = values => Array.isArray(values) ? values.map(physical) : values;
+  const result = { ...params };
+  if (typeof params.cwd === 'string') result.cwd = physical(params.cwd);
+  if (params.sandboxPolicy?.type === 'workspaceWrite') {
+    result.sandboxPolicy = { ...params.sandboxPolicy };
+    if (Array.isArray(params.sandboxPolicy.writableRoots))
+      result.sandboxPolicy.writableRoots = roots(params.sandboxPolicy.writableRoots);
+  }
+  if (params.config && typeof params.config === 'object' && !Array.isArray(params.config)) {
+    const config = result.config = { ...params.config };
+    const key = 'sandbox_workspace_write.writable_roots';
+    if (Array.isArray(config[key])) config[key] = roots(config[key]);
+    if (Array.isArray(config.sandbox_workspace_write?.writable_roots))
+      config.sandbox_workspace_write = { ...config.sandbox_workspace_write,
+        writable_roots: roots(config.sandbox_workspace_write.writable_roots) };
+  }
+  return result;
+}
+
 function integrate(original) {
   if (!selected()) return original;
   return {
@@ -173,7 +212,7 @@ function integrate(original) {
       copyArchive(url, args[0], args[1], args[2], readConfig()) : original.downloadFile(url, ...args),
     validatePaths: async options => {
       const paths = await original.validatePaths(options);
-      if (selected({ platform: options.targetPlatform, arch: process.arch })) {
+      if (process.env.CODEX_TERMUX !== '1' && selected({ platform: options.targetPlatform, arch: process.arch })) {
         const staging = path.basename(path.dirname(options.runtimeRoot)) === 'payload' &&
           path.basename(path.dirname(path.dirname(options.runtimeRoot))).startsWith('codex-runtime-install-');
         await validate(options.runtimeRoot, { execute: staging });
@@ -182,6 +221,7 @@ function integrate(original) {
     },
     diagnose: async options => {
       const result = await original.diagnose(options);
+      if (process.env.CODEX_TERMUX === '1') return result;
       if (!result.installed) return result;
       const root = options?.runtimeRoot ?? path.join(options?.installRoot ?? path.join(os.homedir(), '.cache/codex-runtimes'), 'codex-primary-runtime');
       try { await validate(root, { execute: true }); return result; }
@@ -271,4 +311,4 @@ if (process.versions.electron && process.type === 'browser' && process.env.CODEX
   installPhoneFullscreen(require('electron'));
 }
 
-module.exports = { integrate, installPhoneFullscreen, phoneWindowMode, readConfig, manifest, copyArchive, validate, officialUrl };
+module.exports = { integrate, installPhoneFullscreen, phoneWindowMode, termuxRuntimePaths, termuxProjectParams, readConfig, manifest, copyArchive, validate, officialUrl };

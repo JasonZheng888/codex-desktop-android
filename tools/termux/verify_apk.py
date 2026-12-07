@@ -32,7 +32,8 @@ def verify(path, full=False):
         if descriptor.get('schema')!='codex.desktop.payload.v1' or descriptor.get('architecture')!='arm64':
             raise ValueError('Unsupported desktop payload')
         required=('assets/codex-tools/termux-cli-bridge.py','assets/codex-tools/codex-session.sh',
-            'lib/arm64-v8a/libproot.so','lib/arm64-v8a/libXlorie.so')
+            'lib/arm64-v8a/libproot.so','lib/arm64-v8a/libXlorie.so',
+            'lib/arm64-v8a/libcodex-termux.so')
         for name in required:
             if name not in names: raise ValueError('Missing APK entry: '+name)
         image='assets/phone-runtime/codex-phone-rootfs.tgz'

@@ -15,6 +15,19 @@ import threading
 MAX_FRAME = 65536
 
 
+def physical_cwd(cwd, env):
+    """Translate desktop-only working directories before crossing into Android."""
+    if cwd == '/tmp' or cwd.startswith('/tmp/'):
+        base = env.get('CODEX_TERMUX_GUEST_TMP')
+        relative = cwd[len('/tmp'):].lstrip('/')
+    elif not cwd.startswith(('/data/', '/sdcard', '/storage/', '/system/', '/apex/')):
+        base = env.get('CODEX_TERMUX_GUEST_ROOT')
+        relative = cwd.lstrip('/')
+    else:
+        return cwd
+    return os.path.join(base, relative) if base else cwd
+
+
 def read_exact(stream, length):
     result = bytearray()
     while len(result) < length:
@@ -34,7 +47,7 @@ def main(args=None):
     connection.connect('\0' + name)
     header = json.dumps({'schema': 'codex.termux.stdio.v1', 'token': token,
                          'args': sys.argv[1:] if args is None else args,
-                         'cwd': os.getcwd(), 'env': dict(os.environ)},
+                         'cwd': physical_cwd(os.getcwd(), os.environ), 'env': dict(os.environ)},
                         ensure_ascii=False).encode()
     if len(header) > MAX_FRAME:
         raise ValueError('CLI launch environment exceeds bound')
