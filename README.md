@@ -7,7 +7,7 @@ https://github.com/user-attachments/assets/106fb10e-1151-4f02-9a93-da7b29ec0529
 Codex Android 是基于 FoldGPT 的独立适配项目，把 Linux ARM64 版 ChatGPT 桌面客户端带到 Android 上。它提供简体中文界面、启动全屏、共享存储项目，以及带屏幕边缘提示的前台手机操控。
 
 
-> 当前源码为 1.0.0.4（versionCode 102）的 Termux 架构测试版。本版修复命令 applet 名称丢失和共享项目路径适配，保留原生 Termux CLI。已安装设备的四组测试除原生补丁 Delete 外通过；当前打包流程仍生成 Debug APK，首次安装及正式发布构建仍待验收。[修复与验证范围](docs/termux-1.0.0.4-validation.md)
+> 当前源码为 1.0.0.4（versionCode 102）的 Termux 架构测试版。本版修复命令 applet 名称丢失和共享项目路径适配，保留原生 Termux CLI。已安装设备的四组测试除原生补丁 Delete 外通过；首次安装及完整发布验收仍待完成。项目统一分发 Debug APK，保留用户通过已授权的 ADB 排查问题和备份私有数据的能力。[修复与验证范围](docs/termux-1.0.0.4-validation.md)
 
 ## 功能亮点
 

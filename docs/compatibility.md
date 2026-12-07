@@ -8,7 +8,7 @@ Debian 只运行桌面，命令在 Termux 执行。Linux 的 GNU 工具链、原
 
 1.0.0.3 已用最终 APK 的原生库，在真实应用上下文和共享项目目录复验本地模型返回的 exec 工具调用，覆盖第一组基础命令及 Python、Node、Android MCP 初始化与工具发现。它补齐 helper 定位、清空环境后的 execvp、共享目录 Git 信任和桌面路径适配，并按 Termux 方案移除失效 GNU node_repl 的自动注册。手机操控动作仍需独立验收。详见 [修复与验证范围](termux-1.0.0.4-validation.md)。
 
-1.0.0.4 修复了 linker 适配解析命令链接时丢失 coreutils applet 名称的问题，并在本机桌面请求准备时将主存储别名转换成 Android 提供的物理路径。23 组宿主回归、20 项 Node 测试、2360 项 Android 单元测试与真实桌面资源升级检查通过。用户安装后，已从实际工具记录确认基础命令、相对新增/修改/重命名、Python/Node/Git、退出码恢复及旧对话恢复通过；原生 apply_patch Delete 仍受上游 CLI 错误识别/恢复缺陷影响，源码与原始二进制路径对照已定位。Python input() 的 Ctrl+C 延迟按环境限制暂不修。当前包仍为 Debug 构建，完整首次安装和正式发布构建尚未验收。详见 [当前验证范围与已知限制](termux-1.0.0.4-validation.md)。
+1.0.0.4 修复了 linker 适配解析命令链接时丢失 coreutils applet 名称的问题，并在本机桌面请求准备时将主存储别名转换成 Android 提供的物理路径。23 组宿主回归、20 项 Node 测试、2360 项 Android 单元测试与真实桌面资源升级检查通过。用户安装后，已从实际工具记录确认基础命令、相对新增/修改/重命名、Python/Node/Git、退出码恢复及旧对话恢复通过；原生 apply_patch Delete 仍受上游 CLI 错误识别/恢复缺陷影响，源码与原始二进制路径对照已定位。Python input() 的 Ctrl+C 延迟按环境限制暂不修。项目按用户决定统一分发 Debug APK，保留 ADB 排查和私有数据备份能力；完整首次安装和发布验收仍待完成。详见 [当前验证范围与已知限制](termux-1.0.0.4-validation.md)。
 
 ## 折叠屏与双屏布局
 
