@@ -29,7 +29,10 @@ def read_layout():
         edges = {edge: insets.get(edge, 0) for edge in ("left", "top", "right", "bottom")}
         if any(type(number) is not int or not 0 <= number <= 4096 for number in edges.values()):
             return None
-        return {"schema": SCHEMA, "foldable": True, "insets": edges}
+        layout = {"schema": SCHEMA, "foldable": True, "insets": edges}
+        if value.get("xiaomi18Fold") is True:
+            layout["xiaomi18Fold"] = True
+        return layout
     except (OSError, ValueError):
         return None
 
