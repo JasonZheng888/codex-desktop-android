@@ -21,9 +21,13 @@ python3 -B tools/termux/package_runtime.py --lock runtime/termux/packages.lock.j
 
 完整自动组装见 [手动 Actions 构建](manual-release.md)。桌面来源和各输入哈希保存在构建计划及组件清单中。
 
+## 准备视频组件
+
+设置 `ANDROID_HOME` 后运行 `python3 -B tools/video/acquire.py --sdk "$ANDROID_HOME" --cache work/media-inputs --output work/video`。生成的 Mesa/EGL 归档、编解码服务和许可文件只打包一次。已有固定上游源码、Mesa 归档及 Debian libegl1 包时可离线使用 `tools/video/prepare.py --help`。构建器默认使用 `work/video`，也可通过 `--video-inputs` 指定目录。
+
 ## 编译与签名
 
-`version.properties` 是版本的唯一来源。`major.minor.patch.build` 对应主版本、次版本、修订、构建，例如 `1.0.0.4`；Android `versionCode` 独立递增，本次为 102。增加构建号时也必须增加 versionCode，不能重置为 1。
+`version.properties` 是版本的唯一来源。`major.minor.patch.build` 对应主版本、次版本、修订、构建，例如 `1.0.0.5`；Android `versionCode` 独立递增，本次为 103。增加构建号时也必须增加 versionCode，不能重置为 1。
 
 `tools/termux/build_apk.py` 使用 `assembleDebug`，Android release 变体已禁用。项目按用户决定，仅维护和分发启用调试的 APK，包括测试候选包和面向用户发布的版本，便于用户通过已授权的 ADB 和 `run-as com.ai.codex` 排查问题、备份私有目录。启用调试本身不作为发布阻碍；发布前仍需完成功能、首次安装及覆盖升级验收，并保持现有签名身份。详见 [当前验证范围](termux-1.0.0.4-validation.md)。
 

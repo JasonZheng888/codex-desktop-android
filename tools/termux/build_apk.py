@@ -27,6 +27,7 @@ def main():
     for key in ('runtime-jni','x11-jni','termux-assets','desktop-assets','sdk','gradle','output'):
         parser.add_argument('--'+key,type=Path,required=True)
     parser.add_argument('--phone-image-assets',type=Path)
+    parser.add_argument('--video-inputs',type=Path,default=ROOT/'work/video',help='Output of tools/video/prepare.py')
     parser.add_argument('--full',action='store_true')
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--certificate-sha256',required=True)
@@ -49,6 +50,7 @@ def main():
         '-PcodexTermuxAssets='+str(args.termux_assets.resolve()),'-PcodexDesktopClientAssets='+str(args.desktop_assets.resolve()),
         '-PcodexVersionCode='+str(code),'-PcodexVersionName='+name]
     if args.offline: argv.append('--offline')
+    argv.append('-PcodexVideoInputs='+str(args.video_inputs.resolve()))
     if args.phone_image_assets:
         argv += ['-PcodexPhoneImageAssets='+str(args.phone_image_assets.resolve())]
     if args.full: argv += ['-PcodexEmbedPhoneImage=true','-PcodexPayloadsFromPhoneImage=true']

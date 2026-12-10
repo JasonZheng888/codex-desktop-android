@@ -7,7 +7,7 @@ https://github.com/user-attachments/assets/106fb10e-1151-4f02-9a93-da7b29ec0529
 Codex Android 是基于 FoldGPT 的独立适配项目，把 Linux ARM64 版 ChatGPT 桌面客户端带到 Android 上。它提供简体中文界面、启动全屏、共享存储项目，以及带屏幕边缘提示的前台手机操控。
 
 
-> 当前源码为 1.0.0.4（versionCode 102）的 Termux 架构测试版。本版修复命令 applet 名称丢失和共享项目路径适配，保留原生 Termux CLI。已安装设备的四组测试除原生补丁 Delete 外通过；首次安装及完整发布验收仍待完成。项目统一分发 Debug APK，保留用户通过已授权的 ADB 排查问题和备份私有数据的能力。[修复与验证范围](docs/termux-1.0.0.4-validation.md)
+> 当前测试版为 1.0.0.5（versionCode 103）。Linux ARM64 桌面更新到 26.1204.51411，内嵌 Termux CLI 更新到 0.175.0。完整 debug 包沿用原签名，支持覆盖安装。主应用的实际播放、终端和选择器体验仍需在手机上验证。
 
 ## 功能亮点
 
@@ -36,7 +36,8 @@ Codex Android 是基于 FoldGPT 的独立适配项目，把 Linux ARM64 版 Chat
 - 设置调整在应用快捷方式中（App Shortcuts）长按APP图标可以看到Android工具和Codex设置选项。
 - 界面太小可以在顶部视图倒数第四项放大，手机一般放大到200%较为合适。
 - 怎么删除对话或项目？双指同时点击一个位置就是鼠标右键，然后在右键菜单中删除对话或项目。
-- 怎么找到默认项目文件夹或手机存储目录？Other Locations→Computer→sdcard→codex 双击是进入文件夹，可能不太好点，多试几次，单击长按文件夹，会出现二级菜单，点Add to Bookmarks 即可将文件夹添加到左侧书签栏，下次直接点书签栏即可。
+- 创建项目选目录，或聊天输入框「＋ → 选择文件和文件夹」，都会打开 Android 浮窗。在「书签」中可直接进入 Codex Projects、下载、相册、SDCard 和 Codex 内置 Termux 根目录。点名称预览媒体，勾选文件和目录后再点「引用」。
+- 「视图 → 打开终端」进入项目所在目录的 Termux Bash，可以直接执行 `codex --version`。桌面的视频预览在 KGSL 可用并通过解码探测时使用 Termux:VA；Android 工具中的「兼容模式」保留软件渲染。
 - 竖屏比较拥挤的界面可以旋转手机切横屏
 - 不建议使用内存低于12GB的手机运行它，也不建议使用安卓版本低于15的手机运行它。
 

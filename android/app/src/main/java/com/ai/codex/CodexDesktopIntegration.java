@@ -28,11 +28,13 @@ public final class CodexDesktopIntegration {
                 "codex_phone_profile.py", "install_phone_mcp.py", "codex_native_dialogs.py", "codex-phone-dialogs.css",
                 "codex_ime.py", "keyboard-focus.js", "codex_foldable.py", "foldable-layout.js",
                 "codex-graphics.sh", "codex-software-probe.py", "workspace-node-check.cjs",
-                "workspace-python-check.py", "workspace-render-check.py"})
+                "workspace-python-check.py", "workspace-render-check.py", "codex-file-picker.cjs"})
             asset(context, "codex-tools/" + name, new File(library, name), false);
         File bin = directory(root, "usr/local/bin");
         asset(context, "codex-tools/codex-session.sh", new File(bin, "codex-session"), true);
         asset(context, "codex-tools/termux-cli-bridge.py", new File(bin, "codex-termux"), true);
+        asset(context, "codex-tools/terminal.py", new File(bin, "codex-terminal"), true);
+        asset(context, "codex-tools/terminal.py", new File(tools, "terminal.py"), false);
         installTree(context, "codex-android", directory(share, "plugins/codex-android"));
         JSONObject device = new JSONObject().put("schema", "codex.android.bridge.v1")
                 .put("androidUid", android.os.Process.myUid()).put("httpUrl", "http://127.0.0.1:3090")

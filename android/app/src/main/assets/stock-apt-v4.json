@@ -1,0 +1,57 @@
+[
+  {
+    "bytes": 47296192,
+    "path": "var/cache/apt/pkgcache.bin",
+    "sha256": "1399e8f5206201b9e1f4549d6af947bc2c9fbed8612355262de217d06c71fe51"
+  },
+  {
+    "bytes": 47275579,
+    "path": "var/cache/apt/srcpkgcache.bin",
+    "sha256": "8a89d1346e0e6b18f33730193c91a55ade27ed99f2a10a7a0c91b07f69058b75"
+  },
+  {
+    "bytes": 47340,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_InRelease",
+    "sha256": "e38c25133cb76426ba858424ec967f54547a549524d574569a37cd44d2d7ad1a"
+  },
+  {
+    "bytes": 2351,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_binary-arm64_Packages",
+    "sha256": "7f1dd99bbd1a0416d39499892ec12ff38d80637029114d234c38972bba8ae041"
+  },
+  {
+    "bytes": 2028,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_i18n_Translation-en",
+    "sha256": "56d24f1b57426dadb0b6c9b394548f9565b4d0dbbe21f6c1cc2129669a70e366"
+  },
+  {
+    "bytes": 140421,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease",
+    "sha256": "0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"
+  },
+  {
+    "bytes": 56162922,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-arm64_Packages",
+    "sha256": "f97011263173eaccb1a215a28a6ec7ba1f6e5cebd8bb68e8fa0475b1d4021161"
+  },
+  {
+    "bytes": 34889011,
+    "path": "var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_i18n_Translation-en",
+    "sha256": "7471efb05908dd777f076b71e12786723d2aeb2fb98d5d0258bc93198e33b07d"
+  },
+  {
+    "bytes": 43409,
+    "path": "var/lib/apt/lists/security.debian.org_debian-security_dists_trixie-security_InRelease",
+    "sha256": "a46e40abca9d31760d091d78aafae99155d0a629e02654fe7560c046819a7d43"
+  },
+  {
+    "bytes": 2249286,
+    "path": "var/lib/apt/lists/security.debian.org_debian-security_dists_trixie-security_main_binary-arm64_Packages",
+    "sha256": "88d914cacd3777043e0d3428172f9e3911383ba6143b417798c9820cfd7b6ff3"
+  },
+  {
+    "bytes": 1340669,
+    "path": "var/lib/apt/lists/security.debian.org_debian-security_dists_trixie-security_main_i18n_Translation-en",
+    "sha256": "693cad0f6acc46a2e8ea77772db92068372cb4918f305b749d182a6cc7e1896c"
+  }
+]

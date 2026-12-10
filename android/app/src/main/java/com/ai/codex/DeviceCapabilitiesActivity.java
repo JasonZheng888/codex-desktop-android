@@ -22,7 +22,7 @@ public final class DeviceCapabilitiesActivity extends androidx.appcompat.app.App
         ScrollView scroll=new ScrollView(this);
         scroll.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;});
         content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);int pad=(int)(20*getResources().getDisplayMetrics().density);content.setPadding(pad,pad,pad,pad);scroll.addView(content);setContentView(scroll);
-        text("设备能力授权",25);text("默认关闭，逐项授权。授权仅属于本次安装，可随时撤销。读取的屏幕、位置、文件和短信可能随对话发送给模型。",16);
+        text("设备能力授权",25);text("文件读取与导出、交互和前台剪贴板默认开启，可随时关闭。其他能力需单独授权。读取的内容可能随对话发送给模型。",16);
         text("Root 模式（KernelSU / APatch）",21);
         text("在 KernelSU 或 APatch 授权 Codex 后，点下方按钮验证设备命令。后台屏单独开启。Root 设备命令仍受白名单限制。",16);
         button(CodexDeviceFeatures.enabled(this,"root")?"撤销 Root 通道":"授权并验证 Root 通道",()->{
@@ -42,7 +42,9 @@ public final class DeviceCapabilitiesActivity extends androidx.appcompat.app.App
         button("手机操控 / Root 后台屏",()->startActivity(new android.content.Intent(this,com.ai.codex.phone.PhoneSettingsActivity.class)));
         text("其他设备能力",21);
         toggle("files","目录 / 文本读取与导出到 Download/codex",null);
-        toggle("interactions","通知、提示、振动、询问、分享和打开链接",Manifest.permission.POST_NOTIFICATIONS);
+        toggle("interactions","通知、提示、振动、询问、分享和打开链接",null);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+            button("允许 Android 显示通知",()->requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},75));
         toggle("clipboard","读写剪贴板（仅 APP 前台）",null);
         toggle("location","定位（仅前台单次定位）",Manifest.permission.ACCESS_FINE_LOCATION);
         for(String name:CodexDeviceFeatures.SENSORS.keySet())toggle("sensor_"+name,"传感器："+name,name.equals("steps")?Manifest.permission.ACTIVITY_RECOGNITION:null);
@@ -73,6 +75,7 @@ public final class DeviceCapabilitiesActivity extends androidx.appcompat.app.App
         });
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);
+        if(code==75){render();return;}
         if(code==74&&pendingKey!=null){boolean granted=false;for(int result:results)granted|=result==PackageManager.PERMISSION_GRANTED;set(pendingKey,granted);pendingKey=null;render();}}
     private void pairAdb(){
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);

@@ -17,6 +17,7 @@ import tempfile
 import guest_bundle
 import official_client_package as client
 import phone_image as image
+import apt_image
 
 ROOT = Path(__file__).resolve().parents[2]
 CLIENT_FINGERPRINT = "3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4"
@@ -77,7 +78,7 @@ def install_guest_sources(root):
     for name in ("install-workspace-provider.py", "codex-workspace-provider.cjs",
                  "workspace-node-check.cjs", "workspace-python-check.py", "workspace-render-check.py",
                  "codex_phone_profile.py", "install_phone_mcp.py", "codex_native_dialogs.py",
-                 "codex-phone-dialogs.css"):
+                 "codex-phone-dialogs.css", "codex-file-picker.cjs"):
         target = root / "usr/local/lib/codex" / name
         target.write_bytes((ROOT / "tools/runtime" / name).read_bytes().replace(b"\r\n", b"\n"))
         target.chmod(0o644)
@@ -137,6 +138,7 @@ def assemble(args):
         shutil.copy2(archive, extra / archive.name)
         archive.unlink()
     shutil.copytree(root / "var/lib/apt/lists", evidence / "complete-apt-lists", symlinks=True)
+    (evidence / "omitted-apt-cache.json").write_bytes(image.canonical(apt_image.prune(root)))
     # Keep the official client unchanged. Its adapter is admitted at launch;
     # optional workspace distribution selection remains an explicit later input.
     with package_source.open("rb") as stream:

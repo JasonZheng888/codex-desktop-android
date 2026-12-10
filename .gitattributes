@@ -8,3 +8,6 @@ tools/termux/*.py text eol=lf
 # The runtime manifest authenticates the lock file as exact bytes, including CRLF.
 # Preserve those bytes across Windows/Linux checkouts and accept CR at line ends.
 runtime/termux/packages.lock.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Keep both copies of the packaged Twig palette byte-identical to the tested APK.
+android/app/src/main/assets/upstream/twig-folders/source/colors.xml -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+android/app/src/main/res/values/twig_folder_colors.xml -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

@@ -25,7 +25,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
-    packaging { jniLibs { useLegacyPackaging true } }
+    packaging { jniLibs {
+        useLegacyPackaging true
+        keepDebugSymbols += ['**/libtermux-va.so', '**/libtva-probe.so']
+    } }
     sourceSets.main.jniLibs.srcDirs = [providers.gradleProperty('codexRuntimeJni').getOrElse('../native/runtime')]
     externalNativeBuild { cmake { path '../install-native/CMakeLists.txt'; version '3.22.1' } }
     buildTypes { debug { debuggable true } }
@@ -63,6 +66,12 @@ def addAssets = { task ->
     }
 }
 android.androidResources.noCompress.add('tgz')
+def videoInputs = providers.gradleProperty('codexVideoInputs')
+if (videoInputs.isPresent()) {
+    def video = file(videoInputs.get())
+    android.sourceSets.main.assets.srcDir(new File(video, 'assets'))
+    android.sourceSets.main.jniLibs.srcDir(new File(video, 'jni'))
+}
 android.androidResources.ignoreAssetsPattern = '!.svn:!.git:!.DS_Store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
 def termuxAssets = providers.gradleProperty('codexTermuxAssets')
 if (termuxAssets.isPresent()) {
@@ -133,7 +142,7 @@ def integration = tasks.register('syncDesktopIntegration', IntegrationAssets) {
     from(rootProject.file('../tools/runtime')) {
         include 'install_phone_mcp.py', 'codex-workspace-provider.cjs', 'install-workspace-provider.py',
                 'codex_phone_profile.py', 'codex_native_dialogs.py', 'codex-phone-dialogs.css',
-                'workspace-node-check.cjs', 'workspace-python-check.py', 'workspace-render-check.py'
+                'workspace-node-check.cjs', 'workspace-python-check.py', 'workspace-render-check.py', 'codex-file-picker.cjs'
         into 'codex-tools'
     }
     from(rootProject.file('../runtime/guest')) {
@@ -142,6 +151,7 @@ def integration = tasks.register('syncDesktopIntegration', IntegrationAssets) {
         into 'codex-tools'
     }
     from(rootProject.file('../tools/termux/cli_bridge.py')) { into 'codex-tools'; rename { 'termux-cli-bridge.py' } }
+    from(rootProject.file('../tools/termux/terminal.py')) { into 'codex-tools' }
     outputDir.set(layout.buildDirectory.dir('generated/desktopIntegration'))
     into outputDir
 }
@@ -149,6 +159,8 @@ addAssets(integration)
 def verifyPayload = tasks.register('verifyBackendPackaging') {
     doLast {
         if (!termuxAssets.isPresent()) throw new GradleException('APK/AAB packaging requires -PcodexTermuxAssets; see tools/termux/package_runtime.py')
+        if (videoInputs.isPresent() && !new File(file(videoInputs.get()),'assets/termux-va/driver.tgz').isFile())
+            throw new GradleException('Missing Termux:VA inputs; run tools/video/prepare.py or tools/video/acquire.py')
     }
 }
 androidComponents.onVariants(androidComponents.selector().all()) { variant ->

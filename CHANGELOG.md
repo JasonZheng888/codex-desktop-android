@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0.5 — Android 测试包
+
+- 更新桌面到 26.1204.51411，Termux CLI 到 0.175.0。覆盖 1.0.0.4 时保留其他已装 Termux 包和本机配置。
+- 创建项目和聊天混选引用使用支持书签、排序、过滤、缩略图与图片/视频预览的 Android 浮窗。内置 Termux 书签打开实际目录。
+- 本地集成终端进入 Termux Bash。支持视频硬解的设备通过 AVC 探测后启用 Termux:VA，SM8750 使用 Demo 验证过的直接帧导入路径。
+- 省略 Debian 的两份二进制 APT 缓存、软件源索引和包描述；原镜像中共 11 个文件，189,449,208 字节。升级只回收仍与旧镜像一致的文件；需要时可在 Debian 中运行 `apt update` 重建索引。
+- 文件读取与导出、交互、前台剪贴板三个应用内开关默认启用。保留用户已保存的选择和系统授权要求。
+
 ## Unreleased — Codex desktop and engine update
 
 - Update the Linux ARM64 desktop to 26.1123.91003 and the matched GNU engine pair to 0.173.0.

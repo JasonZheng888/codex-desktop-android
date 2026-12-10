@@ -1,7 +1,7 @@
 {
   "schema": "codex.termux.packages.v1",
   "source": "https://packages.termux.dev/apt/termux-main",
-  "indexSha256": "d1eac6be7fb002b05acf41174b4223d7eb72bcaa88a77df8eda334bfd71127b5",
+  "indexSha256": "58ed70a52c28dc52627e2fb58ac6e47cb9775ea9b07c48220838948ef58c4998",
   "roots": [
     "codex",
     "bash",
@@ -81,11 +81,11 @@
     },
     {
       "Package": "codex",
-      "Version": "0.174.0",
+      "Version": "0.175.0",
       "Architecture": "aarch64",
-      "Filename": "pool/main/c/codex/codex_0.174.0_aarch64.deb",
-      "Size": "85375268",
-      "SHA256": "c1a61e430648befe6b0ade4e83a5d2376dcdba81e657982239ee44087b353f6c",
+      "Filename": "pool/main/c/codex/codex_0.175.0_aarch64.deb",
+      "Size": "86044996",
+      "SHA256": "5d388665401d4bb5aefe5a0d31bb616951cdf8125b548641976073bcb2ac9835",
       "Depends": "git, libc++, openssl"
     },
     {

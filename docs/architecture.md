@@ -13,7 +13,7 @@ flowchart LR
 
 ## 前端与后端
 
-Debian 负责 Linux ARM64 桌面、X11、图形、输入法、钥匙串和文件选择器。项目命令交给 Termux 版 Codex CLI 的 `app-server`，由它处理工具协议、进程、PTY、配置和审批。Android 宿主不再维护另一套文件/进程执行协议，不再编译或修改 Codex Rust 源码。
+Debian 负责 Linux ARM64 桌面、X11、图形、输入法和钥匙串。选项目目录和混选聊天引用时，Electron 请求 Android 原生选择器返回原路径；其他文件对话框沿用上游行为。项目命令交给 Termux CLI 的 `app-server`，由它处理工具协议、进程和审批。「视图 → 打开终端」的本地终端另连 Termux Bash 的真实 PTY，共用应用 UID、项目目录和工具前缀。
 
 Termux 后端是 Termux 社区发行版，并非未经修改的 OpenAI 官方二进制。本项目从锁定的 Termux 包获取 CLI 和依赖，只迁移包中的安装前缀，不添加 CLI 逻辑补丁。包清单及下载 SHA-256 在 [packages.lock.json](../runtime/termux/packages.lock.json)。
 

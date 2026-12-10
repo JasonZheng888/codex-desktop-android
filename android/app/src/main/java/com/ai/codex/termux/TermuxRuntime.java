@@ -9,6 +9,7 @@ import android.util.AtomicFile;
 import com.ai.codex.InputStreams;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -75,8 +76,10 @@ public final class TermuxRuntime {
     public synchronized void install() throws Exception {
         File receipt = new File(context.getFilesDir(), "termux-runtime-installed.json");
         String hash = hex(MessageDigest.getInstance("SHA-256").digest(manifestBytes));
+        boolean cliOnly = false;
         if (receipt.isFile()) {
             JSONObject previous = new JSONObject(Files.readString(receipt.toPath()));
+            cliOnly = root.equals(previous.optString("root")) && TermuxCliUpdate.supports(previous.optString("manifestSha256"),hash);
             if (hash.equals(previous.optString("manifestSha256")) && root.equals(previous.optString("root"))) {
                 prepareDirectories();
                 requirePrograms();
@@ -105,6 +108,7 @@ public final class TermuxRuntime {
             while ((entry = tar.getNextEntry()) != null) {
                 JSONObject row = inventory.get(entry.getName());
                 if (row == null || !seen.add(entry.getName())) throw new IllegalStateException("Unexpected Termux archive entry");
+                if (cliOnly && !TermuxCliUpdate.changed(entry.getName())) continue;
                 if (entry.isSymbolicLink() && "symlink".equals(row.getString("type"))
                         && entry.getLinkName().equals(row.getString("target"))) {
                     links.add(row);
@@ -121,6 +125,12 @@ public final class TermuxRuntime {
                                 throw new IllegalStateException("Termux package file checksum differs: " + entry.getName());
                             Os.fchmod(output.getFD(), row.getInt("mode") == 0755 ? 0755 : 0644);
                             output.getFD().sync();
+                        }
+                        if(cliOnly && TermuxCliUpdate.STATUS.equals(entry.getName())){
+                            if(!Files.isRegularFile(destination.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                                    || Files.size(destination.toPath())>32L*1024*1024)throw new IOException("Existing Termux dpkg database is unavailable");
+                            String status=TermuxCliUpdate.mergeStatus(Files.readString(destination.toPath()),Files.readString(temporary.toPath()));
+                            try(FileOutputStream out=new FileOutputStream(temporary)){out.write(status.getBytes(StandardCharsets.UTF_8));out.getFD().sync();}
                         }
                         Os.rename(temporary.getPath(), destination.getPath());
                     } finally { Files.deleteIfExists(temporary.toPath()); }
@@ -200,6 +210,7 @@ public final class TermuxRuntime {
             return new File(new File(context.getFilesDir(), "debian"), value.substring(1)).getPath();
         return value;
     }
+    File terminalHelper() { return new File(context.getFilesDir(), "codex-tools/terminal.py"); }
 
     private void requirePrograms() throws Exception {
         for (String name : new String[]{"codex", "codex-code-mode-host", "bash", "python3", "node", "git", "rg"})

@@ -50,7 +50,10 @@ public final class CodexDeviceFeatures {
     }
     public static final String PREFS = "device-capabilities-v1";
     private CodexDeviceFeatures() {}
-    public static boolean enabled(Context c, String key) { return c.getSharedPreferences(PREFS, 0).getBoolean(key, false); }
+    public static boolean enabled(Context c, String key) {
+        boolean defaultOn = "files".equals(key) || "interactions".equals(key) || "clipboard".equals(key);
+        return c.getSharedPreferences(PREFS, 0).getBoolean(key, defaultOn);
+    }
     public static void require(Context c, String key) {
         if (!enabled(c, key)) throw new DeviceCommandPolicy.Blocked("capability_disabled_" + key);
     }

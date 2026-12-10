@@ -295,6 +295,7 @@ public final class CodexRuntimeService extends Service {
     }
     private void broadcastPhase() {
         sendBroadcast(new Intent(ACTION_STATUS).setPackage(getPackageName()).putExtra("phase", phase)
+                .putExtra("pickerSession", sessionToken)
                 .putExtra("detail", phaseDetail).putExtra(EXTRA_PHASE_TIME, phaseAt)
                 .putExtra(EXTRA_SHUTDOWN_ERROR, shutdownError)
                 .putExtra(EXTRA_STARTUP_LOG, startupLog.snapshot()));
@@ -706,6 +707,7 @@ public final class CodexRuntimeService extends Service {
     private void startWorkspace(CodexBackendRuntime runtime, java.util.concurrent.CompletableFuture<Void> completion,
             RuntimeActivations generationActivations) {
         java.lang.Process started = null;
+        com.ai.codex.install.PhoneVideo video = new com.ai.codex.install.PhoneVideo(this);
         byte[] keyringPassword = null;
         String failureDetail = "Codex 已中断。";
         Throwable preparationFailure = null;
@@ -713,6 +715,7 @@ public final class CodexRuntimeService extends Service {
         try {
             com.ai.codex.install.PhoneRuntimeInstaller.ensureInstalled(this, detail -> publishPhase("starting", detail));
             File root = new File(getFilesDir(), "debian");
+            com.ai.codex.install.StockAptCache.migrate(this,root);
             com.ai.codex.install.EmbeddedRuntimePayloadInstaller.install(this, root,
                     detail -> publishPhase("starting", detail));
             GuestIdentity identity = GuestIdentity.load(root.toPath());
@@ -742,6 +745,8 @@ public final class CodexRuntimeService extends Service {
             }
             File temp = new File(getCacheDir(), "x11"); temp.mkdirs();
             String token = UUID.randomUUID().toString();
+            video.prepare(temp,root,token);
+            java.nio.file.Files.createDirectory(new File(temp,"picker-"+token).toPath());
             sessionToken = token;
             java.util.concurrent.CompletableFuture<Void> clientReady = new java.util.concurrent.CompletableFuture<>();
             startObservers(root, identity.home, temp, token, clientReady);
@@ -788,6 +793,8 @@ public final class CodexRuntimeService extends Service {
             if (legacyFiles.getCanonicalFile().equals(getFilesDir().getCanonicalFile()))
                 sharedPaths.add(legacyFiles.getAbsolutePath());
             sharedPaths.add(backend.runtime().root);
+            sharedPaths.add(new File(backend.runtime().root).getCanonicalPath());
+            video.mount(args);
             // Android's canonical path may retain /data/data while Context uses
             // /data/user/0. PRoot does not inherit the host's directory aliases.
             // Bind every verified spelling, including the CLI's project path.
@@ -805,6 +812,13 @@ public final class CodexRuntimeService extends Service {
                 "CODEX_LAZY_MCP=1",
                 "CODEX_THREAD_UNLOAD_SECS=180"));
             args.add("CODEX_SESSION_TOKEN=" + token);
+            video.environment(args);
+            args.add("CODEX_PICKER_DIR=/tmp/picker-" + token);
+            org.json.JSONArray pickerRoots = new org.json.JSONArray().put(backend.runtime().projects.getCanonicalPath())
+                    .put(new File(backend.runtime().root).getCanonicalPath());
+            if (android.os.Environment.isExternalStorageManager())
+                pickerRoots.put(android.os.Environment.getExternalStorageDirectory().getCanonicalPath());
+            args.add("CODEX_PICKER_ROOTS=" + pickerRoots);
             if (!getResources().getBoolean(com.ai.codex.R.bool.codex_require_inner_display))
                 args.add("CODEX_PHONE_CLIENT_COMPAT=1");
             if (localTools != null) args.add("CODEX_TOOLS_DIR=" + localTools.getPath());
@@ -901,6 +915,7 @@ public final class CodexRuntimeService extends Service {
             if (audioBridge != null) audioBridge.stop();
             if (keyringPassword != null) Arrays.fill(keyringPassword, (byte) 0);
             stopLinux(started);
+            video.close();
             generationActivations.closeAndJoin();
             stopObservers();
             synchronized (lifecycleLock) {

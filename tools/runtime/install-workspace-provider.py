@@ -228,6 +228,85 @@ KNOWN['38150d8f707116dbdd193e0235d468d8c42b566931be32cd4d6770308904bf16']['termu
 }]
 
 
+# Official signed Linux ARM64 client 26.1204.51411. Local mobile UI and terminal call sites.
+KNOWN['a8794b4f6049520becdf30599324c1a81e84085460033b932893627e25e36c6f'] = {'module': '.vite/build/early-bootstrap-687-ddad4834f4e5cc87.js',
+ 'sha256': '3514c1efcaf96af786ed179365f57d804c7c5310b6f49086cd972878ac27b5c6',
+ 'bootstrap': {'module': '.vite/build/early-bootstrap.js',
+               'sha256': 'd3038e106ece4a61fe00a1aa95d3e869ff63dc6f631d943a7f290be75ac07a8a'},
+ 'windowMode': {'module': '.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js',
+                'sha256': 'fa72075b5c7f98afb10f564fa67e7ca0906b8a8ef49a7d083bf4f25ea0949c31',
+                'at': 2629445},
+ 'webview': {'sha256': '741266fc269f9cf16c2f0857b4febea016a69c3d88da740292fc449b527daaad'},
+ 'insertions': [{'at': 246862,
+                 'code': ";({resolveManifest:ea,validatePaths:eO,diagnose:et}=require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({resolveManifest:ea,validatePaths:eO,diagnose:et}));",
+                 'role': 'workspaceProvider'},
+                {'at': 226947,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({instructions:",
+                 'role': 'wrap-instructions-start'},
+                {'at': 227549, 'code': '}).instructions', 'role': 'wrap-instructions-end'},
+                {'at': 232901,
+                 'code': "require('/usr/local/lib/codex/codex-workspace-provider.cjs').integrate({downloadFile:",
+                 'role': 'wrap-downloadFile-start'},
+                {'at': 232936, 'code': '}).downloadFile', 'role': 'wrap-downloadFile-end'}],
+ 'termuxRuntime': [{'module': '.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js',
+                    'sha256': 'fa72075b5c7f98afb10f564fa67e7ca0906b8a8ef49a7d083bf4f25ea0949c31',
+                    'before': 'return{codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,tv.aGC)(c),nodePath:p.path,nodePathSource:p.source,nodeReplPath:g.path,nodeReplPathSource:g.source,platform:r}',
+                    'after': 'return '
+                             "require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxRuntimePaths({codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,tv.aGC)(c),nodePath:p.path,nodePathSource:p.source,nodeReplPath:g.path,nodeReplPathSource:g.source,platform:r},e)"},
+                   {'module': '.vite/build/app-server-host.js',
+                    'sha256': 'edef7a8ae9ce1d86fab85a73565fe225bb3d37dd1341e74e29a102b7295dcf66',
+                    'before': 'return{codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,_Q.aG)(u),nodePath:p.path,nodePathSource:p.source,nodeReplPath:f.path,nodeReplPathSource:f.source,platform:r}',
+                    'after': 'return '
+                             "require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxRuntimePaths({codexCliPath:h.path,codexCliPathSource:h.source,nodeModuleDirs:(0,_Q.aG)(u),nodePath:p.path,nodePathSource:p.source,nodeReplPath:f.path,nodeReplPathSource:f.source,platform:r},e)"}],
+ 'termuxProjectPaths': [{'module': '.vite/build/app-server-host.js',
+                         'sha256': 'edef7a8ae9ce1d86fab85a73565fe225bb3d37dd1341e74e29a102b7295dcf66',
+                         'before': 'Promise.resolve(i.prepareRequest(e,t)).then(t=>({...e,params:t}))',
+                         'after': "Promise.resolve(i.prepareRequest(e,t)).then(t=>({...e,params:require('/usr/local/lib/codex/codex-workspace-provider.cjs').termuxProjectParams(e.method,t,n.hostConfig)}))"}],
+ 'androidDesktop': [{'module': '.vite/build/early-bootstrap-916-e17b53b8d0d9c1f6.js',
+                     'sha256': 'fa72075b5c7f98afb10f564fa67e7ca0906b8a8ef49a7d083bf4f25ea0949c31',
+                     'replacements': [{'role': 'project-directory',
+                                       'before': 'null==i?await th.dialog.showOpenDialog(n):await '
+                                                 'th.dialog.showOpenDialog(i,n)',
+                                       'after': 'process.env.CODEX_PICKER_DIR?await '
+                                                "require('/usr/local/lib/codex/codex-file-picker.cjs').pick('project',i,n.defaultPath):null==i?await "
+                                                'th.dialog.showOpenDialog(n):await th.dialog.showOpenDialog(i,n)'},
+                                      {'role': 'mixed-folder-markers',
+                                       'before': 'null==n&&t&&!r&&null==e&&"darwin"===process.platform',
+                                       'after': 'null==n&&t&&!r&&null==e&&("darwin"===process.platform||!!process.env.CODEX_PICKER_DIR)'},
+                                      {'role': 'chat-references',
+                                       'before': 'null==d?await th.dialog.showOpenDialog(c):await '
+                                                 'th.dialog.showOpenDialog(d,c)',
+                                       'after': 'null==n&&t&&!r&&null==e&&process.env.CODEX_PICKER_DIR?await '
+                                                "require('/usr/local/lib/codex/codex-file-picker.cjs').pick('refs',d,c.defaultPath):null==d?await "
+                                                'th.dialog.showOpenDialog(c):await th.dialog.showOpenDialog(d,c)'},
+                                      {'role': 'local-integrated-terminal',
+                                       'before': 'backend:Je.create({command:null==n?r:',
+                                       'after': 'backend:Je.create({command:"1"===process.env.CODEX_TERMUX?["/usr/local/bin/codex-terminal"]:null==n?r:'}]}]}
+KNOWN['741266fc269f9cf16c2f0857b4febea016a69c3d88da740292fc449b527daaad'] = {'module': 'webview/assets/async/949260.31c774d0b4.js',
+ 'sha256': '8b1d39aafe3e846d6c53ef1d717bac8f929d56e711e3d758b832aad02c75597c',
+ 'catalogOnly': True,
+ 'catalogSync': {'module': 'webview/assets/async/949260.31c774d0b4.js',
+                 'sha256': '8b1d39aafe3e846d6c53ef1d717bac8f929d56e711e3d758b832aad02c75597c',
+                 'at': 252195,
+                 'before': ',(0,p.useEffect)(()=>{a?.then(()=>y.reconcileHosts()).catch(()=>{})},[a,y])',
+                 'code': ',(0,p.useEffect)(()=>{y.updateStatus(n)},[y,n])'},
+ 'runningSummary': [{'module': 'webview/assets/async/952782.fa786babb8.js',
+                     'sha256': 'f75a589fbdb6a64aa01b28e9176487270bcf526a5b9e6868751fc7b12dfcfc60',
+                     'replacements': [{'before': 'past:null==n?t:`${t} ${n}`})).pipe(s),l=r.KCZ([o,s])',
+                                       'after': 'past:null==n?t:`${t} '
+                                                '${n}`})).pipe(s),l=r.KCZ([o,s,r.Ikc({labels:r.PVZ([a])}).transform(({labels:[e]})=>({summary:e,past:e})).pipe(s),i.T2.transform(({summary:e})=>({summary:e,past:e}))])'},
+                                      {'before': 'minItems:2,maxItems:3}},required:["labels"]',
+                                       'after': 'minItems:1,maxItems:3}},required:["labels"]'},
+                                      {'before': 'Use labels like ["Checking","Checked","checkout totals"], or two complete '
+                                                 'headings when they share no subject.',
+                                       'after': 'Use one short heading, or labels like ["Checking","Checked","checkout '
+                                                'totals"] for paired active and completed headings.'}]},
+                    {'module': 'webview/assets/async/402554.aa14975590.js',
+                     'sha256': 'ff1a222b050e8d958480733929e8a377459092eac63cf6c0a092ab813f9f0bc6',
+                     'replacements': [{'before': 'r&&u.U.safeParse(tU.arguments).success||t&&y.T2.safeParse(tU.arguments).success',
+                                       'after': 'u.U.safeParse(tU.arguments).success||y.T2.safeParse(tU.arguments).success'}]}]}
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -258,6 +337,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
     summary_modules = {item['module']: item for item in descriptor.get('runningSummary', ())} if running_summary else {}
     runtime_modules = {item['module']: item for item in descriptor.get('termuxRuntime', ())} if termux_runtime else {}
     project_modules = {item['module']: item for item in descriptor.get('termuxProjectPaths', ())} if project_paths else {}
+    local_modules = {item['module']: item for item in descriptor.get('androidDesktop', ())}
 
     def visit(directory, prefix=''):
         nonlocal offset
@@ -402,6 +482,23 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
                         block_size = member['integrity']['blockSize']
                         member['integrity'].update(hash=digest(data),
                             blocks=[digest(data[i:i + block_size]) for i in range(0, len(data), block_size)])
+                if location in local_modules:
+                    config = local_modules[location]
+                    stream.seek(start)
+                    original = stream.read(member['size'])
+                    if digest(original) != config['sha256']:
+                        raise ValueError('Unexpected Android desktop module')
+                    data = segment if isinstance(segment, bytes) else original
+                    for anchor in config['replacements']:
+                        before = anchor['before'].encode()
+                        if data.count(before) != 1:
+                            raise ValueError('Android desktop call site changed: '+anchor['role'])
+                        data = data.replace(before, anchor['after'].encode(), 1)
+                    segment, size = data, len(data)
+                    if location not in changed: changed.append(location)
+                    if 'integrity' in member:
+                        b = member['integrity']['blockSize']
+                        member['integrity'].update(hash=digest(data),blocks=[digest(data[i:i+b]) for i in range(0,size,b)])
                 member['offset'] = str(offset)
                 member['size'] = size
                 blocks.append(segment)
@@ -417,6 +514,7 @@ def adaptation_plan(stream, source_sha256, *, bootstrap=True, catalog_sync=True,
     expected_modules.extend(summary_modules)
     expected_modules.extend(location for location in runtime_modules if location not in expected_modules)
     expected_modules.extend(location for location in project_modules if location not in expected_modules)
+    expected_modules.extend(location for location in local_modules if location not in expected_modules)
     if sorted(changed) != sorted(expected_modules):
         raise ValueError('Expected exactly the reviewed adaptation modules')
     raw = json.dumps(header, ensure_ascii=False, separators=(',', ':')).encode()

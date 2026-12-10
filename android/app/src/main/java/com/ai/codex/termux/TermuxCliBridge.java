@@ -89,14 +89,19 @@ public final class TermuxCliBridge implements AutoCloseable {
             byte[] header = InputStreams.readNBytes(input, headerSize);
             if (header.length != headerSize) throw new EOFException();
             JSONObject request = new JSONObject(new String(header, StandardCharsets.UTF_8));
-            if (!"codex.termux.stdio.v1".equals(request.getString("schema"))
+            boolean terminal = "codex.termux.terminal.v1".equals(request.getString("schema"));
+            if ((!terminal && !"codex.termux.stdio.v1".equals(request.getString("schema")))
                     || !token.equals(request.getString("token"))) throw new IOException("CLI transport authentication failed");
             socket.setSoTimeout(0);
             JSONArray arguments = request.getJSONArray("args");
             if (arguments.length() > 256) throw new IOException("Too many CLI arguments");
             ArrayList<String> command = new ArrayList<>();
             command.add("/system/bin/linker64");
-            command.add(new File(runtime.prefix, "bin/codex").getPath());
+            if (terminal) {
+                if (arguments.length()!=0) throw new IOException("Unexpected integrated terminal arguments");
+                command.add(new File(runtime.prefix, "bin/python3").getPath());
+                command.add("-I"); command.add("-B"); command.add(runtime.terminalHelper().getPath()); command.add("--host-pty");
+            } else command.add(new File(runtime.prefix, "bin/codex").getPath());
             for (int i = 0; i < arguments.length(); i++) {
                 String value = arguments.getString(i);
                 if (value.indexOf('\0') >= 0 || value.length() > 16384) throw new IOException("Invalid CLI argument");
@@ -107,7 +112,7 @@ public final class TermuxCliBridge implements AutoCloseable {
             ProcessBuilder builder = new ProcessBuilder(command).directory(cwd);
             builder.environment().clear();
             JSONObject environment = request.optJSONObject("env");
-            if (environment != null) {
+            if (!terminal && environment != null) {
                 for (Iterator<String> names = environment.keys(); names.hasNext();) {
                     String name = names.next();
                     // Desktop feature flags and proxy settings pass through unchanged.
@@ -123,6 +128,11 @@ public final class TermuxCliBridge implements AutoCloseable {
                 }
             }
             builder.environment().putAll(runtime.environment());
+            if (terminal) {
+                builder.environment().put("TERM","xterm-256color");
+                builder.environment().put("COLORTERM","truecolor");
+                builder.environment().put("TERMUX_EXEC__PROC_SELF_EXE",command.get(1));
+            }
             synchronized (this) {
                 if (closed) throw new IOException("CLI transport is stopping");
                 child = builder.start();

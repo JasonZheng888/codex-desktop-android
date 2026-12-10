@@ -33,7 +33,11 @@ def verify(path, full=False):
             raise ValueError('Unsupported desktop payload')
         required=('assets/codex-tools/termux-cli-bridge.py','assets/codex-tools/codex-session.sh',
             'lib/arm64-v8a/libproot.so','lib/arm64-v8a/libXlorie.so',
-            'lib/arm64-v8a/libcodex-termux.so')
+            'lib/arm64-v8a/libcodex-termux.so', 'lib/arm64-v8a/libtermux-va.so','lib/arm64-v8a/libtva-probe.so',
+            'assets/codex-tools/terminal.py','assets/codex-tools/codex-file-picker.cjs',
+            'assets/upstream/twig-folders/LICENSE','assets/stock-apt-v4.json')
+        driver=json.loads(archive.read('assets/termux-va/driver.json'))
+        if digest(archive,'assets/termux-va/driver.tgz')!=driver['sha256']:raise ValueError('Video driver binding differs')
         for name in required:
             if name not in names: raise ValueError('Missing APK entry: '+name)
         image='assets/phone-runtime/codex-phone-rootfs.tgz'
