@@ -97,4 +97,5 @@ CC Switch 的安装包、使用说明和功能范围见其[项目主页](https:/
 - Android 原生实时通知参考了 [Duck Detector Refactoring](https://github.com/eltavine/Duck-Detector-Refactoring)，支持 Android 16 及以上的 Live Updates；是否显示为灵动岛或超级岛由系统和用户设置决定。
 - 早期终端调研参考了 [Operit](https://github.com/AAswordman/Operit) 和 [OperitTerminalCore](https://github.com/AAswordman/OperitTerminalCore)。
 - 显示与 Linux 环境使用 [Termux:X11](https://github.com/termux/termux-x11)、[PRoot](https://github.com/termux/proot)、[Debian](https://www.debian.org/)、[Mesa](https://www.mesa3d.org/)、[libandroid-shmem](https://github.com/termux/libandroid-shmem) 和 [talloc](https://talloc.samba.org/)。构建参考了 [Termux Packages](https://github.com/termux/termux-packages)。
+- 在支持的设备上，桌面视频预览通过 lfdevs 的 [Termux:VA](https://github.com/lfdevs/termux-va) 调用 Android MediaCodec 进行硬件解码。Debian 端使用配套的 [Mesa for Android Container](https://github.com/lfdevs/mesa-for-android-container) 提供的 VA-API 驱动。
 - 设备连接使用 [libadb-android](https://github.com/MuntashirAkon/libadb-android) 和 [Shizuku API](https://github.com/RikkaApps/Shizuku-API)。安装和音频相关组件参考或使用了 [Apache Commons](https://commons.apache.org/) 和 [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/)。
