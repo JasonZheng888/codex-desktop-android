@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 独立更新内嵌 CLI
+
+- 增加可选的 [ADB 维护工具](docs/termux-cli-update.md)，支持在已初始化的 1.0.0.5 上检查 CLI、从 0.175.0 更新至 0.177.1 或恢复 APK 内置版本。默认只检查。
+
 ## 1.0.0.5 — Android 测试包
 
 - 更新桌面到 26.1204.51411，Termux CLI 到 0.175.0。覆盖 1.0.0.4 时保留其他已装 Termux 包和本机配置。
